@@ -8,14 +8,14 @@
       "description": "Araç paketi örneği: panelde bir sayfa, yetkisi ve bir uç. Kendi aracınızı yazarken başlangıç olarak bakın.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "0.1.0",
-      "kodmob": ">=3.0 <4",
+      "version": "0.1.1",
+      "kodmob": ">=3.0 <5",
       "requires": [],
       "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/merhaba",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/merhaba",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/merhaba-0.1.0.zip",
-      "sha256": "10559ddc37f9728676ad220d3892ce37f9fd6ee16932adc4fe85a8d324b31376",
-      "verified": true
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/merhaba-0.1.1.zip",
+      "sha256": "1132b9a036cee56a3ad494cc2b9db8facd2099923805cb80298b61135be814a1",
+      "verified": false
     },
     {
       "key": "netgsm",
@@ -23,16 +23,16 @@
       "description": "NetGSM ile SMS gönderimi (REST v2): abone numarası, API şifresi, onaylı gönderici başlığı, İYS filtresi. Kodmob'un SMS aracına sağlayıcı olarak takılır; çatıdaki NetGSM'in yerine bu paketin sürümü kullanılır.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "1.0.0",
-      "kodmob": ">=3.1 <4",
+      "version": "1.0.1",
+      "kodmob": ">=3.1 <5",
       "requires": [
         "sms"
       ],
       "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/netgsm",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/netgsm",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/netgsm-1.0.0.zip",
-      "sha256": "75a04ab8308004376254360b65f13cf5d19fda6aa793326fe2b6ab7e9517f48a",
-      "verified": true
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/netgsm-1.0.1.zip",
+      "sha256": "74afa4a07c151e06fe13b60a5ff18122e803d83860cc2ed694a5ca26d0c53023",
+      "verified": false
     },
     {
       "key": "nobet",
@@ -40,13 +40,13 @@
       "description": "Eczacı odası nöbet sistemi: bölgeler, gruplar, eczaneler, özel günler; kurallarla adil nöbet döngüsü, takvim ve elle değiştirme; eczacıya Hesabım'da Nöbetlerim (mazeret, takas), oda yöneticisine Oda yönetimi.",
       "author": "Hakkı Cengiz",
       "license": "MIT",
-      "version": "0.3.0",
-      "kodmob": ">=3.2 <4",
+      "version": "0.3.1",
+      "kodmob": ">=3.2 <5",
       "requires": [],
       "homepage": "",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/nobet",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/nobet-0.3.0.zip",
-      "sha256": "a8fa0dd766b8c10a0034659e0777768887631d0d125f424291223592c47b409f",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/nobet-0.3.1.zip",
+      "sha256": "d6276b94e8d241dbe1e0911dd971e43f69dd06ee4e25a1022770bca9ea406803",
       "verified": false
     },
     {
@@ -55,15 +55,15 @@
       "description": "Kartla online ödeme (taksit isteğe bağlı): PayTR'nin güvenli ödeme sayfası ve hash denetimli bildirim. PayTR sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "1.0.0",
-      "kodmob": ">=3.1 <4",
+      "version": "1.0.1",
+      "kodmob": ">=3.1 <5",
       "requires": [
         "commerce"
       ],
       "homepage": "https://github.com/kodmob/kodmob-paytr-integration",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/paytr",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-1.0.0.zip",
-      "sha256": "594f1523bbe50e730ec23b2d929615944a49a759ca198360d7dcd7bced309d41",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-1.0.1.zip",
+      "sha256": "f51425cdeb271dbdae69d826d08dc0ddc88e3b83c22a9f0bd492dbb418bf53b9",
       "verified": false
     },
     {
@@ -72,15 +72,15 @@
       "description": "Kartla online ödeme: Stripe'ın ödeme sayfası ve imzalı bildirim. Stripe sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "1.0.0",
-      "kodmob": ">=3.1 <4",
+      "version": "1.0.1",
+      "kodmob": ">=3.1 <5",
       "requires": [
         "commerce"
       ],
       "homepage": "https://github.com/kodmob/kodmob-stripe-integration",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-1.0.0.zip",
-      "sha256": "6df7603f34c07877911d1a590166371b0bc8a28d21e68534ac70a0aff1264115",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-1.0.1.zip",
+      "sha256": "bce349193678622c12dad8def2c62f376ce24741cb43fe660cc4c5f2b1c5668f",
       "verified": false
     }
   ]
