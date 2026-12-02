@@ -42,6 +42,17 @@ export function validate(dir, data) {
     else if (!fs.existsSync(path.join(dir, 'php', `${text('module')}.php`))) errors.push(`module: php/${text('module')}.php yok`);
     const requires = data.requires ?? [];
     if (!Array.isArray(requires) || requires.some((r) => typeof r !== 'string' || !KEY.test(r) || r === text('key'))) errors.push('requires: takıldığı modüllerin anahtar listesi');
+    if (data.commercial !== undefined && data.commercial !== null) {
+        const c = data.commercial;
+        if (typeof c !== 'object' || Array.isArray(c)) {
+            errors.push('commercial: nesne olmalı ({ price, currency, period, purchase_url })');
+        } else {
+            if (typeof c.price !== 'number' || !Number.isFinite(c.price) || c.price <= 0) errors.push('commercial.price: pozitif sayı olmalı');
+            if (!['TRY', 'USD', 'EUR'].includes(String(c.currency || '').toUpperCase())) errors.push('commercial.currency: TRY, USD ya da EUR olmalı');
+            if (!['monthly', 'yearly', 'once'].includes(String(c.period || '').toLowerCase())) errors.push('commercial.period: monthly, yearly ya da once olmalı');
+            if (typeof c.purchase_url !== 'string' || !c.purchase_url.trim().startsWith('https://')) errors.push('commercial.purchase_url: https:// ile başlamalı');
+        }
+    }
     return errors;
 }
 
@@ -136,13 +147,22 @@ function main() {
             fs.mkdirSync(DIST, { recursive: true });
             fs.writeFileSync(path.join(DIST, name), archive);
         }
-        tools.push({
+        const entry = {
             key: data.key, label: data.label.trim(), description: data.description.trim(), author: data.author.trim(), license: data.license.trim(),
             version: data.version, kodmob: data.kodmob, requires: data.requires || [], homepage: (data.homepage || '').trim(),
             repository: `https://github.com/${REPO}/tree/${BRANCH}/tools/${data.key}`,
             download: `https://raw.githubusercontent.com/${REPO}/${BRANCH}/dist/${name}`,
             sha256, verified: verified.has(`${data.key}@${data.version}`),
-        });
+        };
+        if (data.commercial) {
+            entry.commercial = {
+                price: Number(data.commercial.price),
+                currency: String(data.commercial.currency).toUpperCase(),
+                period: String(data.commercial.period).toLowerCase(),
+                purchase_url: data.commercial.purchase_url.trim(),
+            };
+        }
+        tools.push(entry);
         console.log(`✓ ${data.key} ${data.version} (${archive.length} bayt)`);
     }
     if (failed) process.exit(1);
