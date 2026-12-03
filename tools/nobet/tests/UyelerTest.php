@@ -69,7 +69,7 @@ class UyelerTest extends TestCase
     public function test_yonetici_hesabi_listede_yok_buradan_duzenlenemez_eczaci_yazamaz(): void
     {
         $h = $this->admin();
-        $admin = User::query()->where('role', User::ADMIN)->first();
+        $admin = User::query()->whereIn('role', [User::ADMIN, User::DEVELOPER])->first();
         $this->getJson(self::API, $h)->assertOk()->assertExactJson([]);
         $this->putJson(self::API."/{$admin->id}", ['body' => ['adi' => 'Değişti']], $h)->assertNotFound();
 

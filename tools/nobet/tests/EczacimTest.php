@@ -106,7 +106,7 @@ class EczacimTest extends TestCase
         Mail::fake();
         [, , $ec] = $this->hazirla();
         $h = $this->admin();
-        $yonetici = User::query()->where('role', 'admin')->value('id');
+        $yonetici = User::query()->whereIn('role', [User::ADMIN, User::DEVELOPER])->value('id');
         $eczaci = User::query()->where('username', 'ayse')->value('id');
         $oda = $this->postJson(self::API.'/eski/uyeler', ['body' => ['adi' => 'Oda Başkanı', 'eposta' => 'baskan@oda.test', 'sifre' => 'Nobet-Sifresi-2026', 'rol' => 1]], $h)->assertOk()->json('id');
         $gun = date('Y-m-d', strtotime(substr(Clock::now(), 0, 10).' +5 days'));
@@ -143,7 +143,7 @@ class EczacimTest extends TestCase
         $this->assertSame(7, $donguler->hatirlat($gun(33))['esik'] ?? null);
         $this->assertNull($donguler->hatirlat($gun(35)));
         $this->assertNull($donguler->hatirlat($gun(41)));
-        $this->assertSame(2, $sayi(User::query()->where('role', 'admin')->value('id')));
+        $this->assertSame(2, $sayi(User::query()->whereIn('role', [User::ADMIN, User::DEVELOPER])->value('id')));
         // Eczacı (nöbeti yönetemez) almaz.
         $this->assertSame(0, $sayi(User::query()->where('username', 'ayse')->value('id')));
 

@@ -160,7 +160,7 @@ class HesapTest extends TestCase
         $id = $this->olarak('ayse')->postJson('/v1/members/nobet/mazeret', ['tarih' => $this->gun(5), 'aciklama' => 'Hastane randevusu'])->assertOk()->json('id');
         $this->assertSame([$this->uyeler['ayse'][0], 'talep'], [(int) DB::table('nobet_mazeretler')->where('id', $id)->value('uye_id'), DB::table('nobet_mazeretler')->where('id', $id)->value('durum')]);
         $this->assertDatabaseHas('member_notifications', ['member_id' => $this->uyeler['baskan'][0], 'type' => 'nobet.mazeret_talebi', 'url' => '/hesap/?sayfa=nobet-oda']);
-        $this->assertDatabaseHas('notifications', ['user_id' => User::query()->where('role', 'admin')->value('id'), 'type' => 'nobet.mazeret_talebi']);
+        $this->assertDatabaseHas('notifications', ['user_id' => User::query()->whereIn('role', [User::ADMIN, User::DEVELOPER])->value('id'), 'type' => 'nobet.mazeret_talebi']);
 
         $this->olarak('mehmet')->postJson("/v1/members/nobet/oda/mazeret/{$id}/karar", ['karar' => 'onay'])->assertForbidden();
         $this->olarak('mehmet')->deleteJson("/v1/members/nobet/mazeret/{$id}")->assertNotFound();
@@ -248,7 +248,7 @@ class HesapTest extends TestCase
         $h = $this->admin();
         $id = $this->olarak('ayse')->postJson('/v1/members/nobet/takas', ['nobet_id' => $this->nobetId($k['a'], 5), 'karsi_nobet_id' => $this->nobetId($k['b'], 6)])->json('id');
         $this->olarak('mehmet')->postJson("/v1/members/nobet/takas/{$id}/yanit", ['yanit' => 'kabul'])->assertOk();
-        $this->assertDatabaseHas('notifications', ['user_id' => User::query()->where('role', 'admin')->value('id'), 'type' => 'nobet.takas_onayi']);
+        $this->assertDatabaseHas('notifications', ['user_id' => User::query()->whereIn('role', [User::ADMIN, User::DEVELOPER])->value('id'), 'type' => 'nobet.takas_onayi']);
 
         $this->flushHeaders();
         $this->getJson(self::API.'/takaslar', $h)->assertOk()->assertJsonPath('takaslar.0.durum', 'kabul');
