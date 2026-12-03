@@ -3,11 +3,14 @@
 namespace KodmobTools\Nobet;
 
 use App\Core\Database\BackupPart;
+use App\Core\Health\Health;
 use App\Core\Module;
 use App\Core\Modules;
 use App\Core\Security\Capability;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Settings\SettingsService;
+use App\Core\Support\Clock;
+use DateTimeImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
@@ -15,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Kodmob\Members\AccountPages;
 use Kodmob\Members\Organizations;
+use KodmobTools\Nobet\Ai\DonguKurCapability;
 use KodmobTools\Nobet\Veri\Adresler;
 use KodmobTools\Nobet\Veri\Aktarim;
 use KodmobTools\Nobet\Veri\Bolgeler;
@@ -215,6 +219,55 @@ final class NobetModule extends Module
     }
 
     /** Günlük: son döngünün bitişi yaklaşınca nöbeti yönetenlere hatırlatma (Donguler::hatirlat). */
+    /** Yapay zekânın onayla kullanabildiği işlemler (Kodmob 4.7, Core\AiNative): nöbet listesini uzatma. */
+    public function aiCapabilities(): array
+    {
+        return [new DonguKurCapability];
+    }
+
+    /** Sistem Sağlığı kartı: listenin bitişi, bugün nöbetçisiz bölge, bekleyen takas ve mazeret talepleri. */
+    public function health(): array
+    {
+        if (! Schema::hasTable(Nobetler::TABLO)) {
+            return [];
+        }
+        $bugun = substr(Clock::now(), 0, 10);
+        $son = DB::table(Nobetler::TABLO)->max('tarih');
+        $son = $son !== null ? substr((string) $son, 0, 10) : null;
+        $kalan = $son !== null ? (int) (new DateTimeImmutable($bugun))->diff(new DateTimeImmutable($son))->format('%r%a') : null;
+        $bolgeler = DB::table(Bolgeler::TABLO)->count();
+        $bugunku = DB::table(Nobetler::TABLO)->where('tarih', $bugun)->distinct()->count('bolge_id');
+        $eksik = $son !== null && $son >= $bugun ? max(0, $bolgeler - $bugunku) : 0;
+        $takas = DB::table(Takaslar::TABLO)->whereIn('durum', Takaslar::ACIK)->count();
+        $mazeret = DB::table(Mazeretler::TABLO)->where('durum', Mazeretler::TALEP)->count();
+
+        $flags = [];
+        if ($son === null) {
+            $flags[] = Health::flag('info', 'Henüz nöbet listesi yok.', 'Nöbet › Döngü: tarih aralığı ve kuralları seçip kaydedin.');
+        } elseif ($kalan < 0) {
+            $flags[] = Health::flag('warn', "Nöbet listesi {$son} tarihinde bitti; sitede nöbetçi görünmüyor.", 'Nöbet › Döngü: yeni döngü kurun.');
+        } elseif ($kalan <= 7) {
+            $flags[] = Health::flag('warn', "Nöbet listesi {$kalan} gün sonra ({$son}) bitiyor.", 'Nöbet › Döngü: listeyi uzatın.');
+        } elseif ($kalan <= 30) {
+            $flags[] = Health::flag('info', "Nöbet listesi {$kalan} gün sonra ({$son}) bitiyor.");
+        }
+        if ($eksik) {
+            $flags[] = Health::flag('warn', "Bugün {$eksik} bölgenin nöbetçisi yok.", 'Nöbet › Takvim: günün nöbetçisini ekleyin.');
+        }
+        if ($takas || $mazeret) {
+            $flags[] = Health::flag('info', trim(($takas ? "{$takas} takas" : '').($takas && $mazeret ? ', ' : '').($mazeret ? "{$mazeret} mazeret talebi" : '')).' karar bekliyor.');
+        }
+
+        return [Health::section('nobet', 'Nöbet', 'calendar', [
+            ['Son nöbet günü', $son ?? '—'],
+            ['Kalan gün', $kalan !== null ? (string) max(0, $kalan) : '—'],
+            ['Etkin eczane', (string) DB::table(Eczaneler::TABLO)->where('aktif', true)->count()],
+            ['Bugün nöbetçisiz bölge', (string) $eksik],
+            ['Açık takas', (string) $takas],
+            ['Bekleyen mazeret talebi', (string) $mazeret],
+        ], $flags, ['link' => ['route' => 'nobet', 'label' => 'Nöbet']])];
+    }
+
     public function schedule(Schedule $schedule): void
     {
         $schedule->call(static function () {
