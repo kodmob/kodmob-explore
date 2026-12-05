@@ -1,0 +1,50 @@
+{
+    "account": {
+        "messages": {
+            "title": "Nachrichten",
+            "back": "Zurück",
+            "empty": "Noch keine Nachrichten. Starten Sie mit „Nachricht senden“ im Profil eines Mitglieds.",
+            "you": "Sie",
+            "removed": "Diese Nachricht wurde entfernt",
+            "blockList": "Blockierte Mitglieder",
+            "noBlocks": "Sie haben niemanden blockiert.",
+            "block": "Blockieren",
+            "unblock": "Blockierung aufheben",
+            "reportMember": "Profil melden",
+            "clear": "Chat löschen",
+            "older": "Ältere Nachrichten",
+            "deletedMember": "Gelöschtes Mitglied",
+            "report": "Melden",
+            "youBlocked": "Sie haben dieses Mitglied blockiert; heben Sie die Blockierung auf, um zu schreiben.",
+            "cannotWrite": "Sie können diesem Mitglied nicht schreiben.",
+            "peerDeleted": "Dieses Mitglied hat sein Konto gelöscht; der Chat ist schreibgeschützt.",
+            "reportTitle": "Warum melden Sie das?",
+            "reasons": {
+                "spam": "Spam / Werbung",
+                "abuse": "Beleidigung oder Belästigung",
+                "inappropriate": "Unangemessener Inhalt",
+                "other": "Sonstiges"
+            },
+            "reportNote": "Optionale Notiz",
+            "reportSend": "Meldung senden",
+            "cancel": "Abbrechen",
+            "placeholder": "Nachricht schreiben…",
+            "hint": "Mit Strg + Enter senden",
+            "send": "Senden"
+        }
+    },
+    "memberProfile": {
+        "message": "Nachricht senden"
+    },
+    "client": {
+        "account": {
+            "messages": {
+                "confirmClear": "Chat nur aus Ihrer Ansicht löschen? Das andere Mitglied sieht ihn weiterhin.",
+                "blocked": "Mitglied blockiert; es kann Ihnen nicht schreiben.",
+                "unblocked": "Blockierung aufgehoben.",
+                "reported": "Ihre Meldung wurde gesendet; danke.",
+                "deletedMember": "Gelöschtes Mitglied"
+            }
+        }
+    }
+}

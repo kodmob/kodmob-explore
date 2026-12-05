@@ -1,7 +1,96 @@
 {
-  "description": "Kodmob Keşfet kataloğu (github.com/kodmob/kodmob-explore): topluluk araç paketleri. Bu dosya CI tarafından tools/ klasöründen üretilir; elle düzenlemeyin. Kurulum: php artisan kodmob:add <key> (sha256 denetlenir).",
+  "description": "Kodmob Keşfet kataloğu (github.com/kodmob/kodmob-explore): topluluk araç paketleri. Bu dosya CI tarafından tools/ klasöründen üretilir; elle düzenlemeyin. Kurulum: php artisan kodmob:add <key> (sha256 denetlenir; ücretli paket --license=<anahtar> ile, kodu lisans sunucusundan iner).",
   "format": 1,
   "tools": [
+    {
+      "key": "briefs",
+      "label": "Talepler",
+      "description": "Siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/briefs",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/briefs-1.0.0.zip",
+      "sha256": "3bca65aa087b1d22f7d6c8fd6ec2239591c75eaad8399d9e5a617129b598789e",
+      "verified": false
+    },
+    {
+      "key": "collab",
+      "label": "Birlikte çalışma",
+      "description": "Aynı ekranı açan personel birbirini görür: üst barda kim burada, düzenleyicide kimin hangi alanda olduğu. Yalnızken sunucuya neredeyse istek gitmez; aralıklar Sistem Ayarları'nda.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.2",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/collab",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/collab-1.0.2.zip",
+      "sha256": "05680f4422d844227a130ab880cfcb37ccb41d201d2c6c0e6d44b33f0715b187",
+      "verified": false
+    },
+    {
+      "key": "license-lock",
+      "label": "Lisans kilidi",
+      "description": "Kodmob ile yaptığınız ürünü lisansla satın: KML1 anahtarı (Ed25519, çevrim dışı doğrulama), deneme süresi, aylık kira ve internetsiz kira dosyası, kullanıcı / proje / araç sınırları. Lisans biterse kayıtlar silinmez: panel salt okunur olur. Modül başına ayrı lisans da verilebilir.",
+      "author": "Kodmob",
+      "license": "Ticari",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/license-lock",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/license-lock-1.0.0.zip",
+      "sha256": "8227a81f40f9b45965075b13910f2e16e762d1f7ae69bcec12f7ac1eb98242a4",
+      "verified": false,
+      "commercial": {
+        "price": 1000,
+        "currency": "TRY",
+        "prices": {
+          "TRY": 1000,
+          "USD": 20,
+          "EUR": 20
+        },
+        "period": "once",
+        "purchase_url": "https://kodmob.com/kesfet/license-lock/",
+        "server": "https://lisans.kodmob.com/api",
+        "product": "license-lock"
+      },
+      "shell": true
+    },
+    {
+      "key": "maps",
+      "label": "Harita",
+      "description": "Harita altlığı (harita, uydu) ve Harita araçları: ölçüm dosyası aç (NCN, CSV, KML, GPX, GeoJSON), koordinat dönüştür (TUREF/ITRF96 TM, UTM, ED50), uzunluk ve alan ölç.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/maps",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/maps-1.0.0.zip",
+      "sha256": "940b4f94f300d576cb2722b1a0ab6899fe2b3f618abcb51877bbcff85bd8f610",
+      "verified": false
+    },
+    {
+      "key": "members",
+      "label": "Site üyeliği",
+      "description": "Ziyaretçi üye olur, e-postasını doğrular, girer; Hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). Kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. Google ile giriş isteğe bağlı. Panelde Gelenler › Üyeler ve Kurumlar.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.2.1",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/members",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/members-1.2.1.zip",
+      "sha256": "5625eac52a207f9bb7806d7ba55536bb9b9aa5631936ccc95ac049c0a0dc2297",
+      "verified": false
+    },
     {
       "key": "merhaba",
       "label": "Merhaba (örnek araç)",
@@ -15,6 +104,23 @@
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/merhaba",
       "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/merhaba-0.1.1.zip",
       "sha256": "1132b9a036cee56a3ad494cc2b9db8facd2099923805cb80298b61135be814a1",
+      "verified": false
+    },
+    {
+      "key": "messages",
+      "label": "Mesajlar",
+      "description": "Üyeler birbirine mesaj yazar: Hesabım › Mesajlar, profilde \"Mesaj gönder\"; okundu, sohbeti silme, engelleme ve şikâyet (panelde Gelenler › Şikâyetler). Site üyeliği'ne takılı.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [
+        "members"
+      ],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/messages",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/messages-1.0.0.zip",
+      "sha256": "b6cc80d7e2e2064bcedb9f70921cf30221c8904b95596a0fdc29254e439b87da",
       "verified": false
     },
     {
@@ -35,18 +141,50 @@
       "verified": false
     },
     {
+      "key": "news",
+      "label": "Haber kaynakları",
+      "description": "Başka sitelerin haberlerini bloga çeker: RSS / Atom ya da RSS'i olmayan siteler için sayfadan okuma (seçicilerle). Zamanlanmış çekim, kopya denetimi, kategori kara listesi, kapak görseli, kaynak bağlantısı; kaynak başına tam metin ya da özet.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [
+        "blog"
+      ],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/news",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/news-1.0.0.zip",
+      "sha256": "07f6dac0b264221e355a8b88fc140ad13e6c38ae0f1fa3fae9ae17387bedec09",
+      "verified": false
+    },
+    {
+      "key": "newsletter",
+      "label": "Bülten",
+      "description": "E-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/newsletter",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/newsletter-1.0.0.zip",
+      "sha256": "69275e70456ac173030f920ff7422975733b2975ab8f336b16bf2519c2d7ac23",
+      "verified": false
+    },
+    {
       "key": "nobet",
       "label": "Nöbet",
       "description": "Eczacı odası nöbet sistemi: bölgeler, gruplar, eczaneler, özel günler; kurallarla adil nöbet döngüsü, takvim ve elle değiştirme; eczacıya Hesabım'da Nöbetlerim (mazeret, takas), oda yöneticisine Oda yönetimi.",
       "author": "Hakkı Cengiz",
       "license": "MIT",
-      "version": "0.3.1",
-      "kodmob": ">=3.2 <5",
+      "version": "0.4.0",
+      "kodmob": ">=4.7 <5",
       "requires": [],
       "homepage": "",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/nobet",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/nobet-0.3.1.zip",
-      "sha256": "d6276b94e8d241dbe1e0911dd971e43f69dd06ee4e25a1022770bca9ea406803",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/nobet-0.4.0.zip",
+      "sha256": "e479c2099478a72f7456be6fb2dc990f25dc8128db62e48a160f4003dc342d7f",
       "verified": false
     },
     {
@@ -67,6 +205,23 @@
       "verified": false
     },
     {
+      "key": "social",
+      "label": "Sosyal",
+      "description": "Üyeler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Profilde \"Gönderileri\", panelde İçerik › Gönderiler; şikâyet ve engelleme. Site üyeliği'ne takılı.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [
+        "members"
+      ],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/social",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/social-1.0.0.zip",
+      "sha256": "2a4a217dd331fbb8468e1e1b78e3b69c9beb5a86f1cb75a3087b7909386a5f22",
+      "verified": false
+    },
+    {
       "key": "stripe",
       "label": "Stripe",
       "description": "Kartla online ödeme: Stripe'ın ödeme sayfası ve imzalı bildirim. Stripe sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
@@ -81,6 +236,21 @@
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe",
       "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-1.0.1.zip",
       "sha256": "bce349193678622c12dad8def2c62f376ce24741cb43fe660cc4c5f2b1c5668f",
+      "verified": false
+    },
+    {
+      "key": "tasks",
+      "label": "Görevler",
+      "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, Genel bakış kartları.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=4.11 <5",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/tasks",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-1.0.0.zip",
+      "sha256": "3ba581734611535767b89172e4a4e3e86428b0f911348fba9f37ad32dae87019",
       "verified": false
     }
   ]

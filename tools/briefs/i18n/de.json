@@ -1,0 +1,26 @@
+{
+    "contactForm": {
+        "name": "Ihr Name",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "optional": "optional",
+        "message": "Ihre Nachricht",
+        "messagePlaceholder": "Wie können wir Ihnen helfen?",
+        "consent": "Ich habe die {link} gelesen und bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verarbeitet werden.",
+        "consentLink": "Datenschutzhinweise",
+        "submit": "Senden",
+        "sending": "Wird gesendet…",
+        "doneTitle": "Ihre Nachricht ist angekommen",
+        "doneText": "Wir haben eine Bestätigung an {email} gesendet. Wir melden uns bald.",
+        "doneAgain": "Neue Nachricht schreiben"
+    },
+    "client": {
+        "contact": {
+            "nameRequired": "Bitte geben Sie Ihren Namen ein.",
+            "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+            "messageShort": "Bitte schreiben Sie mindestens 20 Zeichen.",
+            "consentRequired": "Bitte bestätigen Sie die Datenschutzhinweise.",
+            "invalid": "Einige Felder fehlen oder sind ungültig."
+        }
+    }
+}

@@ -1,0 +1,182 @@
+<?php
+
+namespace Kodmob\Tasks\Tests;
+
+use App\Core\ModuleState;
+use App\Core\Storage\Attachments;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Tests\TestCase;
+
+/**
+ * Görevler (paket `tasks`, Kodmob\Tasks): açma, atama ve bildirim, görünürlük (kendi / bütün), durum ve onay akışı,
+ * yorum, takvim süzmesi, Genel bakış kartları ve rozet; modül kapalıyken uçlar yok.
+ */
+class TasksTest extends TestCase
+{
+    private const ENV = 'blog,briefs,tasks';
+
+    protected function setUp(): void
+    {
+        putenv('KODMOB_MODULES='.self::ENV);
+        $_ENV['KODMOB_MODULES'] = $_SERVER['KODMOB_MODULES'] = self::ENV;
+        parent::setUp();
+    }
+
+    protected function tearDown(): void
+    {
+        putenv('KODMOB_MODULES');
+        unset($_ENV['KODMOB_MODULES'], $_SERVER['KODMOB_MODULES']);
+        parent::tearDown();
+    }
+
+    public function test_create_assign_notify_and_visibility(): void
+    {
+        $admin = $this->admin();
+        $author = $this->as('author', 'yazar');
+        $authorId = $this->userId('yazar');
+
+        $task = $this->postJson('/v1/admin/tasks', ['title' => 'Ana sayfa görsellerini güncelle', 'assignee_id' => $authorId, 'due_at' => '2026-11-20', 'priority' => 'high', 'label' => 'İçerik'], $admin)
+            ->assertCreated()->json();
+        $this->assertSame(['todo', 'yazar', '2026-11-20 17:00:00', 'high'], [$task['status'], $task['assignee'] ? 'yazar' : null, str_replace('T', ' ', (string) $task['due_at']), $task['priority']]);
+        $this->assertDatabaseHas('notifications', ['user_id' => $authorId, 'type' => 'task.assigned']);
+        $this->assertDatabaseHas('events', ['event_type' => 'tasks.created', 'subject_label' => 'Ana sayfa görsellerini güncelle']);
+
+        // Yazar kendi görevini görür; yönetici açtığı başka görevi göremez, başkasına atayamaz.
+        $this->postJson('/v1/admin/tasks', ['title' => 'Yöneticinin işi'], $admin)->assertCreated();
+        $this->assertSame(['Ana sayfa görsellerini güncelle'], array_column($this->getJson('/v1/admin/tasks', $author)->assertOk()->json('items'), 'title'));
+        $this->postJson('/v1/admin/tasks', ['title' => 'Başkasına', 'assignee_id' => $this->userId('yonetici')], $author)->assertStatus(422);
+        $this->putJson('/v1/admin/tasks/'.$task['id'], ['title' => 'Değişti'], $author)->assertStatus(403);
+
+        // Takvim süzmesi ve arama.
+        $this->assertCount(1, $this->getJson('/v1/admin/tasks?from=2026-11-20&to=2026-11-20', $admin)->json('items'));
+        $this->assertCount(0, $this->getJson('/v1/admin/tasks?from=2026-11-21&to=2026-11-30', $admin)->json('items'));
+        $this->assertCount(1, $this->getJson('/v1/admin/tasks?q=görsel', $admin)->json('items'));
+    }
+
+    public function test_approval_flow_and_comments(): void
+    {
+        $admin = $this->admin();
+        $author = $this->as('author', 'yazar');
+        $task = $this->postJson('/v1/admin/tasks', ['title' => 'Blog yazısı', 'assignee_id' => $this->userId('yazar'), 'approval' => true], $admin)->assertCreated()->json();
+        $id = $task['id'];
+
+        $this->postJson("/v1/admin/tasks/{$id}/status", ['status' => 'doing'], $author)->assertOk()->assertJsonPath('status', 'doing');
+        // Onay isteyen görev bitince onaya düşer; yazar onaylayamaz, durumunu da değiştiremez.
+        $this->postJson("/v1/admin/tasks/{$id}/status", ['status' => 'done'], $author)->assertOk()->assertJsonPath('status', 'review');
+        $this->postJson("/v1/admin/tasks/{$id}/approve", [], $author)->assertStatus(403);
+        $this->postJson("/v1/admin/tasks/{$id}/status", ['status' => 'todo'], $author)->assertStatus(409);
+        $this->assertSame([$id], array_column($this->getJson('/v1/admin/tasks/approvals', $admin)->json('items'), 'id'));
+
+        $this->postJson("/v1/admin/tasks/{$id}/reject", ['note' => 'Görseller eksik'], $admin)->assertOk()->assertJsonPath('status', 'doing');
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->userId('yazar'), 'type' => 'task.rejected']);
+        $this->assertSame('Geri gönderildi: Görseller eksik', $this->getJson("/v1/admin/tasks/{$id}", $author)->json('comments.0.body'));
+
+        $this->postJson("/v1/admin/tasks/{$id}/status", ['status' => 'done'], $author)->assertJsonPath('status', 'review');
+        $done = $this->postJson("/v1/admin/tasks/{$id}/approve", [], $admin)->assertOk()->json();
+        $this->assertSame('done', $done['status']);
+        $this->assertNotNull($done['completed_at']);
+
+        $this->postJson("/v1/admin/tasks/{$id}/comments", ['body' => 'Teşekkürler'], $author)->assertOk()->assertJsonCount(2, 'comments');
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->userId('yonetici'), 'type' => 'task.commented']);
+    }
+
+    public function test_dashboard_widgets_badges_and_delete(): void
+    {
+        $admin = $this->admin();
+        $id = $this->postJson('/v1/admin/tasks', ['title' => 'Teslim', 'due_at' => now()->addDays(2)->toDateString()], $admin)->json('id');
+        $this->postJson('/v1/admin/tasks', ['title' => 'Bitti'], $admin);
+        $doneId = (int) DB::table('tasks')->where('title', 'Bitti')->value('id');
+        $this->postJson("/v1/admin/tasks/{$doneId}/status", ['status' => 'done'], $admin)->assertOk();
+
+        $widgets = collect($this->getJson('/v1/admin/dashboard', $admin)->assertOk()->json('widgets'))->keyBy('key');
+        $this->assertSame(1, $widgets['tasks-active']['data']['value']);
+        $this->assertSame('%50', $widgets['tasks-progress']['data']['value']);
+        $this->assertSame(1, $widgets['tasks-due']['data']['value']);
+        $items = $widgets['my-tasks']['data']['items'];
+        $this->assertSame(['Teslim', 'Bitti'], array_column($items, 'title'));
+        $this->assertSame('/admin/tasks/'.$id.'/status', $items[0]['toggle']['url']);
+        $this->assertSame('Teslim', $widgets['task-deadlines']['data']['items'][0]['title']);
+        $this->assertSame(1, $this->getJson('/v1/me/badges', $admin)->assertOk()->json('counts.tasks'));
+
+        $this->deleteJson("/v1/admin/tasks/{$id}", [], $admin)->assertOk();
+        $this->assertDatabaseMissing('tasks', ['id' => $id]);
+    }
+
+    /** Göreve dosya ekleri (Core\Storage\Attachments): tür ve yetki denetimi, indirme, görev silinince dosya da gider. */
+    public function test_attachments_on_tasks(): void
+    {
+        $admin = $this->admin();
+        $author = $this->as('author', 'yazar');
+        $id = $this->postJson('/v1/admin/tasks', ['title' => 'Aplikasyon', 'assignee_id' => $this->userId('yazar')], $admin)->json('id');
+        $other = $this->postJson('/v1/admin/tasks', ['title' => 'Başkasının işi'], $admin)->json('id');
+        $ncn = "1 4425120.112 512330.450 1032.15\n2 4425133.900 512341.020 1031.80\n";
+
+        $up = $this->post("/v1/admin/attachments/task/{$id}", ['file' => UploadedFile::fake()->createWithContent('ölçüm "nokta".ncn', $ncn)], $author)->assertCreated()->json();
+        $this->assertSame(['ölçüm nokta.ncn', 'ncn', strlen($ncn), hash('sha256', $ncn)], [$up['name'], $up['ext'], $up['size'], $up['sha256']]);
+        $this->assertDatabaseHas('events', ['event_type' => 'attachments.uploaded', 'subject_type' => 'task', 'subject_id' => $id]);
+
+        $list = $this->getJson("/v1/admin/attachments/task/{$id}", $author)->assertOk()->json();
+        $this->assertCount(1, $list['items']);
+        $this->assertContains('dxf', $list['extensions']);
+        $this->assertNotContains('php', $list['extensions']);
+
+        $file = $this->get("/v1/admin/attachments/file/{$up['id']}", $author)->assertOk();
+        $this->assertStringStartsWith('attachment;', (string) $file->headers->get('Content-Disposition'));
+        $this->assertSame('nosniff', $file->headers->get('X-Content-Type-Options'));
+        $this->assertInstanceOf(BinaryFileResponse::class, $file->baseResponse);
+        $this->assertSame($ncn, file_get_contents($file->baseResponse->getFile()->getPathname()));
+
+        // Yasak tür, ayarda olsa bile; izin listesinde olmayan tür; görmediği görev; bilinmeyen kayıt türü.
+        $this->post("/v1/admin/attachments/task/{$id}", ['file' => UploadedFile::fake()->createWithContent('a.php', '<?php echo 1;')], $author)->assertStatus(422);
+        $this->post("/v1/admin/attachments/task/{$id}", ['file' => UploadedFile::fake()->createWithContent('a.svg', '<svg/>')], $author)->assertStatus(422);
+        $this->post("/v1/admin/attachments/task/{$other}", ['file' => UploadedFile::fake()->createWithContent('a.pdf', '%PDF')], $author)->assertStatus(403);
+        $this->getJson("/v1/admin/attachments/kayit/{$id}", $author)->assertNotFound();
+
+        // Görev silinince dosyalar diskten de gider.
+        $path = Attachments::absolute(Attachments::find($up['id']));
+        $this->deleteJson("/v1/admin/tasks/{$id}", [], $admin)->assertOk();
+        $this->assertDatabaseMissing('attachments', ['id' => $up['id']]);
+        $this->assertFileDoesNotExist($path);
+    }
+
+    /** Projenin ek alanları (config/project.php task_fields): kaydedilir, izinsiz anahtar atılır, aramada bulunur. */
+    public function test_project_fields_are_saved_and_searchable(): void
+    {
+        config(['project.task_fields' => ['ada' => ['label' => 'Ada'], 'parsel' => ['label' => 'Parsel'], 'mahalle' => ['label' => 'Mahalle']]]);
+        $h = $this->admin();
+        $id = $this->postJson('/v1/admin/tasks', ['title' => 'Aplikasyon', 'data' => ['ada' => '123', 'parsel' => '45', 'mahalle' => 'Çumra', 'yok' => 'x']], $h)->assertCreated()->json('id');
+        $this->assertSame(['ada' => '123', 'parsel' => '45', 'mahalle' => 'Çumra'], $this->getJson("/v1/admin/tasks/{$id}", $h)->json('data'));
+        $this->assertSame([$id], array_column($this->getJson('/v1/admin/tasks?q=Çumra', $h)->json('items'), 'id'));
+        $this->assertSame([], $this->getJson('/v1/admin/tasks?q=Karaman', $h)->json('items'));
+        $this->assertSame(['ada', 'parsel', 'mahalle'], array_keys($this->getJson('/v1/admin/tasks/options', $h)->json('fields')));
+    }
+
+    public function test_location_field_is_validated_and_mapped(): void
+    {
+        config(['project.task_fields' => ['ada' => ['label' => 'Ada'], 'konum' => ['label' => 'Konum', 'type' => 'location']]]);
+        $h = $this->admin();
+        $author = $this->as('author', 'yazar');
+
+        $this->postJson('/v1/admin/tasks', ['title' => 'Yanlış', 'data' => ['konum' => '137.5, 32']], $h)->assertStatus(422)->assertJsonPath('details.fields', fn ($f) => isset($f['data.konum']));
+        $id = $this->postJson('/v1/admin/tasks', ['title' => 'Aplikasyon', 'data' => ['ada' => '12', 'konum' => ' 37.87140001 ; 32.4846 ']], $h)->assertCreated()->json('id');
+        $this->assertSame(['ada' => '12', 'konum' => '37.8714,32.4846'], $this->getJson("/v1/admin/tasks/{$id}", $h)->json('data'));
+        $this->postJson('/v1/admin/tasks', ['title' => 'Konumsuz', 'data' => ['ada' => '13', 'konum' => '']], $h)->assertCreated();
+
+        $items = $this->getJson('/v1/admin/tasks/map', $h)->assertOk()->json('items');
+        $this->assertSame([[$id, 37.8714, 32.4846, 'konum']], array_map(fn ($t) => [$t['id'], $t['lat'], $t['lng'], $t['field']], $items));
+        // Görünürlük listeyle aynı: yazar yöneticinin görevini haritada da görmez.
+        $this->assertSame([], $this->getJson('/v1/admin/tasks/map', $author)->assertOk()->json('items'));
+
+        config(['project.task_fields' => ['ada' => ['label' => 'Ada']]]);
+        $this->assertSame([], $this->getJson('/v1/admin/tasks/map', $h)->json('items'));
+    }
+
+    public function test_routes_are_gone_when_the_module_is_off(): void
+    {
+        // Paket kuruluyken açıktır; bu projede kapatılır (ModuleState).
+        ModuleState::set('tasks', false);
+        $this->getJson('/v1/admin/tasks', $this->admin())->assertNotFound();
+    }
+}

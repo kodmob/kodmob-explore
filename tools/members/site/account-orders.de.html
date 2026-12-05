@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-5" x-data="accountOrders" data-testid="account-orders-page">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+  <section class="card card-body flex flex-col gap-3" data-testid="account-orders">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="h3">Meine Bestellungen</h2>
+    </div>
+    <p class="text-sm text-ink-2" x-show="!orders.length">Noch keine Bestellungen.</p>
+    <ul class="flex flex-col divide-y divide-line" x-show="orders.length">
+      <template x-for="o in orders" :key="o.number">
+        <li class="flex flex-wrap items-center gap-3 py-3">
+          <span class="min-w-0 flex-1"><span class="block font-medium text-ink" x-text="o.number"></span><span class="block text-xs text-muted" x-text="o.date"></span></span>
+          <span class="badge badge-neutral" x-text="o.statusLabel"></span>
+          <span class="font-semibold tabular-nums text-ink" x-text="o.total"></span>
+          <a :href="o.url" class="text-sm text-primary hover:underline" x-show="o.url">Details</a>
+        </li>
+      </template>
+    </ul>
+  </section>
+</div>

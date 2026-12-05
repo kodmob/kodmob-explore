@@ -1,0 +1,103 @@
+<section class="container-site max-w-2xl py-10 lg:py-16" x-data="socialFeed" data-account="km://route/account" data-testid="social-feed">
+  <h1 class="h2 mb-6">
+    <span x-show="!only">الخلاصة</span>
+    <span x-show="only" x-cloak x-text="'@' + only"></span>
+  </h1>
+  <p class="mb-5 rounded-control bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="notice" x-text="notice" x-cloak></p>
+  <p class="field-error mb-4" role="alert" x-show="error" x-text="error" x-cloak></p>
+
+  
+  <form class="card card-body mb-6 flex flex-col gap-3" x-show="member && !only" x-cloak @submit.prevent="post()" data-testid="social-compose">
+    <p class="text-sm text-ink-2" x-show="!verified">أكّد عنوان بريدك الإلكتروني أولًا لتتمكن من النشر (الحساب).</p>
+    <textarea class="input" rows="3" maxlength="2000" x-model="body" placeholder="ماذا تريد أن تشارك؟" :disabled="!verified || posting"></textarea>
+    <div class="flex flex-wrap gap-2" x-show="images.length">
+      <template x-for="(image, i) in images" :key="image.id">
+        <span class="relative h-20 w-20 overflow-hidden rounded-control bg-surface-subtle">
+          <img :src="image.src" alt="" class="h-full w-full object-cover">
+          <button type="button" class="btn-icon absolute top-0.5 end-0.5 h-7 w-7 bg-surface/90" @click="removeImage(i)" aria-label="إزالة الصورة"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </span>
+      </template>
+    </div>
+    <div class="flex items-center gap-2">
+      <label class="btn btn-ghost btn-sm" :class="(!verified || images.length >= 4 || uploading) && 'pointer-events-none opacity-50'">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-image"/></svg> صورة
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="addImage($event)" :disabled="!verified || images.length >= 4">
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm ms-auto" :disabled="!verified || posting || (!body.trim() && !images.length)" data-testid="social-post">نشر</button>
+    </div>
+  </form>
+  <p class="card card-body mb-6 text-sm text-ink-2" x-show="!member && !loading" x-cloak>
+    سجّل الدخول للنشر والإعجاب والتعليق. <a class="link" href="km://route/account">تسجيل الدخول</a>
+  </p>
+
+  
+  <template x-if="report">
+    <form class="card card-body mb-4 flex flex-col gap-2" @submit.prevent="sendReport()" data-testid="social-report-form">
+      <p class="text-sm font-medium text-ink">لماذا تبلّغ عن هذا؟</p>
+      <select class="input" x-model="report.reason">
+        <option value="spam">رسائل مزعجة / إعلانات</option>
+        <option value="abuse">إهانة أو تحرش</option>
+        <option value="inappropriate">محتوى غير لائق</option>
+        <option value="other">أخرى</option>
+      </select>
+      <textarea class="input" rows="2" maxlength="500" x-model="report.note" placeholder="ملاحظة اختيارية"></textarea>
+      <div class="flex gap-2"><button type="submit" class="btn btn-secondary btn-sm">إرسال البلاغ</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="report = null">إلغاء</button></div>
+    </form>
+  </template>
+
+  
+  <template x-if="loading && !items.length"><div class="flex flex-col gap-4"><div class="skeleton h-40"></div><div class="skeleton h-40"></div></div></template>
+  <p class="text-sm text-muted" x-show="!loading && !items.length" x-cloak>لا توجد منشورات بعد.</p>
+  <div class="flex flex-col gap-4">
+    <template x-for="p in items" :key="p.id">
+      <article class="card card-body flex flex-col gap-3" :data-post="p.id">
+        <header class="flex items-center gap-3">
+          <a :href="p.author?.url || null" class="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-subtle text-sm font-semibold text-ink-2">
+            <template x-if="p.author?.avatar"><img :src="p.author.avatar" alt="" class="h-full w-full object-cover"></template>
+            <template x-if="!p.author?.avatar"><span x-text="(p.author?.name || '?').slice(0, 1).toUpperCase()"></span></template>
+          </a>
+          <span class="min-w-0 flex-1">
+            <a class="block truncate font-semibold text-ink hover:text-primary" :href="p.author?.url || null" x-text="p.author?.name"></a>
+            <time class="text-xs text-muted" :datetime="p.at" x-text="time(p.at)"></time>
+          </span>
+          <button type="button" class="btn btn-ghost btn-sm text-danger" x-show="p.mine" @click="remove(p)">حذف</button>
+          <button type="button" class="link text-xs" x-show="!p.mine" @click="startReport('post', p.id)" data-testid="social-report">إبلاغ</button>
+        </header>
+        <p class="whitespace-pre-line break-words text-ink" x-show="p.body" x-text="p.body"></p>
+        <div class="grid gap-2" :class="p.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'" x-show="p.images.length">
+          <template x-for="image in p.images" :key="image.id">
+            <img :src="image.src" :srcset="image.srcset" sizes="(min-width: 768px) 320px, 50vw" :alt="image.alt" class="aspect-[4/3] w-full rounded-control object-cover" loading="lazy">
+          </template>
+        </div>
+        <footer class="flex items-center gap-4 text-sm">
+          <button type="button" class="flex items-center gap-1.5" :class="p.liked ? 'text-danger' : 'text-ink-2 hover:text-ink'" @click="like(p)" :aria-pressed="p.liked" data-testid="social-like">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-star"/></svg>
+            <span x-text="p.likes"></span> <span class="sr-only">إعجابات</span>
+          </button>
+          <button type="button" class="flex items-center gap-1.5 text-ink-2 hover:text-ink" @click="toggleComments(p)" data-testid="social-comments">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chat"/></svg>
+            <span x-text="p.comments"></span> <span>تعليقات</span>
+          </button>
+        </footer>
+        <template x-if="comments[p.id]">
+          <div class="flex flex-col gap-2 border-t border-line pt-3" data-testid="social-comment-list">
+            <template x-for="c in comments[p.id].items" :key="c.id">
+              <div class="flex items-start gap-2 text-sm" :data-comment="c.id">
+                <a class="shrink-0 font-semibold text-ink hover:text-primary" :href="c.author?.url || null" x-text="c.author?.name"></a>
+                <p class="min-w-0 flex-1 whitespace-pre-line break-words text-ink-2" x-text="c.body"></p>
+                <button type="button" class="link text-xs" x-show="c.removable" @click="removeComment(p, c)">حذف</button>
+                <button type="button" class="link text-xs" x-show="!c.mine" @click="startReport('comment', c.id)">إبلاغ</button>
+              </div>
+            </template>
+            <form class="flex gap-2" x-show="member && verified" @submit.prevent="comment(p)">
+              <input class="input min-w-0 flex-1" maxlength="1000" x-model="comments[p.id].body" placeholder="اكتب تعليقًا…">
+              <button type="submit" class="btn btn-secondary btn-sm" :disabled="comments[p.id].busy || !comments[p.id].body.trim()" data-testid="social-comment-send">إرسال</button>
+            </form>
+          </div>
+        </template>
+      </article>
+    </template>
+  </div>
+  <button type="button" class="btn btn-secondary mx-auto mt-6 flex" x-show="more" x-cloak @click="older()" :disabled="loading">تحميل المزيد</button>
+</section>

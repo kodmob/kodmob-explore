@@ -1,0 +1,30 @@
+{
+    "page": {
+        "meta": {
+            "title": "Newsletter",
+            "description": "Abonnieren Sie unseren E-Mail-Newsletter: Angebote, neue Inhalte und Ankündigungen."
+        },
+        "confirming": "Ihr Abonnement wird bestätigt…",
+        "activeTitle": "Abonnement bestätigt",
+        "activeText": "Danke! Unser Newsletter kommt jetzt in Ihr Postfach.",
+        "unsubscribeTitle": "Newsletter abbestellen?",
+        "unsubscribeText": "Wenn Sie bestätigen, erhält diese Adresse keinen Newsletter mehr.",
+        "unsubscribeButton": "Abmelden",
+        "unsubscribedTitle": "Sie haben sich abgemeldet",
+        "unsubscribedText": "Sie erhalten unseren Newsletter nicht mehr. Wenn Sie es sich anders überlegen, können Sie sich erneut anmelden.",
+        "invalidTitle": "Ungültiger Link",
+        "invalidText": "Der Link ist abgelaufen oder unvollständig kopiert. Unten können Sie sich erneut anmelden.",
+        "home": "Zur Startseite"
+    },
+    "block": {
+        "eyebrow": "Newsletter",
+        "title": "Erfahren Sie Neuigkeiten als Erste",
+        "lead": "Angebote, neue Inhalte und Ankündigungen in Ihrem Postfach. Abmeldung jederzeit mit einem Klick.",
+        "placeholder": "Ihre E-Mail-Adresse",
+        "name": "Ihr Name",
+        "button": "Abonnieren",
+        "consent": "Ich möchte Angebote und Ankündigungen per E-Mail erhalten.",
+        "privacyLabel": "Datenschutzhinweis",
+        "done": "Fast geschafft: Bestätigen Sie Ihr Abonnement über den Link, den wir Ihnen gesendet haben."
+    }
+}

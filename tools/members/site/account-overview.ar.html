@@ -1,0 +1,34 @@
+<div class="flex flex-col gap-5" x-data="accountOverview" data-testid="account-overview">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+  <div class="card card-body flex flex-wrap items-center gap-3" x-show="!member.verified && member.email" data-testid="account-unverified">
+    <p class="min-w-0 flex-1 text-sm text-ink-2">لم يتم التحقق من عنوان بريدك الإلكتروني بعد. انقر على الرابط في بريدك الوارد.</p>
+    <button type="button" class="btn btn-secondary btn-sm" @click="resend()" :disabled="busy">إرسال مرة أخرى</button>
+  </div>
+
+  <div class="card card-body flex flex-wrap items-center gap-3" x-show="$store.account.invites" x-cloak data-testid="account-invites-hint">
+    <p class="min-w-0 flex-1 text-sm text-ink-2">دعتك مؤسسة للانضمام.</p>
+    <button type="button" class="btn btn-secondary btn-sm" @click="$store.account.open('orgs')">عرض الدعوات</button>
+  </div>
+
+  
+  <section class="card card-body flex flex-col gap-3" data-testid="account-notifications">
+    <div class="flex items-center gap-2">
+      <h2 class="h3">الإشعارات</h2>
+      <span class="badge badge-primary" x-show="unread" x-text="unread"></span>
+      <button type="button" class="btn btn-ghost btn-sm ms-auto" x-show="unread" @click="readAll()">تعليم الكل كمقروء</button>
+    </div>
+    <p class="text-sm text-muted" x-show="!notifications.length">لا توجد إشعارات بعد.</p>
+    <ul class="divide-y divide-line" x-show="notifications.length">
+      <template x-for="n in notifications" :key="n.id">
+        <li class="flex items-start gap-3 py-2" :class="!n.read && 'font-medium'">
+          <span class="mt-2 h-2 w-2 shrink-0 rounded-full" :class="n.read ? 'bg-transparent' : 'bg-primary'" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1">
+            <a class="block text-ink hover:text-primary" :href="n.url || null" @click="read(n)" x-text="n.title"></a>
+            <span class="block truncate text-sm text-muted" x-show="n.body" x-text="n.body"></span>
+          </span>
+          <time class="shrink-0 text-xs text-muted" :datetime="n.date" x-text="new Date(n.date).toLocaleDateString(document.documentElement.lang)"></time>
+        </li>
+      </template>
+    </ul>
+  </section>
+</div>

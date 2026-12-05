@@ -1,0 +1,92 @@
+<div class="flex flex-col gap-5" x-data="accountContent" data-testid="account-content-page">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+  
+  <template x-for="type in contentTypes" :key="type.type">
+    <section class="card card-body flex flex-col gap-3" :data-testid="'member-content-' + type.type">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="h3" x-text="type.labels.plural"></h2>
+        <span class="text-xs text-muted" x-text="quotaText(type)"></span>
+        <button type="button" class="btn btn-primary btn-sm" @click="openEditor(type.type)" x-show="member.verified && editing?.type !== type.type" data-testid="member-content-new">إضافة جديد</button>
+      </div>
+      <p class="text-sm text-ink-2" x-show="!member.verified">تحقق من عنوان بريدك الإلكتروني قبل إضافة الإدخالات.</p>
+      <p class="text-sm text-ink-2" x-show="type.review" x-cloak>تُنشر إدخالاتك بعد مراجعتها.</p>
+
+      
+      <template x-if="editing && editing.type === type.type">
+        <form class="flex flex-col gap-4 rounded-control border border-line p-4" @submit.prevent="saveContent('publish')" data-testid="member-content-form">
+          <template x-for="field in editing.schema.fields" :key="field.name">
+            <div class="field">
+              <span class="field-label" x-text="field.label + (field.required ? ' *' : '')"></span>
+              <template x-if="field.type === 'text' || field.type === 'url' || field.type === 'date' || field.type === 'int' || field.type === 'money'">
+                <input class="input" :type="field.type === 'url' ? 'url' : field.type === 'date' ? 'datetime-local' : field.type === 'int' ? 'number' : 'text'"
+                  :inputmode="field.type === 'money' ? 'decimal' : null" :maxlength="field.max || null" x-model="editing.form[field.name]" :aria-invalid="!!errors[field.name]" :name="field.name">
+              </template>
+              <template x-if="field.type === 'textarea' || field.type === 'html' || field.type === 'list'">
+                <textarea class="input" rows="4" x-model="editing.form[field.name]" :aria-invalid="!!errors[field.name]" :name="field.name"></textarea>
+              </template>
+              <template x-if="field.type === 'bool'">
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 accent-primary" x-model="editing.form[field.name]"> <span x-text="field.help || field.label"></span></label>
+              </template>
+              <template x-if="field.type === 'select'">
+                <select class="input" x-model="editing.form[field.name]" :name="field.name">
+                  <option value="">—</option>
+                  <template x-for="o in field.options" :key="o.value"><option :value="o.value" x-text="o.label" :selected="editing.form[field.name] === o.value"></option></template>
+                </select>
+              </template>
+              <template x-if="field.type === 'multiselect' || field.type === 'terms'">
+                <div class="flex flex-wrap gap-2">
+                  <template x-for="o in field.options" :key="o.value">
+                    <label class="badge cursor-pointer" :class="editing.form[field.name].includes(o.value) ? 'badge-primary' : 'badge-neutral'">
+                      <input type="checkbox" class="sr-only" :checked="editing.form[field.name].includes(o.value)" @change="toggleChoice(field, o.value)"><span x-text="o.label"></span>
+                    </label>
+                  </template>
+                </div>
+              </template>
+              <template x-if="field.type === 'image' || field.type === 'gallery'">
+                <div class="flex flex-col gap-2">
+                  <div class="flex flex-wrap gap-2">
+                    <template x-for="(img, i) in (field.type === 'gallery' ? editing.form[field.name] : (editing.form[field.name] ? [editing.form[field.name]] : []))" :key="img.id">
+                      <span class="relative">
+                        <img :src="img.src" :alt="img.alt" class="h-20 w-28 rounded-control object-cover" loading="lazy">
+                        <button type="button" class="btn-icon absolute end-1 top-1 bg-surface/90" @click="removeImage(field, i)" :aria-label="ct('removeImage')">×</button>
+                      </span>
+                    </template>
+                  </div>
+                  <label class="btn btn-secondary btn-sm w-max cursor-pointer" :aria-busy="uploading">
+                    <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" :multiple="field.type === 'gallery'" @change="uploadImage(field, $event)" :disabled="uploading">
+                    <span x-text="uploading ? ct('uploading') : ct('addImage')"></span>
+                  </label>
+                </div>
+              </template>
+              <span class="field-help" x-show="field.help && field.type !== 'bool'" x-text="field.help"></span>
+              <span class="field-error" x-show="errors[field.name] || errors['i18n.' + contentLocale + '.' + field.name]" x-text="errors[field.name] || errors['i18n.' + contentLocale + '.' + field.name]"></span>
+            </div>
+          </template>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary btn-sm" :disabled="busy || uploading" data-testid="member-content-submit" x-text="type.review ? ct('submitReview') : ct('submit')"></button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="saveContent('draft')" :disabled="busy || uploading">حفظ كمسودة</button>
+            <button type="button" class="btn btn-ghost btn-sm" @click="closeEditor()">إلغاء</button>
+          </div>
+        </form>
+      </template>
+
+      <p class="text-sm text-ink-2" x-show="content[type.type] && !content[type.type].items.length">ليست لديك إدخالات بعد.</p>
+      <ul class="flex flex-col divide-y divide-line" x-show="content[type.type]?.items.length">
+        <template x-for="item in (content[type.type]?.items || [])" :key="item.id">
+          <li class="flex flex-wrap items-center gap-3 py-3" :data-status="item.status">
+            <img :src="item.image?.src" alt="" class="h-12 w-16 rounded-control object-cover" x-show="item.image" loading="lazy">
+            <span class="min-w-0 flex-1">
+              <span class="block font-medium text-ink" x-text="item.title"></span>
+              <span class="block text-xs text-muted" x-show="item.expires_at && item.status === 'publish'" x-text="ct('until') + ' ' + dateText(item.expires_at)"></span>
+              <span class="block text-xs text-danger" x-show="item.note" x-text="item.note"></span>
+            </span>
+            <span class="badge" :class="{ publish: 'badge-success', pending: 'badge-warning', rejected: 'badge-danger' }[item.status] || 'badge-neutral'" x-text="statusLabel(item.status)"></span>
+            <a :href="item.url" class="text-sm text-primary hover:underline" x-show="item.url">عرض على الموقع</a>
+            <button type="button" class="text-sm text-primary hover:underline" @click="openEditor(type.type, item.id)" x-text="item.status === 'expired' ? ct('renew') : ct('edit')"></button>
+            <button type="button" class="text-sm text-danger hover:underline" @click="removeContent(type.type, item)">حذف</button>
+          </li>
+        </template>
+      </ul>
+    </section>
+  </template>
+</div>

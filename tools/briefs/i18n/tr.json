@@ -1,0 +1,26 @@
+{
+    "contactForm": {
+        "name": "Adınız",
+        "email": "E-posta",
+        "phone": "Telefon",
+        "optional": "isteğe bağlı",
+        "message": "Mesajınız",
+        "messagePlaceholder": "Size nasıl yardımcı olabiliriz?",
+        "consent": "{link} okudum; bilgilerimin talebimi yanıtlamak için işlenmesini kabul ediyorum.",
+        "consentLink": "Aydınlatma metnini",
+        "submit": "Gönder",
+        "sending": "Gönderiliyor…",
+        "doneTitle": "Mesajınız bize ulaştı",
+        "doneText": "{email} adresine bir onay e-postası gönderdik. En kısa sürede dönüş yapacağız.",
+        "doneAgain": "Yeni mesaj yaz"
+    },
+    "client": {
+        "contact": {
+            "nameRequired": "Adınızı yazın.",
+            "emailInvalid": "Geçerli bir e-posta adresi yazın.",
+            "messageShort": "Mesajınızı en az 20 karakterle yazın.",
+            "consentRequired": "Göndermek için aydınlatma metnini onaylayın.",
+            "invalid": "Formda eksik ya da hatalı alanlar var."
+        }
+    }
+}

@@ -1,0 +1,157 @@
+<div class="pn-page" x-data="kmNews" data-testid="news">
+  <div class="pn-bar">
+    <div class="min-w-0 flex-1">
+      <p class="pn-bar-title">Haber kaynakları</p>
+      <p class="pn-bar-meta">
+        <span><strong class="text-ink" x-text="items.length"></strong> kaynak</span>
+        <span x-show="lastCron" x-text="'Son otomatik çekim ' + fmt.relative(lastCron)"></span>
+        <span>Saatte bir kendiliğinden çekilir</span>
+      </p>
+    </div>
+    <button type="button" class="btn btn-primary" @click="open()" data-testid="news-new"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg> Yeni kaynak</button>
+  </div>
+
+  <p class="pn-alert" role="alert" x-show="!loading && cronIdle" x-cloak>
+    Zamanlanmış görevler (cron) çalışmıyor görünüyor: haberler yalnızca "Şimdi çek" ile gelir. Hosting › Cron Jobs'ta her dakika <span class="code">schedule:run</span> ekleyin.
+  </p>
+
+  <template x-if="loading"><div class="flex flex-col gap-3"><span class="skeleton h-24"></span><span class="skeleton h-24"></span></div></template>
+
+  <template x-if="!loading && !items.length">
+    <div class="card pn-empty" data-testid="news-empty">
+      <svg class="icon h-10 w-10 text-muted" aria-hidden="true"><use href="#i-rss"/></svg>
+      <p class="font-medium text-ink">Henüz haber kaynağı yok</p>
+      <p class="max-w-md text-sm text-muted">Başka sitelerin haberleri bloga yazı olarak gelir. Sitenin RSS adresini ekleyin; RSS'i yoksa "Sayfadan oku" ile haber listesi sayfasını tanıtın. Aynı haber iki kez gelmez.</p>
+      <button type="button" class="btn btn-primary" @click="open()">İlk kaynağı ekle</button>
+    </div>
+  </template>
+
+  
+  <div class="flex flex-col gap-3" x-show="!loading && items.length" x-cloak>
+    <template x-for="s in items" :key="s.id">
+      <div class="card flex flex-col gap-3 p-4" :class="s.paused && 'opacity-70'" :data-testid="'news-source-' + s.id">
+        <div class="flex flex-wrap items-start gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-2 font-semibold text-ink">
+              <span x-text="s.name"></span>
+              <span class="badge badge-neutral" x-text="label('types', s.type)"></span>
+              <span class="badge badge-warning" x-show="s.paused">Durduruldu</span>
+              <span class="badge badge-muted" x-show="!s.publish">Taslak olarak gelir</span>
+            </p>
+            <p class="truncate text-sm text-muted" x-text="s.url"></p>
+            <p class="mt-1 text-sm text-ink-2">
+              <span x-text="s.category ? label('categories', s.category) : 'Kategorisiz'"></span> ·
+              <span x-text="label('contents', s.content)"></span> ·
+              <span x-text="'her çekimde en çok ' + s.per_run"></span> ·
+              <span x-text="s.posts + ' yazı'"></span>
+            </p>
+            <p class="mt-1 text-xs" :class="s.last_result.startsWith('Hata') ? 'text-danger' : 'text-muted'" x-show="s.last_run_at" x-text="fmt.relative(s.last_run_at) + ': ' + s.last_result"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" class="btn btn-primary btn-sm" @click="fetchNow(s)" :disabled="working[s.id]" :data-testid="'news-fetch-' + s.id">
+              <svg class="icon icon-sm" :class="working[s.id] && 'animate-spin'" aria-hidden="true"><use :href="working[s.id] ? '#i-loader' : '#i-download'"/></svg> <span x-text="working[s.id] ? 'Çekiliyor…' : 'Şimdi çek'"></span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="open(s)">Düzenle</button>
+            <button type="button" class="btn-icon h-8 w-8" @click="togglePause(s)" :title="s.paused ? 'Sürdür' : 'Durdur'" :aria-label="s.paused ? 'Sürdür' : 'Durdur'"><svg class="icon icon-sm" aria-hidden="true"><use :href="s.paused ? '#i-rotate-ccw' : '#i-ban'"/></svg></button>
+            <button type="button" class="btn-icon h-8 w-8 text-danger" @click="deletePosts(s)" x-show="s.posts" title="Bu kaynaktan gelen yazıları sil" aria-label="Bu kaynaktan gelen yazıları sil"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-inbox"/></svg></button>
+            <button type="button" class="btn-icon h-8 w-8 text-danger" @click="remove(s)" title="Kaynağı sil" aria-label="Kaynağı sil"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  
+  <section class="card p-4" x-show="runs.length" x-cloak>
+    <div class="mb-2 flex items-center gap-2">
+      <h2 class="flex-1 text-base font-semibold text-ink">Son çalışmalar</h2>
+      <button type="button" class="btn btn-ghost btn-sm" @click="clearRuns()">Geçmişi temizle</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-muted"><th class="py-1.5 pr-3 font-medium">Zaman</th><th class="pr-3 font-medium">Kaynak</th><th class="pr-3 font-medium">Nasıl</th><th class="pr-3 font-medium">Yeni</th><th class="font-medium">Atlanan / hata</th></tr></thead>
+        <tbody>
+          <template x-for="r in runs" :key="r.id">
+            <tr class="border-t border-line">
+              <td class="py-1.5 pr-3 whitespace-nowrap text-muted" x-text="fmt.dateTime(r.at)"></td>
+              <td class="pr-3 text-ink" x-text="r.source"></td>
+              <td class="pr-3 text-muted" x-text="r.trigger === 'cron' ? 'Otomatik' : 'Elle'"></td>
+              <td class="pr-3 font-medium text-ink tabular-nums" x-text="r.created"></td>
+              <td :class="r.error ? 'text-danger' : 'text-muted'" x-text="r.error || reasons(r.reasons) || '—'"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  
+  <div class="pn-drawer-backdrop" x-show="form" x-transition.opacity x-cloak @click="busy || (form = null)"></div>
+  <aside class="pn-drawer flex flex-col" x-show="form" x-cloak @keydown.escape.window="form && !busy && (form = null)" aria-label="Haber kaynağı" data-testid="news-drawer">
+    <template x-if="form">
+      <form class="flex h-full flex-col" @submit.prevent="save()">
+        <div class="pn-drawer-head"><h2 class="text-base font-semibold text-ink" x-text="form.id ? 'Haber kaynağı' : 'Yeni haber kaynağı'"></h2><button type="button" class="btn-icon" @click="form = null" aria-label="Kapat"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="pn-drawer-body flex flex-col gap-4">
+          <div class="field" x-show="!form.id && options.presets.length">
+            <label class="field-label" for="n-preset">Hazır ayar</label>
+            <select id="n-preset" class="input" x-model="form.preset" @change="applyPreset()">
+              <option value="">Yok (kendim yazacağım)</option>
+              <template x-for="p in options.presets" :key="p.value"><option :value="p.value" x-text="p.label"></option></template>
+            </select>
+          </div>
+          <div class="field"><label class="field-label" for="n-name">Ad</label><input id="n-name" class="input" x-model="form.name" maxlength="120" placeholder="Ör. Tarım Haber" required data-testid="news-name"><p class="field-help">Yazının sonundaki "Haber kaynağı" bu adla yazılır.</p><p class="field-error" x-show="errors.name" x-text="errors.name"></p></div>
+          <div class="field"><label class="field-label" for="n-url">Adres</label><input id="n-url" class="input" type="url" x-model="form.url" placeholder="https://…/rss" required data-testid="news-url"><p class="field-error" x-show="errors.url" x-text="errors.url"></p></div>
+          <div class="field">
+            <span class="field-label">Tür</span>
+            <div class="segmented self-start" role="group" aria-label="Tür">
+              <template x-for="t in options.types" :key="t.value"><button type="button" :aria-pressed="form.type === t.value" @click="form.type = t.value; preview = null" x-text="t.label"></button></template>
+            </div>
+            <p class="field-help" x-text="form.type === 'rss' ? 'Sitenin RSS ya da Atom adresi (çoğu haber sitesinde /rss, /feed).' : 'RSS\'i olmayan site: haber listesi sayfasının adresi ve aşağıdaki seçiciler.'"></p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="field"><label class="field-label" for="n-cat">Blog kategorisi</label>
+              <select id="n-cat" class="input" x-model="form.category"><option value="">Kategorisiz</option><template x-for="c in options.categories" :key="c.value"><option :value="c.value" x-text="c.label" :selected="form.category === c.value"></option></template></select></div>
+            <div class="field"><label class="field-label" for="n-per">Her çekimde en çok</label><input id="n-per" class="input" type="number" min="1" max="20" x-model="form.per_run"><p class="field-error" x-show="errors.per_run" x-text="errors.per_run"></p></div>
+          </div>
+          <div class="field"><label class="field-label" for="n-content">İçerik</label>
+            <select id="n-content" class="input" x-model="form.content"><template x-for="c in options.contents" :key="c.value"><option :value="c.value" x-text="c.label" :selected="form.content === c.value"></option></template></select></div>
+          <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" x-model="form.publish"> Hemen yayınla <span class="text-muted">(kapalıysa taslak olarak gelir, bakıp yayınlarsınız)</span></label>
+
+          <div class="flex flex-col gap-3 rounded-card border border-line p-3">
+            <p class="text-sm font-semibold text-ink" x-text="form.type === 'page' ? 'Sayfadan okuma seçicileri' : 'Tam metni haberin sayfasından al (isteğe bağlı)'"></p>
+            <p class="text-xs text-muted" x-show="form.type === 'rss'">RSS yalnızca özet veriyorsa: haber sayfasındaki metnin seçicisini yazın, metin oradan alınır.</p>
+            <template x-for="[key, lbl, help] in SELECTOR_FIELDS" :key="key">
+              <div class="field" x-show="form.type === 'page' || key === 'body' || key === 'detail_image'">
+                <label class="field-label text-xs" :for="'n-sel-' + key" x-text="lbl"></label>
+                <input :id="'n-sel-' + key" class="input font-mono text-sm" x-model="form.selectors[key]" :placeholder="help">
+              </div>
+            </template>
+            <p class="text-xs text-muted">Seçici: etiket, .sınıf, #kimlik, [öznitelik=değer]; boşluk "içinde", &gt; "doğrudan altında".</p>
+            <p class="field-error" x-show="errors.selectors" x-text="errors.selectors"></p>
+          </div>
+
+          <div class="field"><label class="field-label" for="n-black">Kara liste kategorileri</label><input id="n-black" class="input" x-model="form.blacklist" placeholder="Ör. Ekonomi, Spor"><p class="field-help">Haberin bütün kategorileri bunlardansa alınmaz (bir tanesi bile başkaysa alınır).</p></div>
+          <div class="field"><label class="field-label" for="n-remove">Silinecek paragraflar</label><textarea id="n-remove" class="input min-h-20" x-model="form.remove" placeholder="Satır satır: bu ifadeyi içeren paragraf silinir"></textarea></div>
+
+          <button type="button" class="btn btn-secondary self-start" @click="test()" :disabled="busy || !form.url" data-testid="news-test"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg> Test et</button>
+          <template x-if="preview">
+            <div class="flex flex-col gap-2 rounded-card border border-line p-3 text-sm" data-testid="news-preview">
+              <p class="font-semibold text-ink" x-text="preview.items.length + ' haber bulundu (ilk ' + preview.items.length + ')'"></p>
+              <template x-for="i in preview.items" :key="i.link">
+                <div class="border-t border-line pt-2">
+                  <a class="font-medium text-ink hover:text-primary" :href="i.link" target="_blank" rel="noopener" x-text="i.title"></a>
+                  <p class="text-xs text-muted"><span x-text="i.date ? fmt.dateTime(i.date.replace(' ', 'T')) : 'tarihsiz'"></span> · <span x-text="i.image ? 'görselli' : 'görselsiz'"></span><span x-show="i.categories.length" x-text="' · ' + i.categories.join(', ')"></span></p>
+                  <p class="text-xs text-ink-2" x-show="i.text" x-text="i.text"></p>
+                </div>
+              </template>
+              <template x-if="preview.sample">
+                <div class="rounded-md bg-surface-subtle p-2 text-xs text-ink-2"><span class="font-semibold text-ink">İlk haberin sayfasından okunan metin:</span> <span x-text="preview.sample.html || '(boş: Haber metni seçicisini denetleyin)'"></span></div>
+              </template>
+            </div>
+          </template>
+        </div>
+        <div class="pn-drawer-foot"><button type="button" class="btn btn-ghost" @click="form = null">Vazgeç</button><button type="submit" class="btn btn-primary" :disabled="busy" data-testid="news-save">Kaydet</button></div>
+      </form>
+    </template>
+  </aside>
+</div>

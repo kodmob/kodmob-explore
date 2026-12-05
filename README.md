@@ -39,6 +39,14 @@ Paket biçimi, güvenlik kuralları ve kontrol listesi: Kodmob'un
 - Kişisel veri taşıyan tablo yedeğe `personal: true` ile girer; gizli değer `format: 'secret'` ayarla saklanır.
 - Her sürüm yükseltmesinde `version` artar: eski zip katalogdan kalkar.
 
+## Ücretli paketler
+
+Paketin tanımında `commercial` varsa Keşfet kartında fiyat (para birimine göre, `prices`) ve **Satın al** görünür.
+Lisans sunucusu tanımlıysa (`commercial.server`, `product`) bu depoda paketin yalnızca **vitrini** durur
+(`"shell": true`: tanım, README, LICENSE, sözleşme ve boş modül sınıfı; katalog başka dosyayı reddeder). Satın alan
+lisans anahtarıyla kurar: panelde **Anahtarla kur** ya da `php artisan kodmob:add <anahtar> --license=KML1…`; kod
+lisans sunucusundan iner, özeti doğrulanır. `Kodmob\` ad alanı yalnızca Kodmob'un paketlerinindir.
+
 ## Lisans
 
 Depo MIT. Her araç kendi `LICENSE` dosyasıyla yayımlanır.

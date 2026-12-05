@@ -1,0 +1,148 @@
+<div class="pn-page" x-data="kmMaps" data-testid="maps">
+  <div class="pn-bar">
+    <div class="min-w-0 flex-1">
+      <p class="pn-bar-title">Harita araçları</p>
+      <p class="pn-bar-meta"><span>Ölçüm dosyasını açın, koordinat dönüştürün, uzunluk ve alan ölçün. Dosyalar bilgisayarınızda okunur, sunucuya gitmez.</span></p>
+    </div>
+  </div>
+
+  <div class="pn-split">
+    
+    <div class="card relative overflow-hidden p-0" x-data="kmMap(mapOptions)">
+      <div x-ref="map" class="km-map is-tall rounded-none border-0" data-testid="map"></div>
+      <p class="absolute inset-x-0 top-1/3 px-6 text-center text-sm text-danger" x-show="error" x-text="error" x-cloak></p>
+      <div class="pointer-events-none absolute bottom-2 left-2 z-[500] rounded-control bg-surface/90 px-2 py-1 text-xs text-ink-2 tabular-nums shadow-card" x-show="cursor" x-cloak>
+        <span x-text="cursor ? cursor.lat.toFixed(6) + '°, ' + cursor.lng.toFixed(6) + '°' : ''"></span>
+      </div>
+      <div class="absolute top-2 right-2 z-[500] flex flex-col gap-1.5" x-show="ready" x-cloak>
+        <div class="segmented bg-surface shadow-card" role="group" aria-label="Altlık" x-show="baseKeys.length > 1">
+          <template x-for="b in baseKeys" :key="b.key"><button type="button" :aria-pressed="base === b.key" @click="setBase(b.key)" x-text="b.label"></button></template>
+        </div>
+      </div>
+    </div>
+
+    
+    <aside class="card flex min-h-0 flex-col">
+      <div class="pn-tabs m-3 mb-0" role="tablist" aria-label="Araçlar">
+        <button type="button" role="tab" class="pn-tab flex-1" :aria-selected="tab === 'file'" @click="tab = 'file'">Dosya</button>
+        <button type="button" role="tab" class="pn-tab flex-1" :aria-selected="tab === 'query'" @click="tab = 'query'">Koordinat</button>
+        <button type="button" role="tab" class="pn-tab flex-1" :aria-selected="tab === 'measure'" @click="tab = 'measure'">Ölçüm</button>
+      </div>
+
+      
+      <div class="flex flex-col gap-4 p-4" x-show="tab === 'file'">
+        <div class="field">
+          <label class="field-label" for="maps-source">Nokta dosyasının koordinat sistemi</label>
+          <select id="maps-source" class="input" x-model="sourceCrs" @change="reproject()">
+            <template x-for="c in crsList" :key="c.value"><option :value="c.value" x-text="c.label" :selected="c.value === sourceCrs"></option></template>
+          </select>
+          <p class="field-help">NCN, CSV, TXT: satır başına ad, Y (sağa), X (yukarı), Z. KML, GPX, GeoJSON her zaman WGS84.</p>
+        </div>
+        <label class="km-files-drop" @dragover.prevent @drop.prevent="openFiles($event.dataTransfer.files)">
+          <svg class="icon text-primary" aria-hidden="true"><use href="#i-upload"/></svg>
+          <span class="text-sm"><span class="font-medium text-primary">Dosya açın</span> ya da buraya bırakın</span>
+          <span class="text-xs text-muted">NCN, CSV, TXT, KML, GPX, GeoJSON</span>
+          <input type="file" class="sr-only" multiple accept=".ncn,.csv,.txt,.kml,.gpx,.geojson,.json" @change="openFiles($event.target.files); $event.target.value = ''" data-testid="maps-file">
+        </label>
+        
+        <div class="flex flex-col gap-2 rounded-control border border-line p-3" x-show="tasks.on" x-cloak data-testid="maps-tasks">
+          <div class="flex items-center gap-2">
+            <span class="inline-block h-3 w-3 shrink-0 rounded-full bg-primary"></span>
+            <span class="min-w-0 flex-1 text-sm font-medium text-ink">Görevler <span class="num text-muted" x-text="'(' + tasks.items.length + ')'"></span></span>
+            <button type="button" class="btn-icon h-8 w-8" @click="map.fit(tasks.key)" x-show="tasks.key" title="Yakınlaş" aria-label="Görevlere yakınlaş"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-crosshair"/></svg></button>
+            <button type="button" class="btn-icon h-8 w-8" @click="toggleTasks()" x-show="tasks.key" :aria-pressed="tasks.visible" :title="tasks.visible ? 'Gizle' : 'Göster'" :aria-label="tasks.visible ? 'Görevleri gizle' : 'Görevleri göster'"><svg class="icon icon-sm" aria-hidden="true"><use :href="tasks.visible ? '#i-eye' : '#i-eye-off'"/></svg></button>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-ink-2"><input type="checkbox" class="accent-primary" :checked="!!tasks.done" @change="showDone($event.target.checked)"> Bitmiş görevleri de göster</label>
+          <p class="text-xs text-muted" x-show="!tasks.items.length">Konumu girilmiş görev yok. Görevin konum alanını formda "Haritadan" ile seçin.</p>
+        </div>
+
+        <ul class="km-files-list" x-show="files.length">
+          <template x-for="f in files" :key="f.key">
+            <li class="km-file">
+              <span class="km-file-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-map"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium text-ink" x-text="f.name"></span><span class="block text-xs text-muted" x-text="f.count + (f.kind === 'points' ? ' nokta' : ' geometri')"></span></span>
+              <button type="button" class="btn-icon h-8 w-8" @click="map.fit(f.key)" title="Yakınlaş" aria-label="Yakınlaş"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-crosshair"/></svg></button>
+              <button type="button" class="btn-icon h-8 w-8 hover:text-danger" @click="removeFile(f)" title="Kaldır" aria-label="Kaldır"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </li>
+          </template>
+        </ul>
+
+        <template x-if="points.length">
+          <section class="flex flex-col gap-3" data-testid="maps-points">
+            <div class="flex flex-wrap items-end gap-2">
+              <div class="field min-w-0 flex-1">
+                <label class="field-label" for="maps-target">Göster / dışa ver</label>
+                <select id="maps-target" class="input h-10" x-model="targetCrs" @change="convert()">
+                  <template x-for="c in crsList" :key="c.value"><option :value="c.value" x-text="c.label" :selected="c.value === targetCrs"></option></template>
+                </select>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" @click="exportAs('ncn')">NCN</button>
+              <button type="button" class="btn btn-secondary btn-sm" @click="exportAs('csv')">CSV</button>
+            </div>
+            <p class="text-xs text-ink-2" x-show="summary" x-text="summary"></p>
+            <div class="max-h-80 overflow-auto rounded-control border border-line">
+              <table class="w-full text-xs tabular-nums">
+                <thead class="sticky top-0 bg-surface-subtle text-left text-muted"><tr><th class="px-2 py-1.5">Ad</th><th class="px-2 py-1.5 text-right" x-text="targetGeographic ? 'Boylam' : 'Y'"></th><th class="px-2 py-1.5 text-right" x-text="targetGeographic ? 'Enlem' : 'X'"></th><th class="px-2 py-1.5 text-right">Z</th></tr></thead>
+                <tbody>
+                  <template x-for="(p, i) in converted.slice(0, 500)" :key="i">
+                    <tr class="border-t border-line"><td class="px-2 py-1 font-medium text-ink" x-text="p.name"></td><td class="px-2 py-1 text-right" x-text="fmt(p.e, targetGeographic ? 7 : 3)"></td><td class="px-2 py-1 text-right" x-text="fmt(p.n, targetGeographic ? 7 : 3)"></td><td class="px-2 py-1 text-right" x-text="fmt(p.z, 2)"></td></tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-muted" x-show="converted.length > 500" x-text="'İlk 500 nokta gösteriliyor; dışa verilen dosyada hepsi (' + converted.length + ').'"></p>
+          </section>
+        </template>
+      </div>
+
+      
+      <form class="flex flex-col gap-4 p-4" x-show="tab === 'query'" @submit.prevent="locate()">
+        <div class="field">
+          <label class="field-label" for="maps-qcrs">Koordinat sistemi</label>
+          <select id="maps-qcrs" class="input" x-model="query.crs">
+            <template x-for="c in crsList" :key="c.value"><option :value="c.value" x-text="c.label" :selected="c.value === query.crs"></option></template>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="field"><label class="field-label" for="maps-qe" x-text="query.crs === 'wgs84' ? 'Boylam' : 'Y (sağa)'"></label><input id="maps-qe" class="input" inputmode="decimal" x-model="query.e" data-testid="maps-qe"></div>
+          <div class="field"><label class="field-label" for="maps-qn" x-text="query.crs === 'wgs84' ? 'Enlem' : 'X (yukarı)'"></label><input id="maps-qn" class="input" inputmode="decimal" x-model="query.n" data-testid="maps-qn"></div>
+        </div>
+        <button type="submit" class="btn btn-primary"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-crosshair"/></svg> Haritada göster</button>
+        <template x-for="(set, k) in [queryResult, picked].filter(Boolean)" :key="k">
+          <div class="flex flex-col gap-2 rounded-control border border-line p-3" data-testid="maps-result">
+            <p class="text-xs font-semibold text-muted uppercase" x-text="k === 0 && queryResult ? 'Sorgulanan nokta' : 'Haritada tıklanan nokta'"></p>
+            <template x-for="row in set" :key="row.label">
+              <div class="text-sm">
+                <p class="text-xs text-muted" x-text="row.label"></p>
+                <p class="flex items-center gap-x-3 text-[0.8125rem] tabular-nums text-ink"><span class="whitespace-nowrap"><span class="text-muted" x-text="row.la + ' '"></span><span x-text="row.a"></span></span><span class="whitespace-nowrap"><span class="text-muted" x-text="row.lb + ' '"></span><span x-text="row.b"></span></span>
+                  <button type="button" class="btn-icon ms-auto h-7 w-7" @click="copy(row.a + ' ' + row.b)" title="Kopyala" aria-label="Kopyala"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-copy"/></svg></button></p>
+              </div>
+            </template>
+          </div>
+        </template>
+        <p class="text-xs text-muted">Haritaya tıklayınca o noktanın WGS84, en yakın 3° TM ve UTM karşılığı burada çıkar. ED50 dönüşümü yaklaşıktır (birkaç metre).</p>
+      </form>
+
+      
+      <div class="flex flex-col gap-4 p-4" x-show="tab === 'measure'">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="btn" :class="measuring === 'line' ? 'btn-primary' : 'btn-secondary'" @click="measure('line')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ruler"/></svg> Uzunluk</button>
+          <button type="button" class="btn" :class="measuring === 'area' ? 'btn-primary' : 'btn-secondary'" @click="measure('area')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-layout"/></svg> Alan</button>
+        </div>
+        <p class="text-sm text-ink-2" x-show="measuring">Haritada noktalara tıklayın; bitirmek için düğmeye tekrar basın.</p>
+        <p class="rounded-control bg-primary-soft px-3 py-2 text-sm font-semibold text-primary-ink tabular-nums" x-show="measureText" x-text="measureText" data-testid="maps-measure"></p>
+        
+        <form class="flex flex-col gap-2 rounded-control border border-line p-3" x-show="tasks.on && measured" x-cloak @submit.prevent="saveMeasurement()" data-testid="maps-save-measure">
+          <label class="field-label" for="maps-task">Ölçümü göreve ekle</label>
+          <select id="maps-task" class="input" x-model="tasks.target">
+            <option value="">Görev seçin</option>
+            <template x-for="t in tasks.open" :key="t.value"><option :value="t.value" x-text="t.label"></option></template>
+          </select>
+          <button type="submit" class="btn btn-secondary" :disabled="!tasks.target || !!tasks.saving"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-paperclip"/></svg> Dosya olarak ekle</button>
+          <p class="text-xs text-muted">Çizgi ya da alan, görevin Dosyalar bölümüne GeoJSON olarak eklenir.</p>
+        </form>
+        <p class="text-xs text-muted">Haritada ölçüm elipsoit üzerinde yaklaşık değerdir; kesin alan için dosyanın projeksiyonlu koordinatlarıyla hesaplanan değeri (Dosya sekmesi) kullanın.</p>
+      </div>
+    </aside>
+  </div>
+</div>

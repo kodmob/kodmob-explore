@@ -1,0 +1,65 @@
+{
+    "key": "social",
+    "label": "Sosyal",
+    "description": "Üyeler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Profilde \"Gönderileri\", panelde İçerik › Gönderiler; şikâyet ve engelleme. Site üyeliği'ne takılı.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Social",
+    "module": "SocialModule",
+    "kind": "tool",
+    "icon": "chat",
+    "requires": [
+        "members"
+    ],
+    "public": {
+        "GET v1/members/social/posts": "Akış: herkese açık okuma (yayındaki gönderiler); oturum varsa yalnızca \"beğendim\" işareti (social aracı)",
+        "POST v1/members/social/posts": "Paylaşım: oturum, doğrulanmış e-posta; yalnızca kendi görselleri; saatte 10",
+        "DELETE v1/members/social/posts/{id}": "Gönderiyi silme: oturum gerekir; yalnızca kendi gönderisi",
+        "POST v1/members/social/posts/{id}/like": "Beğeni: oturum gerekir; engelleşenler beğenemez",
+        "GET v1/members/social/posts/{id}/comments": "Yorumlar: herkese açık okuma (yayındaki gönderinin)",
+        "POST v1/members/social/posts/{id}/comments": "Yorum: oturum, doğrulanmış e-posta, engel yok; saatte 60",
+        "DELETE v1/members/social/comments/{id}": "Yorumu silme: oturum gerekir; yazan ya da gönderinin sahibi"
+    },
+    "panel": [
+        {
+            "key": "social",
+            "path": "gonderiler",
+            "label": "Gönderiler",
+            "icon": "chat",
+            "section": "content",
+            "can": "km_moderate_social",
+            "guide": "Üyelerin sitedeki Akış sayfasında paylaştıkları; uygunsuz gönderiyi kaldırın (geri alınabilir).",
+            "hint": "Üyelerin Akış'taki gönderileri: kaldır, geri al.",
+            "script": "panel/social.js",
+            "template": "panel/social.html"
+        }
+    ],
+    "site": {
+        "routes": [
+            {
+                "name": "social",
+                "page": "social",
+                "paths": {
+                    "tr": "/akis/",
+                    "en": "/feed/",
+                    "de": "/feed/"
+                },
+                "title": {
+                    "tr": "Akış",
+                    "en": "Feed",
+                    "de": "Feed"
+                },
+                "description": {
+                    "tr": "Üyelerin paylaşımları.",
+                    "en": "Posts from members.",
+                    "de": "Beiträge der Mitglieder."
+                },
+                "noindex": true,
+                "sitemap": false
+            }
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "key": "messages",
+    "label": "Mesajlar",
+    "description": "Üyeler birbirine mesaj yazar: Hesabım › Mesajlar, profilde \"Mesaj gönder\"; okundu, sohbeti silme, engelleme ve şikâyet (panelde Gelenler › Şikâyetler). Site üyeliği'ne takılı.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Messages",
+    "module": "MessagesModule",
+    "kind": "tool",
+    "icon": "message",
+    "requires": [
+        "members"
+    ],
+    "public": {
+        "GET v1/members/messages": "Konuşmalarım: oturum gerekir; yalnızca üyenin olduğu konuşmalar (messages aracı)",
+        "GET v1/members/messages/unread": "Okunmamış konuşma sayısı: oturum gerekir",
+        "POST v1/members/messages": "Yeni konuşma: oturum, doğrulanmış e-posta, engel yok; saatte 30 mesaj, günde 10 yeni konuşma",
+        "GET v1/members/messages/{id}": "Konuşmanın mesajları: oturum gerekir; üye konuşmada değilse 404",
+        "POST v1/members/messages/{id}": "Konuşmaya yazma: oturum, doğrulanmış e-posta, engel yok; saatte 30 mesaj",
+        "DELETE v1/members/messages/{id}": "Sohbeti silme: oturum gerekir; yalnızca kendi görünümü"
+    },
+    "site": {
+        "routes": [],
+        "slots": {
+            "member.actions": "messages-member"
+        }
+    },
+    "account": [
+        {
+            "key": "messages",
+            "page": "messages-account",
+            "label": {
+                "tr": "Mesajlar",
+                "en": "Messages",
+                "de": "Nachrichten"
+            },
+            "icon": "chat",
+            "can": "member",
+            "order": 25
+        }
+    ]
+}

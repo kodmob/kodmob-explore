@@ -1,0 +1,36 @@
+<div x-data="newsletterPage" data-newsletter-page data-testid="newsletter-page">
+  <h1 class="sr-only">Bülten</h1>
+  <section class="container-site max-w-2xl py-10 lg:py-16" x-show="state && state !== 'invalid'" x-cloak>
+    <div class="card card-body flex flex-col items-start gap-4" role="status" data-testid="newsletter-state" :data-state="state">
+      <p class="text-ink-2" x-show="state === 'loading'">Aboneliğiniz onaylanıyor…</p>
+      <template x-if="state === 'active'">
+        <div class="flex flex-col items-start gap-3">
+          <h2 class="h3">Aboneliğiniz onaylandı</h2>
+          <p class="text-ink-2">Teşekkürler! Bültenimiz artık e-posta kutunuza gelecek.</p>
+          <a href="km://route/home" class="btn btn-secondary">Ana sayfaya dön</a>
+        </div>
+      </template>
+      <template x-if="state === 'ask'">
+        <div class="flex flex-col items-start gap-3">
+          <h2 class="h3">Bültenden ayrılıyor musunuz?</h2>
+          <p class="text-ink-2">Onaylarsanız bu adrese artık bülten gönderilmez.</p>
+          <button type="button" class="btn btn-primary" @click="unsubscribe()" :disabled="busy" data-testid="newsletter-unsubscribe">Abonelikten çık</button>
+        </div>
+      </template>
+      <template x-if="state === 'unsubscribed'">
+        <div class="flex flex-col items-start gap-3">
+          <h2 class="h3">Abonelikten çıktınız</h2>
+          <p class="text-ink-2">Artık bülten e-postası almayacaksınız. Fikrinizi değiştirirseniz yeniden abone olabilirsiniz.</p>
+          <a href="km://route/home" class="btn btn-secondary">Ana sayfaya dön</a>
+        </div>
+      </template>
+    </div>
+  </section>
+  <section class="container-site max-w-2xl pt-10" x-show="state === 'invalid'" x-cloak>
+    <div class="card card-body" role="alert" data-testid="newsletter-invalid">
+      <h2 class="h3">Bağlantı geçersiz</h2>
+      <p class="mt-2 text-ink-2">Bağlantının süresi dolmuş ya da eksik kopyalanmış olabilir. Aşağıdan yeniden abone olabilirsiniz.</p>
+    </div>
+  </section>
+  <div x-show="!state || state === 'invalid'"><!--km:zone newsletter.main--><!--/km:zone--></div>
+</div>

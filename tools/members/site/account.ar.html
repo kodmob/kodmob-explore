@@ -1,0 +1,185 @@
+<section class="container-site py-10 lg:py-16" :class="mode === 'account' ? 'max-w-6xl' : 'max-w-xl'" x-data="accountPage" data-testid="account-page" :data-mode="mode">
+  <h1 class="h2 mb-6">
+    <span x-show="mode === 'account'" x-cloak>حسابي</span>
+    <span x-show="mode === 'register'" x-cloak>إنشاء حساب</span>
+    <span x-show="mode === 'forgot' || mode === 'reset'" x-cloak>نسيت كلمة المرور</span>
+    <span x-show="mode === 'login' || mode === 'phone' || mode === 'loading'">تسجيل الدخول</span>
+  </h1>
+
+  <p class="mb-5 rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak data-testid="account-message"></p>
+
+  <template x-if="mode === 'loading'"><div class="skeleton h-56"></div></template>
+
+  
+  <template x-if="mode === 'login'">
+    <form class="card card-body flex flex-col gap-4" @submit.prevent="login()" data-testid="account-login">
+      <label class="field"><span class="field-label" x-text="sms ? 'البريد الإلكتروني أو الهاتف' : 'البريد الإلكتروني'">البريد الإلكتروني</span>
+        <input class="input" :type="sms ? 'text' : 'email'" x-model="form.email" :autocomplete="sms ? 'username' : 'email'" required :aria-invalid="!!errors.email">
+        <span class="field-error" x-show="errors.email" x-text="errors.email"></span></label>
+      <label class="field"><span class="field-label">كلمة المرور</span>
+        <input class="input" type="password" x-model="form.password" autocomplete="current-password" required :aria-invalid="!!errors.password">
+        <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+      <button type="submit" class="btn btn-primary" :disabled="busy">تسجيل الدخول</button>
+      <template x-if="phoneSignup"><button type="button" class="btn btn-secondary" @click="show('phone')" data-testid="account-to-phone">سجّل الدخول أو أنشئ حسابًا برقم هاتفك</button></template>
+      <template x-if="google"><a :href="googleUrl()" class="btn btn-secondary" data-testid="account-google">المتابعة باستخدام Google</a></template>
+      <template x-if="apple"><a :href="providerUrl('apple')" class="btn btn-secondary" data-testid="account-apple">المتابعة باستخدام Apple</a></template>
+      <p class="flex flex-wrap justify-between gap-2 text-sm">
+        <button type="button" class="text-primary hover:underline" @click="show('forgot')">نسيت كلمة المرور</button>
+        <button type="button" class="text-primary hover:underline" @click="show('register')" data-testid="account-to-register">ليس لديك حساب؟ سجّل الآن</button>
+      </p>
+    </form>
+  </template>
+
+  
+  <template x-if="mode === 'register'">
+    <form class="card card-body flex flex-col gap-4" @submit.prevent="register()" data-testid="account-register">
+      <label class="field"><span class="field-label">الاسم الكامل</span>
+        <input class="input" x-model="form.name" autocomplete="name" required :aria-invalid="!!errors.name">
+        <span class="field-error" x-show="errors.name" x-text="errors.name"></span></label>
+      <label class="field"><span class="field-label">البريد الإلكتروني</span>
+        <input class="input" type="email" x-model="form.email" autocomplete="email" required :aria-invalid="!!errors.email">
+        <span class="field-error" x-show="errors.email" x-text="errors.email"></span></label>
+      <label class="field"><span class="field-label">كلمة المرور</span>
+        <input class="input" type="password" x-model="form.password" autocomplete="new-password" required :aria-invalid="!!errors.password">
+        <span class="field-help">10 أحرف على الأقل؛ حروف وأرقام.</span>
+        <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+      
+      <label class="sr-only" aria-hidden="true">Web <input tabindex="-1" autocomplete="off" x-model="form.website"></label>
+      <label class="flex items-start gap-2 text-sm text-ink-2"><input type="checkbox" class="mt-1 h-4 w-4 accent-primary" x-model="form.consent">
+        <span>أوافق على معالجة بياناتي الشخصية لأغراض العضوية. <a href="km://route/privacy" class="text-primary underline" target="_blank" rel="noopener">سياسة الخصوصية</a></span></label>
+      <span class="field-error" x-show="errors.consent" x-text="errors.consent"></span>
+      <button type="submit" class="btn btn-primary" :disabled="busy">إنشاء حساب</button>
+      <template x-if="phoneSignup"><button type="button" class="btn btn-secondary" @click="show('phone')">سجّل الدخول أو أنشئ حسابًا برقم هاتفك</button></template>
+      <template x-if="google"><a :href="googleUrl()" class="btn btn-secondary">المتابعة باستخدام Google</a></template>
+      <template x-if="apple"><a :href="providerUrl('apple')" class="btn btn-secondary">المتابعة باستخدام Apple</a></template>
+      <button type="button" class="text-sm text-primary hover:underline" @click="show('login')">عضو بالفعل؟ سجّل الدخول</button>
+    </form>
+  </template>
+
+  
+  <template x-if="mode === 'phone'">
+    <form class="card card-body flex flex-col gap-4" @submit.prevent="phoneStep()" data-testid="account-phone">
+      <p class="text-sm text-ink-2">سنرسل رمزًا إلى هاتفك. إذا لم تكن عضوًا بعد، تنضم في الخطوة نفسها.</p>
+      <label class="field"><span class="field-label">الهاتف</span>
+        <input class="input" type="tel" x-model="form.phone" autocomplete="tel" required :readonly="phoneSent" :aria-invalid="!!errors.phone" data-testid="account-phone-number">
+        <span class="field-error" x-show="errors.phone" x-text="errors.phone"></span></label>
+      <template x-if="phoneSent">
+        <div class="flex flex-col gap-4">
+          <label class="field"><span class="field-label">رمز الرسالة النصية</span>
+            <input class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" x-model="form.code" required :aria-invalid="!!errors.code" data-testid="account-phone-code">
+            <span class="field-error" x-show="errors.code" x-text="errors.code"></span></label>
+          <template x-if="phoneNew">
+            <div class="flex flex-col gap-4" data-testid="account-phone-signup">
+              <label class="field"><span class="field-label">الاسم الكامل</span>
+                <input class="input" x-model="form.name" autocomplete="name" required :aria-invalid="!!errors.name" data-testid="account-phone-name">
+                <span class="field-error" x-show="errors.name" x-text="errors.name"></span></label>
+              <label class="field"><span class="field-label">البريد الإلكتروني (اختياري)</span>
+                <input class="input" type="email" x-model="form.email" autocomplete="email" :aria-invalid="!!errors.email">
+                <span class="field-error" x-show="errors.email" x-text="errors.email"></span></label>
+              <label class="field"><span class="field-label">كلمة المرور (اختياري)</span>
+                <input class="input" type="password" x-model="form.password" autocomplete="new-password" :aria-invalid="!!errors.password">
+                <span class="field-help">اتركها فارغة لتتلقى رمزًا برسالة نصية في كل مرة تسجّل فيها الدخول. 10 أحرف على الأقل مع حروف وأرقام.</span>
+                <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+              <label class="flex items-start gap-2 text-sm text-ink-2"><input type="checkbox" class="mt-1 h-4 w-4 accent-primary" x-model="form.consent" data-testid="account-phone-consent">
+                <span>أوافق على معالجة بياناتي الشخصية لأغراض العضوية. <a href="km://route/privacy" class="text-primary underline" target="_blank" rel="noopener">سياسة الخصوصية</a></span></label>
+              <span class="field-error" x-show="errors.consent" x-text="errors.consent"></span>
+            </div>
+          </template>
+        </div>
+      </template>
+      <button type="submit" class="btn btn-primary" :disabled="busy" data-testid="account-phone-submit"
+        x-text="phoneSent ? 'متابعة' : 'إرسال الرمز'">إرسال الرمز</button>
+      <p class="flex flex-wrap justify-between gap-2 text-sm">
+        <button type="button" class="text-primary hover:underline" x-show="phoneSent" x-cloak @click="phoneReset()">تغيير الرقم</button>
+        <button type="button" class="text-primary hover:underline" @click="show('login')">تسجيل الدخول بالبريد الإلكتروني</button>
+      </p>
+    </form>
+  </template>
+
+  
+  <template x-if="mode === 'forgot'">
+    <form class="card card-body flex flex-col gap-4" @submit.prevent="forgot()" data-testid="account-forgot">
+      <p class="text-sm text-ink-2" x-text="bySms ? 'سنرسل إليك رمزًا من 6 أرقام برسالة نصية؛ استخدمه لتعيين كلمة مرور جديدة.' : 'أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.'">أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.</p>
+      <div class="segmented" role="group" x-show="sms" x-cloak>
+        <button type="button" :aria-pressed="!bySms" @click="bySms = false">البريد الإلكتروني</button>
+        <button type="button" :aria-pressed="bySms" @click="bySms = true" data-testid="account-forgot-sms">الهاتف</button>
+      </div>
+      <template x-if="!bySms">
+        <label class="field"><span class="field-label">البريد الإلكتروني</span>
+          <input class="input" type="email" x-model="form.email" autocomplete="email" required>
+          <span class="field-error" x-show="errors.email" x-text="errors.email"></span></label>
+      </template>
+      <template x-if="bySms">
+        <div class="flex flex-col gap-4">
+          <label class="field"><span class="field-label">الهاتف</span>
+            <input class="input" type="tel" x-model="form.phone" autocomplete="tel" required>
+            <span class="field-error" x-show="errors.phone" x-text="errors.phone"></span></label>
+          <template x-if="smsSent">
+            <div class="flex flex-col gap-4">
+              <label class="field"><span class="field-label">رمز الرسالة النصية</span>
+                <input class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" x-model="form.code" required>
+                <span class="field-error" x-show="errors.code" x-text="errors.code"></span></label>
+              <label class="field"><span class="field-label">كلمة المرور الجديدة</span>
+                <input class="input" type="password" x-model="form.password" autocomplete="new-password" required>
+                <span class="field-help">10 أحرف على الأقل؛ حروف وأرقام.</span>
+                <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+            </div>
+          </template>
+        </div>
+      </template>
+      <button type="submit" class="btn btn-primary" :disabled="busy" x-text="bySms && smsSent ? 'تغيير كلمة المرور' : 'إرسال الرابط'">إرسال الرابط</button>
+      <button type="button" class="text-sm text-primary hover:underline" @click="show('login')">عضو بالفعل؟ سجّل الدخول</button>
+    </form>
+  </template>
+  <template x-if="mode === 'reset'">
+    <form class="card card-body flex flex-col gap-4" @submit.prevent="reset()" data-testid="account-reset">
+      <label class="field"><span class="field-label">كلمة المرور الجديدة</span>
+        <input class="input" type="password" x-model="form.password" autocomplete="new-password" required>
+        <span class="field-help">10 أحرف على الأقل؛ حروف وأرقام.</span>
+        <span class="field-error" x-show="errors.password || errors.token" x-text="errors.password || errors.token"></span></label>
+      <button type="submit" class="btn btn-primary" :disabled="busy">تغيير كلمة المرور</button>
+    </form>
+  </template>
+
+  
+  <template x-if="mode === 'account' && member">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10" data-testid="account-dashboard">
+      <nav class="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start" :aria-label="'قائمة الحساب'" data-testid="account-nav">
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-subtle font-semibold text-ink-2" x-text="(member.name || '?').slice(0, 1).toUpperCase()"></span>
+          <span class="min-w-0"><span class="block truncate font-medium text-ink" x-text="member.name"></span><span class="block truncate text-xs text-muted" x-text="member.email || member.phone"></span></span>
+        </div>
+        <template x-if="orgs.length">
+          <label class="field" data-testid="account-org-switch"><span class="field-label">المؤسسة</span>
+            <select class="input" @change="switchOrg(Number($event.target.value))">
+              <template x-for="o in orgs" :key="o.id"><option :value="o.id" x-text="o.name" :selected="org && org.id === o.id"></option></template>
+            </select></label>
+        </template>
+        <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" data-testid="account-menu">
+          <template x-for="p in menu.own" :key="p.key">
+            <li><a class="flex items-center gap-2 whitespace-nowrap rounded-control px-3 py-2 text-sm text-ink-2 hover:bg-surface-subtle hover:text-ink" :class="current === p.key && 'bg-surface-subtle font-medium text-ink'"
+              :href="pageHref(p.key)" @click.prevent="open(p.key)" :aria-current="current === p.key ? 'page' : null" :data-page="p.key"><svg class="icon" aria-hidden="true"><use :href="icon(p.icon)"/></svg><span x-text="p.label"></span></a></li>
+          </template>
+          <template x-if="org && menu.org.length">
+            <li class="mt-2 hidden px-3 text-xs font-medium uppercase tracking-wide text-muted lg:block" x-text="org.name"></li>
+          </template>
+          <template x-for="p in menu.org" :key="p.key">
+            <li><a class="flex items-center gap-2 whitespace-nowrap rounded-control px-3 py-2 text-sm text-ink-2 hover:bg-surface-subtle hover:text-ink" :class="current === p.key && 'bg-surface-subtle font-medium text-ink'"
+              :href="pageHref(p.key)" @click.prevent="open(p.key)" :aria-current="current === p.key ? 'page' : null" :data-page="p.key"><svg class="icon" aria-hidden="true"><use :href="icon(p.icon)"/></svg><span x-text="p.label"></span></a></li>
+          </template>
+        </ul>
+        <button type="button" class="btn btn-ghost btn-sm w-max" @click="logout()" data-testid="account-logout">تسجيل الخروج</button>
+      </nav>
+
+      <div class="flex min-w-0 flex-col gap-5">
+        <p class="field-error" role="alert" x-show="pageError" x-text="pageError" x-cloak></p>
+        <div class="skeleton h-56" x-show="loadingPage" x-cloak></div>
+        <div class="flex flex-col gap-5" data-account-page :aria-busy="loadingPage" data-testid="account-page-body"></div>
+        
+        <div class="flex flex-col gap-5" x-show="current === 'overview'">
+          <!--km:slot account.sections-->
+        </div>
+      </div>
+    </div>
+  </template>
+</section>

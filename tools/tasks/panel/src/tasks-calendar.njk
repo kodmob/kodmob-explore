@@ -1,0 +1,19 @@
+{# İş yönetimi › Takvim. Mantık: tasks-calendar.js; takvim çatının kmCalendar'ı (<!--km:calendar-->). #}
+<div class="pn-page" x-data="kmTaskCalendar" data-testid="task-calendar">
+  <div class="pn-bar">
+    <div class="min-w-0 flex-1">
+      <p class="pn-bar-title">Takvim</p>
+      <p class="pn-bar-meta"><span>Görevlerin teslim tarihleri. Göreve tıklayınca açılır; boş güne tıklayınca o güne yeni görev.</span></p>
+    </div>
+    <div class="hidden flex-wrap items-center gap-3 text-xs text-ink-2 md:flex" aria-label="Renkler">
+      <span class="flex items-center gap-1.5"><span class="km-legend-dot km-tone-primary"></span>Yapılacak</span>
+      <span class="flex items-center gap-1.5"><span class="km-legend-dot km-tone-info"></span>Sürüyor</span>
+      <span class="flex items-center gap-1.5"><span class="km-legend-dot km-tone-warning"></span>Onayda</span>
+      <span class="flex items-center gap-1.5"><span class="km-legend-dot km-tone-success"></span>Tamamlandı</span>
+      <span class="flex items-center gap-1.5"><span class="km-legend-dot km-tone-danger"></span>Gecikti</span>
+    </div>
+  </div>
+  <div class="card card-body" x-data="kmCalendar(calendar)">
+    <!--km:calendar-->
+  </div>
+</div>

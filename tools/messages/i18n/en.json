@@ -1,0 +1,50 @@
+{
+    "account": {
+        "messages": {
+            "title": "Messages",
+            "back": "Back",
+            "empty": "No messages yet. Start with \"Send message\" on a member's profile.",
+            "you": "You",
+            "removed": "This message was removed",
+            "blockList": "Blocked members",
+            "noBlocks": "You have not blocked anyone.",
+            "block": "Block",
+            "unblock": "Unblock",
+            "reportMember": "Report profile",
+            "clear": "Delete chat",
+            "older": "Older messages",
+            "deletedMember": "Deleted member",
+            "report": "Report",
+            "youBlocked": "You blocked this member; unblock to write.",
+            "cannotWrite": "You cannot message this member.",
+            "peerDeleted": "This member deleted their account; the chat is read-only.",
+            "reportTitle": "Why are you reporting this?",
+            "reasons": {
+                "spam": "Spam / advertising",
+                "abuse": "Insult or harassment",
+                "inappropriate": "Inappropriate content",
+                "other": "Other"
+            },
+            "reportNote": "Optional note",
+            "reportSend": "Send report",
+            "cancel": "Cancel",
+            "placeholder": "Write your message…",
+            "hint": "Send with Ctrl + Enter",
+            "send": "Send"
+        }
+    },
+    "memberProfile": {
+        "message": "Send message"
+    },
+    "client": {
+        "account": {
+            "messages": {
+                "confirmClear": "Delete this chat only from your view? The other member still sees it.",
+                "blocked": "Member blocked; they cannot message you.",
+                "unblocked": "Member unblocked.",
+                "reported": "Your report was sent; thank you.",
+                "deletedMember": "Deleted member"
+            }
+        }
+    }
+}

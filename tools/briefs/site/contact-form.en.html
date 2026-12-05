@@ -1,0 +1,45 @@
+<form class="brief-card" x-data="contactForm" @submit.prevent="submit()" novalidate data-testid="contact-form">
+  <div x-show="!done" class="grid gap-4 sm:grid-cols-2">
+    <div class="field">
+      <label class="field-label" for="contact-name">Your name <span class="req">*</span></label>
+      <input id="contact-name" class="input" x-model="form.name" :aria-invalid="!!errors.name" autocomplete="name" maxlength="120">
+      <p class="field-error" x-show="errors.name" x-text="errors.name"></p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="contact-email">Email <span class="req">*</span></label>
+      <input id="contact-email" type="email" class="input" x-model="form.email" :aria-invalid="!!errors.email" autocomplete="email" maxlength="190">
+      <p class="field-error" x-show="errors.email" x-text="errors.email"></p>
+    </div>
+    <div class="field sm:col-span-2">
+      <label class="field-label" for="contact-phone">Phone <span class="text-xs font-normal text-muted">(optional)</span></label>
+      <input id="contact-phone" type="tel" class="input" x-model="form.phone" autocomplete="tel" maxlength="40">
+    </div>
+    <div class="field sm:col-span-2">
+      <label class="field-label" for="contact-message">Your message <span class="req">*</span></label>
+      <textarea id="contact-message" class="input" rows="6" x-model="form.message" :aria-invalid="!!errors.message" placeholder="How can we help you?" maxlength="5000"></textarea>
+      <p class="field-error" x-show="errors.message" x-text="errors.message"></p>
+    </div>
+    
+    <div class="sr-only" aria-hidden="true">
+      <label for="contact-website">Website</label>
+      <input id="contact-website" name="website" tabindex="-1" autocomplete="off" x-model="form.website">
+    </div>
+    <div class="field sm:col-span-2">
+      <label class="check"><input type="checkbox" x-model="form.consent" :aria-invalid="!!errors.consent"> <span>I have read the <a href="km://route/contactNotice" class="font-semibold text-primary" target="_blank">privacy notice</a> and agree that my details are processed to answer my request.</span></label>
+      <p class="field-error" x-show="errors.consent" x-text="errors.consent"></p>
+    </div>
+    <div class="sm:col-span-2">
+      <button type="submit" class="btn btn-primary btn-lg" :disabled="busy">
+        <svg class="icon icon-sm animate-spin" aria-hidden="true" x-show="busy" x-cloak><use href="#i-loader"/></svg>
+        <span x-text="busy ? $el.dataset.sending : $el.dataset.submit" data-submit="Send" data-sending="Sending…">Send</span>
+      </button>
+    </div>
+  </div>
+
+  <div x-show="done" x-cloak class="flex flex-col items-center gap-4 py-8 text-center">
+    <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+    <h2 class="h3" tabindex="-1" data-done-title>We received your message</h2>
+    <p class="text-ink-2" x-text="$el.dataset.template.replace('{email}', form.email)" data-template="We sent a confirmation to {email}. We will get back to you soon."></p>
+    <button type="button" class="btn btn-secondary" @click="reset()">Write another message</button>
+  </div>
+</form>

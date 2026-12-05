@@ -1,0 +1,2 @@
+/* Derlendi (npm run module:build): kaynak src/; elle değiştirmeyin. */
+import{http as i,navigate as t,href as n}from"/panel/sdk.js";var o={todo:"primary",doing:"info",review:"warning",done:"success"};function r(){return{calendar:{source:async({from:a,to:s})=>((await i.get("/admin/tasks",{from:a,to:s,scope:"all"})).items||[]).map(e=>({id:e.id,date:e.due_at,title:e.title,meta:e.assignee||"Atanmadı",tone:e.overdue?"danger":o[e.status],done:e.status==="done"})),onSelect:a=>t(n("tasks",{id:a.id})),onDay:a=>t(n("tasks",{},{yeni:1,tarih:a}))}}}export{r as kmTaskCalendar};

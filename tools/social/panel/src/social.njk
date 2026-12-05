@@ -1,0 +1,14 @@
+{# İçerik › Gönderiler. Mantık: social.js (aynı klasör); veri GET /admin/social/posts. #}
+<div class="pn-page" x-data="kmSocial" data-testid="social">
+  <div class="pn-bar">
+    <div class="min-w-0 flex-1">
+      <p class="pn-bar-title">Gönderiler</p>
+      <p class="pn-bar-meta"><span>Üyelerin sitedeki Akış'ta paylaştıkları. Kaldırılan gönderi akışta ve profilde görünmez; geri alınabilir.</span></p>
+    </div>
+  </div>
+  <template x-if="grid">
+    <div x-data="kmGrid(grid)" @grid-action="onAction($event.detail)" data-testid="social-grid">
+      <!--km:grid-->
+    </div>
+  </template>
+</div>

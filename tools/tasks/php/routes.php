@@ -1,0 +1,26 @@
+<?php
+
+/*
+ * Görevlerin uçları: /api/v1/admin/tasks; modül bu projede kapalıyken 404 (`module:tasks`). Görünürlük ve düzenleme
+ * hakkı Kodmob\Tasks\Tasks'ta (kendi görevleri / bütün görevler / onay).
+ */
+
+use Illuminate\Support\Facades\Route;
+use Kodmob\Tasks\TasksController;
+use Kodmob\Tasks\TasksModule;
+
+Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel', 'cap:'.TasksModule::USE])->prefix('admin/tasks')->group(function () {
+    Route::get('/', [TasksController::class, 'index']);
+    Route::get('options', [TasksController::class, 'options']);
+    Route::get('map', [TasksController::class, 'map']);
+    Route::get('summary', [TasksController::class, 'summary']);
+    Route::get('approvals', [TasksController::class, 'approvals']);
+    Route::get('{id}', [TasksController::class, 'show'])->whereNumber('id');
+    Route::post('/', [TasksController::class, 'store'])->middleware('throttle:60,1')->name('tasks.created');
+    Route::put('{id}', [TasksController::class, 'update'])->whereNumber('id')->name('tasks.updated');
+    Route::post('{id}/status', [TasksController::class, 'status'])->whereNumber('id')->name('tasks.status_changed');
+    Route::post('{id}/approve', [TasksController::class, 'approve'])->whereNumber('id')->name('tasks.approved');
+    Route::post('{id}/reject', [TasksController::class, 'reject'])->whereNumber('id')->name('tasks.rejected');
+    Route::post('{id}/comments', [TasksController::class, 'comment'])->whereNumber('id')->middleware('throttle:60,1')->name('tasks.commented');
+    Route::delete('{id}', [TasksController::class, 'destroy'])->whereNumber('id')->name('tasks.deleted');
+});

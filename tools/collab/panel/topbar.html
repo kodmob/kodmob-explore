@@ -1,0 +1,6 @@
+<div x-data="kmCollabBar" class="collab-bar" x-show="others.length" x-cloak role="status" :aria-label="summary" data-testid="collab-bar">
+  <template x-for="o in shown" :key="o.id">
+    <span class="collab-avatar" :class="color(o)" :title="title(o)" x-text="initials(o.name)" data-testid="collab-avatar"></span>
+  </template>
+  <span class="collab-avatar collab-more" x-show="others.length > 4" x-text="'+' + (others.length - 4)"></span>
+</div>

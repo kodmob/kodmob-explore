@@ -1,0 +1,49 @@
+<div class="flex flex-col gap-5" x-data="accountSecurity" data-testid="account-security-page">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+  <template x-if="member">
+    <div class="flex flex-col gap-5">
+      
+      <section class="card card-body flex flex-col gap-3" x-show="google || apple" data-testid="account-connected">
+        <h2 class="h3">الحسابات المرتبطة</h2>
+        <template x-for="p in [{ key: 'google', label: 'Google', on: google }, { key: 'apple', label: 'Apple', on: apple }].filter((p) => p.on)" :key="p.key">
+          <div class="flex items-center gap-3">
+            <span class="min-w-0 flex-1 font-medium" x-text="p.label"></span>
+            <span class="badge badge-success" x-show="member[p.key]">مرتبط</span>
+            <a class="btn btn-secondary btn-sm" x-show="!member[p.key]" :href="providerUrl(p.key, true)">ربط</a>
+            <button type="button" class="btn btn-ghost btn-sm" x-show="member[p.key]" @click="unlink(p.key)" :disabled="busy">إلغاء الربط</button>
+          </div>
+        </template>
+      </section>
+
+      <section class="card card-body flex flex-col gap-3" x-show="pushState !== 'unsupported'" data-testid="account-push">
+        <h2 class="h3">الإشعارات على هذا الجهاز</h2>
+        <p class="text-sm text-ink-2">تصل الإشعارات (الرسائل، الطلبات، الدعوات، الأدوات) إلى هذا الجهاز حتى عندما يكون الموقع مغلقًا.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" x-show="pushState === 'off'" @click="enablePush()" :disabled="busy" data-testid="account-push-on">تفعيل الإشعارات على هذا الجهاز</button>
+          <span class="badge badge-success" x-show="pushState === 'on'" x-cloak>مفعّلة</span>
+        </div>
+      </section>
+
+      
+      <form class="card card-body flex flex-col gap-4" @submit.prevent="changePassword()" data-testid="account-password">
+        <h2 class="h3" x-text="member.has_password ? 'تغيير كلمة المرور' : 'تعيين كلمة مرور'">تغيير كلمة المرور</h2>
+        <label class="field" x-show="member.has_password"><span class="field-label">كلمة المرور الحالية</span><input class="input" type="password" x-model="form.current" autocomplete="current-password">
+          <span class="field-error" x-show="errors.current" x-text="errors.current"></span></label>
+        <label class="field"><span class="field-label">كلمة المرور الجديدة</span><input class="input" type="password" x-model="form.password" autocomplete="new-password">
+          <span class="field-help">10 أحرف على الأقل؛ حروف وأرقام.</span>
+          <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+        <button type="submit" class="btn btn-secondary btn-sm w-max" :disabled="busy" x-text="member.has_password ? 'تغيير كلمة المرور' : 'تعيين كلمة مرور'">تغيير كلمة المرور</button>
+      </form>
+
+      <form class="card card-body flex flex-col gap-4 border-danger/30" @submit.prevent="remove()" data-testid="account-delete">
+        <h2 class="h3">حذف الحساب</h2>
+        <p class="text-sm text-ink-2">يُحذف حسابك وبياناتك نهائيًا. وتُحفظ الطلبات بشكل مجهول الهوية طوال مدة الاحتفاظ القانونية.</p>
+        <label class="field" x-show="member.has_password"><span class="field-label">كلمة المرور الحالية</span><input class="input" type="password" x-model="form.current" autocomplete="current-password">
+          <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+        <label class="field"><span class="field-label">اكتب حذف للتأكيد</span><input class="input" x-model="form.confirm" autocomplete="off">
+          <span class="field-error" x-show="errors.confirm" x-text="errors.confirm"></span></label>
+        <button type="submit" class="btn btn-danger btn-sm w-max" :disabled="busy">احذف حسابي</button>
+      </form>
+    </div>
+  </template>
+</div>

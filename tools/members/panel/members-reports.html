@@ -1,0 +1,13 @@
+<div class="pn-page" x-data="kmMemberReports" data-testid="moderation">
+  <div class="pn-bar">
+    <div class="min-w-0 flex-1">
+      <p class="pn-bar-title">Şikâyetler</p>
+      <p class="pn-bar-meta"><span>Üyelerin şikâyet ettiği mesajlar ve profiller. Yalnızca şikâyet edilen metin görünür; yazışmanın tamamı değil.</span></p>
+    </div>
+  </div>
+  <template x-if="grid">
+    <div x-data="kmGrid(grid)" @grid-action="onAction($event.detail)" data-testid="moderation-grid">
+      <!--km:grid-->
+    </div>
+  </template>
+</div>

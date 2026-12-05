@@ -1,0 +1,42 @@
+{
+    "social": {
+        "meta": {
+            "title": "Feed",
+            "description": "Posts from members."
+        },
+        "title": "Feed",
+        "verifyFirst": "Verify your e-mail address first to share (Account).",
+        "placeholder": "What would you like to share?",
+        "removeImage": "Remove image",
+        "addImage": "Image",
+        "share": "Share",
+        "loginToShare": "Sign in to share, like and comment.",
+        "login": "Sign in",
+        "empty": "No posts yet.",
+        "delete": "Delete",
+        "likes": "likes",
+        "comments": "comments",
+        "commentPlaceholder": "Write a comment…",
+        "send": "Send",
+        "more": "Load more"
+    },
+    "report": {
+        "report": "Report",
+        "reportTitle": "Why are you reporting this?",
+        "reasons": {
+            "spam": "Spam / advertising",
+            "abuse": "Insult or harassment",
+            "inappropriate": "Inappropriate content",
+            "other": "Other"
+        },
+        "reportNote": "Optional note",
+        "reportSend": "Send report",
+        "cancel": "Cancel"
+    },
+    "client": {
+        "social": {
+            "confirmDelete": "Delete this post? Its likes and comments are removed too.",
+            "reported": "Your report was sent; thank you."
+        }
+    }
+}

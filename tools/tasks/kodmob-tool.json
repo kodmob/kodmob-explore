@@ -1,0 +1,52 @@
+{
+    "key": "tasks",
+    "label": "Görevler",
+    "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, Genel bakış kartları.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Tasks",
+    "module": "TasksModule",
+    "kind": "base",
+    "icon": "check-square",
+    "panel": [
+        {
+            "key": "tasks",
+            "path": "gorevler/:id?",
+            "label": "Görevler",
+            "icon": "check-square",
+            "section": "work",
+            "can": "km_use_tasks",
+            "guide": "Ekibin görevleri: liste ya da pano görünümünde; yeni görev açın, kişiye atayın, teslim tarihi ve öncelik verin. Onay isteyen görev bitince Onaylar'a düşer.",
+            "hint": "Görev aç, ata, teslim tarihi ver; pano ve liste.",
+            "script": "panel/tasks.js",
+            "template": "panel/tasks.html"
+        },
+        {
+            "key": "tasks-calendar",
+            "path": "takvim",
+            "label": "Takvim",
+            "icon": "calendar",
+            "section": "work",
+            "can": "km_use_tasks",
+            "guide": "Görevlerin teslim tarihleri ay görünümünde; güne tıklayınca o güne görev açılır.",
+            "hint": "Teslim tarihleri ay görünümünde.",
+            "script": "panel/tasks-calendar.js",
+            "template": "panel/tasks-calendar.html"
+        },
+        {
+            "key": "tasks-approvals",
+            "path": "onaylar",
+            "label": "Onaylar",
+            "icon": "check-circle",
+            "section": "work",
+            "can": "km_approve_tasks",
+            "guide": "Onay isteyen görevler bitince burada: onaylayın ya da notla geri gönderin.",
+            "hint": "Onay bekleyen görevler: onayla, geri gönder.",
+            "script": "panel/tasks-approvals.js",
+            "template": "panel/tasks-approvals.html"
+        }
+    ]
+}

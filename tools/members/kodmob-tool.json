@@ -1,0 +1,252 @@
+{
+    "key": "members",
+    "label": "Site üyeliği",
+    "description": "Ziyaretçi üye olur, e-postasını doğrular, girer; Hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). Kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. Google ile giriş isteğe bağlı. Panelde Gelenler › Üyeler ve Kurumlar.",
+    "version": "1.2.1",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Members",
+    "module": "MembersModule",
+    "kind": "tool",
+    "icon": "users",
+    "public": {
+        "GET v1/members/me": "site üyeliği: çerezdeki oturumun üyesi (yoksa null; members modülü)",
+        "POST v1/members/register": "üye kaydı: tuzak alan, süre denetimi, onay, şifre kuralı (throttle)",
+        "POST v1/members/login": "üye girişi (throttle)",
+        "POST v1/members/logout": "üye çıkışı: çerezdeki oturum",
+        "POST v1/members/verify": "e-posta doğrulama: tek kullanımlık, süreli anahtar (throttle)",
+        "POST v1/members/verify/resend": "doğrulama e-postasını yeniden: üyenin oturumu (throttle)",
+        "POST v1/members/forgot": "şifre yenileme bağlantısı: kayıtlı olup olmadığı belli edilmez (throttle)",
+        "POST v1/members/reset": "yeni şifre: tek kullanımlık, 1 saatlik anahtar (throttle)",
+        "PUT v1/members/me": "üye profili: üyenin oturumu",
+        "POST v1/members/password": "üye şifre değişimi: şu anki şifreyle",
+        "POST v1/members/delete": "hesabı silme (KVKK): şifre ve onay yazısı",
+        "GET v1/members/orders": "üyenin siparişleri: oturum ve doğrulanmış e-posta",
+        "GET v1/members/google": "Google ile giriş başlangıcı: state çerezi",
+        "GET v1/members/google/callback": "Google dönüşü: state eşleşmesi, kimlik jetonunun kitlesi ve e-postanın doğrulanmışlığı",
+        "GET v1/members/apple": "Apple ile giriş başlangıcı: ayar yoksa Hesabım'a döner; state çerezde (SameSite=None)",
+        "POST v1/members/apple/callback": "Apple dönüşü (form_post): state eşleşmesi, kimlik jetonunun kitlesi ve vereni, e-postanın doğrulanmışlığı",
+        "GET v1/members/notifications": "Üyenin bildirimleri: oturum çerezindeki üyenin; yoksa 401",
+        "POST v1/members/notifications/read": "Üyenin bildirimlerini okundu sayar: yalnızca kendi bildirimi; yoksa 401",
+        "POST v1/members/phone/code": "Üyenin telefonuna doğrulama kodu: oturum gerekir; üye ve numara başına saatte 3",
+        "GET v1/members/blocks": "Engellediklerim: oturum çerezindeki üyenin; yoksa 401",
+        "POST v1/members/blocks": "Üye engelleme: oturum gerekir; yalnızca kendi engel listesi",
+        "DELETE v1/members/blocks/{username}": "Engeli kaldırma: oturum gerekir; yalnızca kendi engel listesi",
+        "POST v1/members/reports": "Şikâyet: oturum gerekir; yalnızca üyenin görebildiği içerik, günde 20, aynı konuya tek açık şikâyet",
+        "POST v1/members/phone/verify": "Telefon kodu: oturum gerekir; kod başına 5 deneme, kodun yalnızca özeti saklanır",
+        "POST v1/members/phone/start": "Telefonla üyelik / giriş kodu (ayar members.phone_signup, varsayılan kapalı): numaranın kayıtlı olup olmadığı söylenmez; numara başına saatte 3 kod",
+        "POST v1/members/phone/enter": "SMS koduyla giriş ya da üyelik: numara başına 5 deneme; yeni üyede ad ve onay, e-posta ve şifre isteğe bağlı",
+        "POST v1/members/forgot/sms": "Şifremi unuttum (SMS): numaranın kayıtlı olup olmadığı söylenmez; saatte 3 kod",
+        "POST v1/members/reset/sms": "SMS koduyla yeni şifre: kod başına 5 deneme, şifre kuralları, eski oturumlar kapanır",
+        "POST v1/members/unlink": "Bağlı hesabı kaldırır: oturum gerekir; son giriş yöntemi kaldırılamaz",
+        "POST v1/members/push/subscribe": "üyenin anlık bildirim aboneliği: oturum, yalnızca bilinen itme servisleri",
+        "POST v1/members/push/unsubscribe": "üyenin anlık bildirim aboneliğini bırakma: oturum",
+        "GET v1/members/content": "üyenin girebildiği türler ve kotası: oturum",
+        "GET v1/members/content/{type}": "üyenin kendi kayıtları ve formu: oturum, yalnızca memberEntry türleri",
+        "GET v1/members/content/{type}/{id}": "üyenin kendi kaydı: oturum ve sahiplik",
+        "POST v1/members/content/{type}": "üyenin kaydı: oturum, doğrulanmış e-posta, kota, onay kuyruğu, üye başına saatlik sınır",
+        "PUT v1/members/content/{type}/{id}": "üyenin kaydını düzenleme: oturum ve sahiplik, onay yenilenir",
+        "DELETE v1/members/content/{type}/{id}": "üyenin kaydını çöpe atma: oturum ve sahiplik",
+        "POST v1/members/media": "üyenin görseli: oturum, doğrulanmış e-posta, görsel kotası, tür ve boyut denetimi",
+        "GET v1/members/account": "Üye paneli: oturumdaki üyenin menüsü (açabildiği sayfalar) ve kurumları; oturum yoksa 401",
+        "GET v1/members/account/pages/{key}": "Üye paneli sayfasının parçası: oturum ve sayfanın koşulu (kurum rolü dahil) sunucuda; tutmuyorsa 404",
+        "GET v1/members/portal": "3. Arayüz Portal kabuğu: oturumdaki üyenin rolleri, yetkileri, gruplu menüsü, açılış sayfası ve kurumları; oturum yoksa 401",
+        "GET v1/members/portal/pages/{key}": "3. Arayüz Portal sayfası: oturum ve rol/yetki koşulu sunucuda denetlenir; tutmuyorsa 404",
+        "GET v1/members/context": "Public sayfa üye hidrasyonu: oturum varsa üyenin rolleri, yetkileri ve kayıtlı bağlam verileri; yoksa signed_in: false",
+        "GET v1/members/orgs": "Kurumlarım: oturum gerekir; yalnızca üyenin kurumları ve kendi e-postasına gelen davetler",
+        "POST v1/members/orgs": "Kurum açma: oturum, doğrulanmış e-posta, ayar members.orgs = members; üye başına en çok 20",
+        "POST v1/members/orgs/accept": "Davete katılma: oturum, doğrulanmış e-posta davetinkiyle aynı; anahtar tek kullanımlık, 7 gün",
+        "POST v1/members/orgs/decline": "Daveti reddetme: yalnızca üyenin kendi e-postasına gelen",
+        "PUT v1/members/orgs/{id}": "Kurumun adı: oturum, kurumun yöneticisi ya da sahibi",
+        "DELETE v1/members/orgs/{id}": "Kurumu silme: oturum, kurumun sahibi",
+        "POST v1/members/orgs/{id}/leave": "Kurumdan ayrılma: oturum, kurumun üyesi; son sahip önce sahipliği verir",
+        "GET v1/members/orgs/{id}/members": "Kurumun kişileri ve davetleri: oturum, kurumun yöneticisi ya da sahibi",
+        "POST v1/members/orgs/{id}/invites": "Davet: oturum, yönetici (yönetici daveti sahipten); kurumda en çok 100 bekleyen",
+        "DELETE v1/members/orgs/{id}/invites/{invite}": "Daveti geri alma: oturum, kurumun yöneticisi ya da sahibi",
+        "PUT v1/members/orgs/{id}/members/{member}": "Rol ve unvan: oturum; rolü sahip, üyenin unvanını yönetici değiştirir; en az bir sahip kalır",
+        "DELETE v1/members/orgs/{id}/members/{member}": "Kurumdan çıkarma: oturum; yönetici yalnızca üyeleri, sahip herkesi; en az bir sahip kalır"
+    },
+    "panel": [
+        {
+            "key": "members",
+            "path": "uyeler",
+            "label": "Üyeler",
+            "icon": "users",
+            "section": "inbox",
+            "can": "km_view_members",
+            "guide": "Site üyeleri: üyelik tarihi, doğrulama, son giriş. Kapat (oturumları sonlanır) ya da sil; siparişleri kalır.",
+            "hint": "Site üyeleri: arama, kapat / aç, sil.",
+            "script": "panel/members.js",
+            "template": "panel/members.html"
+        },
+        {
+            "key": "members-reports",
+            "path": "sikayetler",
+            "label": "Şikâyetler",
+            "icon": "alert",
+            "section": "inbox",
+            "can": "km_moderate_members",
+            "guide": "Üyelerin şikâyet ettiği mesajlar, profiller ve gönderiler. Yalnızca şikâyet edilen metni görürsünüz; içeriği kaldırın, gerek yoksa kapatın ya da üyeyi kapatın.",
+            "hint": "Üyelerin şikâyetleri: mesaj, profil, gönderi, yorum; içeriği kaldırma, üyeyi kapatma.",
+            "script": "panel/members-reports.js",
+            "template": "panel/members-reports.html"
+        },
+        {
+            "key": "members-orgs",
+            "path": "kurumlar",
+            "label": "Kurumlar",
+            "icon": "briefcase",
+            "section": "inbox",
+            "can": "km_view_members",
+            "guide": "Kurumlar: sitedeki bütün kurumlar (oda, hastane, okul, ekip). Kurum açın, kapatın ya da silin; kurumun kişilerini, rollerini (sahip, yönetici, üye) ve davetlerini yönetin. Kurumun yöneticisi aynı işleri sitede Hesabım › Kurum üyeleri'nden yapar.",
+            "hint": "Kurumlar: açma, kapatma, kişiler ve roller, davet.",
+            "script": "panel/members-orgs.js",
+            "template": "panel/members-orgs.html"
+        }
+    ],
+    "site": {
+        "routes": [
+            {
+                "name": "account",
+                "page": "account",
+                "paths": {
+                    "tr": "/hesap/",
+                    "en": "/account/",
+                    "de": "/konto/"
+                },
+                "title": {
+                    "tr": "Hesabım",
+                    "en": "My account",
+                    "de": "Mein Konto"
+                },
+                "description": {
+                    "tr": "Üye girişi, kayıt ve hesap bilgileri.",
+                    "en": "Member sign-in, registration and account details.",
+                    "de": "Anmeldung, Registrierung und Kontodaten."
+                },
+                "noindex": true,
+                "sitemap": false
+            },
+            {
+                "name": "member",
+                "page": "member",
+                "dynamic": true,
+                "paths": {
+                    "tr": "/uye/:slug/",
+                    "en": "/member/:slug/",
+                    "de": "/mitglied/:slug/"
+                },
+                "title": {
+                    "tr": "Üye profili",
+                    "en": "Member profile",
+                    "de": "Mitgliedsprofil"
+                },
+                "description": {
+                    "tr": "Üye profili",
+                    "en": "Member profile",
+                    "de": "Mitgliedsprofil"
+                },
+                "sitemap": false
+            }
+        ],
+        "slots": {
+            "site.header": "member-link"
+        }
+    },
+    "account": [
+        {
+            "key": "overview",
+            "path": "genel-bakis",
+            "group": "workspace",
+            "page": "account-overview",
+            "label": {
+                "tr": "Genel bakış",
+                "en": "Overview",
+                "de": "Übersicht"
+            },
+            "icon": "home",
+            "order": 10
+        },
+        {
+            "key": "profile",
+            "path": "profil",
+            "group": "account",
+            "page": "account-profile",
+            "label": {
+                "tr": "Profil",
+                "en": "Profile",
+                "de": "Profil"
+            },
+            "icon": "user",
+            "order": 20
+        },
+        {
+            "key": "content",
+            "path": "kayitlarim",
+            "group": "workspace",
+            "page": "account-content",
+            "label": {
+                "tr": "Kayıtlarım",
+                "en": "My listings",
+                "de": "Meine Einträge"
+            },
+            "icon": "list",
+            "order": 30
+        },
+        {
+            "key": "orders",
+            "path": "siparislerim",
+            "group": "workspace",
+            "page": "account-orders",
+            "label": {
+                "tr": "Siparişlerim",
+                "en": "My orders",
+                "de": "Meine Bestellungen"
+            },
+            "icon": "cart",
+            "order": 40
+        },
+        {
+            "key": "orgs",
+            "path": "kurumlarim",
+            "group": "org",
+            "page": "account-orgs",
+            "label": {
+                "tr": "Kurumlarım",
+                "en": "My organisations",
+                "de": "Meine Organisationen"
+            },
+            "icon": "briefcase",
+            "order": 70
+        },
+        {
+            "key": "security",
+            "path": "guvenlik",
+            "group": "account",
+            "page": "account-security",
+            "label": {
+                "tr": "Güvenlik",
+                "en": "Security",
+                "de": "Sicherheit"
+            },
+            "icon": "lock",
+            "order": 90
+        },
+        {
+            "key": "org-members",
+            "path": "kurum-uyeleri",
+            "group": "org",
+            "page": "account-org-members",
+            "label": {
+                "tr": "Kurum üyeleri",
+                "en": "People",
+                "de": "Personen"
+            },
+            "icon": "users",
+            "can": "org.manager",
+            "order": 200
+        }
+    ]
+}

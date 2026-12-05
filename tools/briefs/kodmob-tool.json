@@ -1,0 +1,37 @@
+{
+    "key": "briefs",
+    "label": "Talepler",
+    "description": "Siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Briefs",
+    "module": "BriefsModule",
+    "kind": "base",
+    "icon": "mail",
+    "public": {
+        "POST v1/briefs": "sitedeki talep formu: spam koruması (tuzak alan, süre, IP özetinden sınır), throttle"
+    },
+    "panel": [
+        {
+            "key": "briefs",
+            "path": "talepler/:id?",
+            "label": "Talepler",
+            "icon": "mail",
+            "section": "inbox",
+            "can": "km_view_briefs",
+            "guide": "Siteden gelen talepler: proje brifi, teklif hesaplayıcı ve iletişim formu. Yeni, Okundu, Arşiv sekmeleri; talebi açınca okundu olur, Yanıtla e-posta programınızı açar.",
+            "hint": "Yeni talepler, okundu ve arşiv; talep sahibine yanıt.",
+            "script": "panel/briefs.js",
+            "template": "panel/briefs.html"
+        }
+    ],
+    "site": {
+        "routes": [],
+        "slots": {
+            "contact.form": "contact-form"
+        }
+    }
+}

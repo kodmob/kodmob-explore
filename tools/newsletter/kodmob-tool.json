@@ -1,0 +1,74 @@
+{
+    "key": "newsletter",
+    "label": "Bülten",
+    "description": "E-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Newsletter",
+    "module": "NewsletterModule",
+    "kind": "tool",
+    "icon": "send",
+    "public": {
+        "POST v1/newsletter": "bülten aboneliği: onay e-postası gider (tuzak alan, IP özetinden saatlik sınır, throttle)",
+        "POST v1/newsletter/confirm": "bülten onay bağlantısı: abonenin 48 haneli anahtarı (throttle)",
+        "POST v1/newsletter/unsubscribe": "abonelikten çıkma: abonenin anahtarı; e-posta istemcisinin tek tık çıkması (RFC 8058) (throttle)"
+    },
+    "panel": [
+        {
+            "key": "newsletter",
+            "path": "bulten/:tab?",
+            "label": "Bülten",
+            "icon": "send",
+            "section": "growth",
+            "can": "km_manage_newsletter",
+            "guide": "E-posta bülteni: Bültenler sekmesinde yazın, kendinize deneme gönderin, onaylı abonelere gönderin (saatlik sınırla parça parça). Aboneler sekmesinde liste, CSV ve silme.",
+            "hint": "E-posta bülteni: aboneler, bülten yazma, deneme ve gönderim.",
+            "script": "panel/newsletter.js",
+            "template": "panel/newsletter.html",
+            "uses": [
+                "richtext"
+            ],
+            "tabs": {
+                "subscribers": "aboneler"
+            }
+        }
+    ],
+    "site": {
+        "routes": [
+            {
+                "name": "newsletter",
+                "page": "newsletter",
+                "paths": {
+                    "tr": "/bulten/",
+                    "en": "/newsletter/",
+                    "de": "/newsletter/"
+                },
+                "title": {
+                    "tr": "Bülten",
+                    "en": "Newsletter",
+                    "de": "Newsletter"
+                },
+                "description": {
+                    "tr": "E-posta bültenimize abone olun: kampanyalar, yeni içerikler ve duyurular.",
+                    "en": "Subscribe to our e-mail newsletter: offers, new content and announcements.",
+                    "de": "Abonnieren Sie unseren E-Mail-Newsletter: Angebote, neue Inhalte und Ankündigungen."
+                },
+                "noindex": true,
+                "sitemap": false,
+                "zones": {
+                    "newsletter.main": {
+                        "label": "Bülten sayfası",
+                        "blocks": [
+                            {
+                                "type": "newsletter"
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+}

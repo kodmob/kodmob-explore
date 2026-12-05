@@ -1,0 +1,57 @@
+{#
+  Üyenin herkese açık profili (Site üyeliği modülü, MemberProfile; rota `member`). Veri sunucudan
+  (`$store.km.member`, `$store.km.memberItems`): ad, kullanıcı adı, fotoğraf, üyelik ayı, yayındaki kayıtları; telefon,
+  "hakkında" ve projenin alanları yalnızca üye açtıysa. Ad, "hakkında" ve kayıtların bağlantıları sunucuda HTML'e yazılır
+  (EntrySsr, ListSsr); başlık, açıklama, canonical ve noindex de sunucuda.
+#}
+<section class="container-site max-w-3xl py-10 lg:py-16" data-testid="member-profile">
+  <template x-if="$store.km.member" data-km-ssr>
+    <div class="flex flex-col gap-8">
+      <header class="flex items-center gap-4">
+        <template x-if="$store.km.member.avatar">
+          <img :src="$store.km.member.avatar.src" :srcset="$store.km.member.avatar.srcset" sizes="80px" :alt="$store.km.member.name" class="h-20 w-20 shrink-0 rounded-full object-cover" width="80" height="80">
+        </template>
+        <div class="min-w-0">
+          <h1 class="h2" x-text="$store.km.member.name"><!--km:e:name--></h1>
+          <p class="text-sm text-muted"><span x-text="'@' + $store.km.member.username"></span> · <span data-since="{{ t('memberProfile.since') }}" x-text="$el.dataset.since.replace('{date}', $store.km.member.since)"></span></p>
+          {# Diğer modüllerin profil düğmeleri (yuva: ör. Mesajlar › Mesaj gönder). #}
+          <!--km:slot member.actions-->
+        </div>
+      </header>
+
+      <p class="whitespace-pre-line text-ink-2" x-show="$store.km.member.about" x-text="$store.km.member.about"><!--km:e:about--></p>
+
+      <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]" x-show="$store.km.member.phone || $store.km.member.fields.length">
+        <template x-if="$store.km.member.phone">
+          <div class="contents"><dt class="text-muted">{{ t('memberProfile.phone') }}</dt><dd><a class="font-medium text-primary hover:underline" :href="'tel:' + $store.km.member.phone" x-text="$store.km.member.phone"></a></dd></div>
+        </template>
+        <template x-for="f in $store.km.member.fields" :key="f.name">
+          <div class="contents"><dt class="text-muted" x-text="f.label"></dt><dd x-text="Array.isArray(f.value) ? f.value.map((v) => v.label || v).join(', ') : (f.value?.label ?? f.value)"></dd></div>
+        </template>
+      </dl>
+
+      {# Bölümler (üyenin kayıtları ve açık araçların bölümleri; hangileri görünür: yönetici ayarı) #}
+      <p class="text-sm text-muted" x-show="!$store.km.memberSections.length">{{ t('memberProfile.empty') }}</p>
+      <template x-for="section in $store.km.memberSections" :key="section.key">
+        <div class="flex flex-col gap-3" :data-section="section.key">
+          <h2 class="h3" x-text="section.label"></h2>
+          <ul class="grid gap-3 sm:grid-cols-2">
+            <template x-for="item in section.items" :key="item.url + item.title">
+              <li class="card flex items-center gap-3 p-3">
+                <template x-if="item.image"><img :src="item.image.src" :alt="item.image.alt" class="h-16 w-20 shrink-0 rounded-control object-cover" loading="lazy" width="80" height="64"></template>
+                <span class="min-w-0">
+                  <a class="font-medium text-ink hover:text-primary" :href="item.url || null" x-text="item.title"></a>
+                  <span class="block truncate text-sm text-muted" x-show="item.text" x-text="item.text"></span>
+                </span>
+              </li>
+            </template>
+          </ul>
+        </div>
+      </template>
+      {# Sunucuda yazılan bağlantılar (JavaScript'siz ziyaretçi ve botlar): Alpine bu düz listeyi çizmez (boş dizi), kopyalar açılışta kalkar. #}
+      <ul class="flex flex-col gap-1">
+        <template x-for="item in []" data-km-ssr-list="memberItems"><li><a :href="item.url" x-text="item.title"></a></li></template>
+      </ul>
+    </div>
+  </template><!--/km:ssr-->
+</section>

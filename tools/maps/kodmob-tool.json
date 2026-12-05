@@ -1,0 +1,31 @@
+{
+    "key": "maps",
+    "label": "Harita",
+    "description": "Harita altlığı (harita, uydu) ve Harita araçları: ölçüm dosyası aç (NCN, CSV, KML, GPX, GeoJSON), koordinat dönüştür (TUREF/ITRF96 TM, UTM, ED50), uzunluk ve alan ölç.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Maps",
+    "module": "MapsModule",
+    "kind": "tool",
+    "icon": "map",
+    "public": {
+        "GET v1/maps/config": "Harita altlıklarının adresi ve atfı: gizli bilgi yok, sitede ve panelde haritayı çizmek için (maps aracı)"
+    },
+    "panel": [
+        {
+            "key": "maps",
+            "path": "harita",
+            "label": "Harita araçları",
+            "icon": "map",
+            "section": "work",
+            "can": "km_use_maps",
+            "guide": "Ölçüm dosyasını (NCN, CSV, TXT, KML, GPX, GeoJSON) haritada açın, koordinatları sistemler arasında dönüştürün, uzunluk ve alan ölçün. Dosya bilgisayarınızda okunur, sunucuya gitmez.",
+            "hint": "Dosya aç, koordinat dönüştür, ölç.",
+            "script": "panel/maps.js",
+            "template": "panel/maps.html"
+        }
+    ]
+}

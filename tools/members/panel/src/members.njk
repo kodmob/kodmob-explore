@@ -1,0 +1,65 @@
+{# Üyeler (site üyeliği). Mantık: members.js (aynı klasör). #}
+<div class="pn-page" x-data="kmMembers" data-testid="members">
+  <div class="pn-toolbar">
+    <label class="sr-only" for="members-search">Ara</label>
+    <input id="members-search" class="input md:max-w-xs" type="search" placeholder="Ad ya da e-posta ara" x-model="search" @input="find()" data-testid="members-search">
+    <select class="input w-auto" x-model="status" @change="page = 1; load()" aria-label="Durum">
+      <option value="">Bütün üyeler</option>
+      <option value="active">Açık</option>
+      <option value="disabled">Kapalı</option>
+    </select>
+    <span class="text-sm text-muted md:ms-auto" x-text="total + ' üye'"></span>
+  </div>
+
+  <div class="card overflow-hidden">
+    <template x-if="loading && !items.length"><div class="space-y-3 p-4"><div class="skeleton h-12"></div><div class="skeleton h-12"></div></div></template>
+    <p class="p-8 text-center text-sm text-ink-2" x-show="!loading && !items.length" x-cloak>Henüz üye yok. Ziyaretçiler sitenin Hesabım sayfasından üye olur.</p>
+    <ul class="divide-y divide-line" x-show="items.length">
+      <template x-for="m in items" :key="m.id">
+        <li class="flex flex-wrap items-center gap-3 px-4 py-3" :data-member="m.id">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary" aria-hidden="true" x-text="(m.name || '?').slice(0, 1).toUpperCase()"></span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-semibold text-ink" x-text="m.name"></span>
+            <span class="block truncate text-xs text-muted"><a class="font-medium text-primary hover:underline" x-show="m.profile_url" :href="m.profile_url" target="_blank" rel="noopener" x-text="'@' + m.username"></a><span x-show="m.profile_url"> · </span><span x-text="m.email || m.phone"></span> ·<span x-text="'Üyelik: ' + (m.created_at || '').slice(0, 10)"></span><span x-show="m.last_login_at" x-text="' · Son giriş: ' + (m.last_login_at || '').slice(0, 10)"></span></span>
+          </span>
+          <span class="badge badge-neutral" x-show="m.google">Google</span>
+          <template x-if="hasCustomRoles">
+            <span class="flex flex-wrap items-center gap-1">
+              <template x-for="r in (m.roles || [])" :key="r">
+                <span class="badge badge-primary" x-show="r !== 'member'" x-text="roleLabel(r)"></span>
+              </template>
+            </span>
+          </template>
+          <span class="badge" :class="m.verified ? 'badge-success' : 'badge-warning'" x-text="m.verified ? 'Doğrulandı' : 'Doğrulanmadı'"></span>
+          <span class="badge badge-danger" x-show="m.status === 'disabled'">Kapalı</span>
+          <template x-if="canManage">
+            <span class="flex items-center gap-1">
+              <div class="relative" x-show="hasCustomRoles" @click.outside="if (roleMenuId === m.id) roleMenuId = 0">
+                <button type="button" class="btn btn-ghost btn-sm" @click="roleMenuId = roleMenuId === m.id ? 0 : m.id">Roller</button>
+                <div class="absolute right-0 top-full z-20 mt-1 w-48 rounded-card border border-line bg-surface p-1.5 shadow-pop" x-show="roleMenuId === m.id" x-cloak>
+                  <template x-for="opt in roleList()" :key="opt.key">
+                    <label class="menu-item min-h-9 cursor-pointer">
+                      <input type="checkbox" :checked="hasMemberRole(m, opt.key)" @change="toggleRole(m, opt.key)">
+                      <span class="text-sm" x-text="opt.label"></span>
+                    </label>
+                  </template>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" @click="toggle(m)" x-text="m.status === 'active' ? 'Kapat' : 'Aç'"></button>
+              <button type="button" class="btn-icon text-danger" @click="remove(m)" aria-label="Sil" title="Sil"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            </span>
+          </template>
+        </li>
+      </template>
+    </ul>
+    <div class="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-ink-2" x-show="pages > 1" data-testid="pager">
+      <button type="button" class="btn btn-ghost btn-sm" @click="goPage(page - 1)" :disabled="page <= 1">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg> Önceki
+      </button>
+      <span x-text="`Sayfa ${page} / ${pages}`"></span>
+      <button type="button" class="btn btn-ghost btn-sm" @click="goPage(page + 1)" :disabled="page >= pages" data-testid="pager-next">
+        Sonraki <svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      </button>
+    </div>
+  </div>
+</div>

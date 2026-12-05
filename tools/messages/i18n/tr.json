@@ -1,0 +1,50 @@
+{
+    "account": {
+        "messages": {
+            "title": "Mesajlar",
+            "back": "Geri",
+            "empty": "Henüz mesajınız yok. Bir üyenin profilinden \"Mesaj gönder\" ile başlayın.",
+            "you": "Siz",
+            "removed": "Bu mesaj kaldırıldı",
+            "blockList": "Engellediklerim",
+            "noBlocks": "Kimseyi engellemediniz.",
+            "block": "Engelle",
+            "unblock": "Engeli kaldır",
+            "reportMember": "Profili şikâyet et",
+            "clear": "Sohbeti sil",
+            "older": "Daha eski mesajlar",
+            "deletedMember": "Silinmiş üye",
+            "report": "Şikâyet et",
+            "youBlocked": "Bu üyeyi engellediniz; yazmak için engeli kaldırın.",
+            "cannotWrite": "Bu üyeye mesaj yazamıyorsunuz.",
+            "peerDeleted": "Bu üye hesabını sildi; yazışma yalnızca okunur.",
+            "reportTitle": "Neden şikâyet ediyorsunuz?",
+            "reasons": {
+                "spam": "İstenmeyen / reklam",
+                "abuse": "Hakaret ya da taciz",
+                "inappropriate": "Uygunsuz içerik",
+                "other": "Diğer"
+            },
+            "reportNote": "İsteğe bağlı açıklama",
+            "reportSend": "Şikâyet gönder",
+            "cancel": "Vazgeç",
+            "placeholder": "Mesajınızı yazın…",
+            "hint": "Ctrl + Enter ile gönderin",
+            "send": "Gönder"
+        }
+    },
+    "memberProfile": {
+        "message": "Mesaj gönder"
+    },
+    "client": {
+        "account": {
+            "messages": {
+                "confirmClear": "Sohbet yalnızca sizin görünümünüzden silinsin mi? Karşı taraf görmeye devam eder.",
+                "blocked": "Üye engellendi; size mesaj yazamaz.",
+                "unblocked": "Engel kaldırıldı.",
+                "reported": "Şikâyetiniz iletildi; teşekkürler.",
+                "deletedMember": "Silinmiş üye"
+            }
+        }
+    }
+}

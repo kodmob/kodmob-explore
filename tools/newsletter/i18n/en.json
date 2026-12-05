@@ -1,0 +1,30 @@
+{
+    "page": {
+        "meta": {
+            "title": "Newsletter",
+            "description": "Subscribe to our e-mail newsletter: offers, new content and announcements."
+        },
+        "confirming": "Confirming your subscription…",
+        "activeTitle": "Subscription confirmed",
+        "activeText": "Thank you! Our newsletter will now arrive in your inbox.",
+        "unsubscribeTitle": "Leaving the newsletter?",
+        "unsubscribeText": "If you confirm, no more newsletters will be sent to this address.",
+        "unsubscribeButton": "Unsubscribe",
+        "unsubscribedTitle": "You have unsubscribed",
+        "unsubscribedText": "You will no longer receive our newsletter. If you change your mind, you can subscribe again.",
+        "invalidTitle": "Invalid link",
+        "invalidText": "The link may have expired or been copied incompletely. You can subscribe again below.",
+        "home": "Back to home"
+    },
+    "block": {
+        "eyebrow": "Newsletter",
+        "title": "Be the first to hear what is new",
+        "lead": "Offers, new content and announcements in your inbox. Unsubscribe any time with one click.",
+        "placeholder": "Your e-mail address",
+        "name": "Your name",
+        "button": "Subscribe",
+        "consent": "I agree to receive offers and announcements by e-mail.",
+        "privacyLabel": "Privacy notice",
+        "done": "Almost done: confirm your subscription with the link we sent to your inbox."
+    }
+}

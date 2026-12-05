@@ -1,0 +1,42 @@
+{#
+  Bülten sayfası (modülün site sayfası; tanımın site.routes'u). E-postadaki onay (`?confirm=`) ve abonelikten çıkma
+  (`?unsubscribe=`) bağlantıları buraya gelir; sayfa sunucuya POST eder (e-posta tarayıcılarının bağlantı ön izlemesi
+  işlem yapmasın: onay sayfa açılınca, çıkma düğmeyle). Bağlantısız açılınca abonelik formu: bölge `newsletter.main`
+  (ilk bloğu Bülten aboneliği; Sayfa düzenleyiciden değişir). Derlenmiş hali site/newsletter.<dil>.html (module:build).
+#}
+<div x-data="newsletterPage" data-newsletter-page data-testid="newsletter-page">
+  <h1 class="sr-only">{{ t('page.meta.title') }}</h1>
+  <section class="container-site max-w-2xl py-10 lg:py-16" x-show="state && state !== 'invalid'" x-cloak>
+    <div class="card card-body flex flex-col items-start gap-4" role="status" data-testid="newsletter-state" :data-state="state">
+      <p class="text-ink-2" x-show="state === 'loading'">{{ t('page.confirming') }}</p>
+      <template x-if="state === 'active'">
+        <div class="flex flex-col items-start gap-3">
+          <h2 class="h3">{{ t('page.activeTitle') }}</h2>
+          <p class="text-ink-2">{{ t('page.activeText') }}</p>
+          <a href="{{ url('home') }}" class="btn btn-secondary">{{ t('page.home') }}</a>
+        </div>
+      </template>
+      <template x-if="state === 'ask'">
+        <div class="flex flex-col items-start gap-3">
+          <h2 class="h3">{{ t('page.unsubscribeTitle') }}</h2>
+          <p class="text-ink-2">{{ t('page.unsubscribeText') }}</p>
+          <button type="button" class="btn btn-primary" @click="unsubscribe()" :disabled="busy" data-testid="newsletter-unsubscribe">{{ t('page.unsubscribeButton') }}</button>
+        </div>
+      </template>
+      <template x-if="state === 'unsubscribed'">
+        <div class="flex flex-col items-start gap-3">
+          <h2 class="h3">{{ t('page.unsubscribedTitle') }}</h2>
+          <p class="text-ink-2">{{ t('page.unsubscribedText') }}</p>
+          <a href="{{ url('home') }}" class="btn btn-secondary">{{ t('page.home') }}</a>
+        </div>
+      </template>
+    </div>
+  </section>
+  <section class="container-site max-w-2xl pt-10" x-show="state === 'invalid'" x-cloak>
+    <div class="card card-body" role="alert" data-testid="newsletter-invalid">
+      <h2 class="h3">{{ t('page.invalidTitle') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('page.invalidText') }}</p>
+    </div>
+  </section>
+  <div x-show="!state || state === 'invalid'">{{ zone('newsletter.main') }}</div>
+</div>

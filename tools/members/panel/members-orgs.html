@@ -1,0 +1,88 @@
+<div class="pn-page" x-data="kmMemberOrgs" data-testid="member-orgs">
+  <div class="flex flex-col gap-3 rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink-2 sm:flex-row sm:items-center" x-show="mode === 'off'" x-cloak data-testid="member-orgs-off">
+    <p class="flex-1">Kurumlar bu sitede kapalı: üyeler kurumlarını Hesabım'da görmez.</p>
+    
+    <a class="btn btn-secondary btn-sm shrink-0" :href="$href('projectSettings') + '#ayar=members.orgs'" data-testid="member-orgs-enable">Kurumları aç</a>
+  </div>
+  <div class="pn-toolbar">
+    <label class="sr-only" for="orgs-search">Ara</label>
+    <input id="orgs-search" class="input md:max-w-xs" type="search" placeholder="Kurum ara" x-model="search" @input="find()" data-testid="member-orgs-search">
+    <select class="input w-auto" x-model="status" @change="page = 1; load()" aria-label="Durum">
+      <option value="">Bütün kurumlar</option>
+      <option value="active">Açık</option>
+      <option value="closed">Kapalı</option>
+    </select>
+    <span class="text-sm text-muted md:ms-auto" x-text="total + ' kurum'"></span>
+    <button type="button" class="btn btn-primary btn-sm" x-show="canManage" @click="creating = !creating" data-testid="member-orgs-new">Yeni kurum</button>
+  </div>
+
+  <form class="card card-body flex flex-col gap-3" x-show="creating" x-cloak @submit.prevent="create()" data-testid="member-orgs-create">
+    <div class="grid gap-3 md:grid-cols-2">
+      <label class="field"><span class="field-label">Kurumun adı</span><input class="input" x-model="form.name" maxlength="120" required></label>
+      <label class="field"><span class="field-label">Sahibinin e-postası</span><input class="input" type="email" x-model="form.owner" placeholder="Sitede üye olmalı; boşsa sahipsiz">
+        <span class="field-help">Sahibi olmayan kuruma kişileri sonra davet edersiniz.</span></label>
+    </div>
+    <div class="flex gap-2"><button type="submit" class="btn btn-primary btn-sm">Aç</button><button type="button" class="btn btn-ghost btn-sm" @click="creating = false">Vazgeç</button></div>
+  </form>
+
+  <div class="grid gap-4" :class="open && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'">
+    <div class="card overflow-hidden">
+      <template x-if="loading && !items.length"><div class="space-y-3 p-4"><div class="skeleton h-12"></div><div class="skeleton h-12"></div></div></template>
+      <p class="p-8 text-center text-sm text-ink-2" x-show="!loading && !items.length" x-cloak>Henüz kurum yok.</p>
+      <ul class="divide-y divide-line" x-show="items.length">
+        <template x-for="o in items" :key="o.id">
+          <li class="flex flex-wrap items-center gap-3 px-4 py-3" :class="open?.org.id === o.id && 'bg-surface-subtle'" :data-org="o.id">
+            <button type="button" class="min-w-0 flex-1 text-left" @click="show(o)">
+              <span class="block truncate font-semibold text-ink" x-text="o.name"></span>
+              <span class="block truncate text-xs text-muted" x-text="o.members + ' kişi' + (o.owners ? ' · Sahibi: ' + o.owners : ' · sahipsiz') + ' · ' + (o.created_at || '').slice(0, 10)"></span>
+            </button>
+            <span class="badge badge-danger" x-show="o.status === 'closed'">Kapalı</span>
+            <template x-if="canManage">
+              <span class="flex gap-1">
+                <button type="button" class="btn btn-ghost btn-sm" @click="toggle(o)" x-text="o.status === 'active' ? 'Kapat' : 'Aç'"></button>
+                <button type="button" class="btn-icon text-danger" @click="remove(o)" aria-label="Sil" title="Sil"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+              </span>
+            </template>
+          </li>
+        </template>
+      </ul>
+      <div class="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-ink-2" x-show="pages > 1">
+        <button type="button" class="btn btn-ghost btn-sm" @click="goPage(page - 1)" :disabled="page <= 1">Önceki</button>
+        <span x-text="`Sayfa ${page} / ${pages}`"></span>
+        <button type="button" class="btn btn-ghost btn-sm" @click="goPage(page + 1)" :disabled="page >= pages">Sonraki</button>
+      </div>
+    </div>
+
+    
+    <template x-if="open">
+      <div class="card card-body flex flex-col gap-4" data-testid="member-org-detail">
+        <div class="flex items-center gap-2">
+          <input class="input min-w-0 flex-1 font-semibold" x-model="open.org.name" :disabled="!canManage" aria-label="Kurumun adı">
+          <button type="button" class="btn btn-secondary btn-sm" x-show="canManage" @click="rename()">Kaydet</button>
+          <button type="button" class="btn-icon" @click="open = null" aria-label="Kapat"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <ul class="divide-y divide-line">
+          <template x-for="p in open.members" :key="p.member_id">
+            <li class="flex flex-wrap items-center gap-2 py-2">
+              <span class="min-w-0 flex-1"><span class="block truncate font-medium text-ink" x-text="p.name"></span><span class="block truncate text-xs text-muted" x-text="p.email || p.phone"></span></span>
+              <input class="input w-36" :value="p.title" placeholder="Unvan" @change="setMember(p, { title: $event.target.value })" :disabled="!canManage" aria-label="Unvan">
+              <select class="input w-32" @change="setMember(p, { role: $event.target.value })" :disabled="!canManage" aria-label="Rol">
+                <template x-for="(label, r) in roles" :key="r"><option :value="r" x-text="label" :selected="p.role === r"></option></template>
+              </select>
+              <button type="button" class="btn-icon text-danger" x-show="canManage" @click="removeMember(p)" aria-label="Çıkar" title="Çıkar"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </li>
+          </template>
+        </ul>
+        <p class="text-sm text-muted" x-show="!open.members.length">Kurumda kimse yok.</p>
+        <template x-if="open.invites.length">
+          <div class="text-sm text-ink-2"><span class="font-medium text-ink">Bekleyen davetler: </span><span x-text="open.invites.map((i) => i.contact || i.email).join(', ')"></span></div>
+        </template>
+        <form class="flex flex-wrap items-end gap-2 border-t border-line pt-4" x-show="canManage" @submit.prevent="sendInvite()" data-testid="member-org-invite">
+          <label class="field min-w-0 flex-1"><span class="field-label">Davet (e-posta ya da telefon)</span><input class="input" type="text" inputmode="email" x-model="invite.email" required></label>
+          <label class="field"><span class="field-label">Rol</span><select class="input" x-model="invite.role"><option value="member">Üye</option><option value="manager">Yönetici</option></select></label>
+          <button type="submit" class="btn btn-secondary btn-sm">Davet gönder</button>
+        </form>
+      </div>
+    </template>
+  </div>
+</div>

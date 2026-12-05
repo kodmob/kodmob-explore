@@ -1,0 +1,14 @@
+Lisans kilidi — ticari lisans
+Copyright (c) 2026 Kodmob. Tüm hakları saklıdır.
+
+Bu yazılım bir Kodmob modülüdür. Kodmob çatısı AGPL-3.0 lisanslıdır; bu modül, çatının araç paketi ek
+izniyle (Kodmob LICENSE-EXCEPTION.md) ticari lisanslıdır: AÇIK KAYNAK DEĞİLDİR.
+
+Kullanım yalnızca LISANS-SOZLESMESI.md'deki koşullarla (ya da satın alırken kabul ettiğiniz koşullarla)
+mümkündür. Özetle: satın aldığınız proje sayısı kadar kurabilir, kendi projeniz için değiştirebilirsiniz;
+yeniden satamaz, dağıtamaz, herkese açık yayımlayamaz ve lisans anahtarınızı paylaşamazsınız.
+
+This is a commercial Kodmob module. The Kodmob framework is AGPL-3.0-licensed; under its extension
+permission (Kodmob LICENSE-EXCEPTION.md) this module is commercially licensed and is not open source. Use is permitted
+only under the terms in LISANS-SOZLESMESI.md: install on as many projects as you purchased, modify for your own
+project; no resale, redistribution, public publishing or sharing of license keys.

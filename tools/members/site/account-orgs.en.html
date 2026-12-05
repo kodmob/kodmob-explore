@@ -1,0 +1,61 @@
+<div class="flex flex-col gap-5" x-data="accountOrgs" data-testid="account-orgs-page">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+
+  
+  <template x-if="token">
+    <section class="card card-body flex flex-col gap-3" data-testid="account-org-token">
+      <h2 class="h3">Invitation</h2>
+      <p class="text-sm text-ink-2" x-show="!member.verified">Verify your email address first (Overview).</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary btn-sm" @click="acceptToken()" :disabled="busy || !member.verified" data-testid="account-org-token-accept">Join</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="token = ''">Cancel</button>
+      </div>
+      <span class="field-error" x-show="errors.token" x-text="errors.token"></span>
+    </section>
+  </template>
+
+  
+  <section class="card card-body flex flex-col gap-3" x-show="invites.length" x-cloak data-testid="account-org-invites">
+    <h2 class="h3">Invitations</h2>
+    <ul class="divide-y divide-line">
+      <template x-for="i in invites" :key="i.id">
+        <li class="flex flex-wrap items-center gap-3 py-2">
+          <span class="min-w-0 flex-1"><span class="block font-medium text-ink" x-text="i.org"></span><span class="block text-xs text-muted" x-text="roleLabel(i.role)"></span></span>
+          <button type="button" class="btn btn-primary btn-sm" @click="accept(i)" :disabled="busy" data-testid="account-org-accept">Join</button>
+          <button type="button" class="btn btn-ghost btn-sm" @click="decline(i)" :disabled="busy">Decline</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  
+  <section class="card card-body flex flex-col gap-3" data-testid="account-org-list">
+    <h2 class="h3">My organisations</h2>
+    <p class="text-sm text-ink-2" x-show="loaded && !orgs.length">You are not in an organisation yet. Your organisation invites you by email.</p>
+    <ul class="divide-y divide-line" x-show="orgs.length">
+      <template x-for="o in orgs" :key="o.id">
+        <li class="flex flex-wrap items-center gap-3 py-3" :data-org="o.slug">
+          <span class="min-w-0 flex-1">
+            <span class="block font-medium text-ink" x-text="o.name"></span>
+            <span class="block text-xs text-muted" x-text="roleLabel(o.role) + (o.title ? ' · ' + o.title : '')"></span>
+          </span>
+          <span class="badge badge-primary" x-show="$store.account.org && $store.account.org.id === o.id">Selected</span>
+          <button type="button" class="text-sm text-primary hover:underline" x-show="o.role !== 'member'" @click="rename(o)">Rename</button>
+          <button type="button" class="text-sm text-primary hover:underline" @click="leave(o)" data-testid="account-org-leave">Leave</button>
+          <button type="button" class="text-sm text-danger hover:underline" x-show="o.role === 'owner'" @click="remove(o)" data-testid="account-org-delete">Delete organisation</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  
+  <form class="card card-body flex flex-col gap-4" x-show="mode === 'members'" x-cloak @submit.prevent="create()" data-testid="account-org-create">
+    <h2 class="h3">Create organisation</h2>
+    <p class="text-sm text-ink-2">Whoever creates the organisation owns it; you invite people by email.</p>
+    <label class="field"><span class="field-label">Organisation name</span>
+      <input class="input" x-model="name" maxlength="120" required :aria-invalid="!!errors.name">
+      <span class="field-error" x-show="errors.name" x-text="errors.name"></span></label>
+    <button type="submit" class="btn btn-primary btn-sm w-max" :disabled="busy || !member.verified">Create organisation</button>
+    <p class="text-xs text-muted" x-show="!member.verified">Verify your email address first (Overview).</p>
+  </form>
+</div>

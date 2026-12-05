@@ -1,0 +1,51 @@
+<div class="flex flex-col gap-5" x-data="accountOrgMembers" data-testid="account-org-members-page">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+
+  <form class="card card-body flex flex-col gap-4" @submit.prevent="invite()" data-testid="account-org-invite">
+    <h2 class="h3">دعوة شخص</h2>
+    <div class="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <label class="field"><span class="field-label">البريد الإلكتروني أو الهاتف</span>
+        <input class="input" type="text" inputmode="email" x-model="form.email" autocomplete="off" required :aria-invalid="!!errors.email">
+        <span class="field-error" x-show="errors.email" x-text="errors.email"></span></label>
+      <label class="field"><span class="field-label">الدور</span>
+        <select class="input" x-model="form.role">
+          <option value="member">عضو</option>
+          <option value="manager" x-show="role === 'owner'">المدير</option>
+        </select></label>
+    </div>
+    <label class="field"><span class="field-label">المسمى الوظيفي (اختياري)</span>
+      <input class="input" x-model="form.title" maxlength="80"></label>
+    <button type="submit" class="btn btn-primary btn-sm w-max" :disabled="busy">إرسال الدعوة</button>
+  </form>
+
+  <section class="card card-body flex flex-col gap-3" data-testid="account-org-people">
+    <h2 class="h3"><span>الأشخاص</span> <span class="text-sm font-normal text-muted" x-text="org ? '· ' + org.name : ''"></span></h2>
+    <ul class="divide-y divide-line">
+      <template x-for="p in members" :key="p.member_id">
+        <li class="flex flex-wrap items-center gap-3 py-3" :data-member="p.email || p.phone">
+          <span class="min-w-0 flex-1">
+            <span class="block font-medium text-ink" x-text="p.name"></span>
+            <span class="block truncate text-xs text-muted" x-text="p.email || p.phone"></span>
+          </span>
+          <input class="input w-40" :value="p.title" :placeholder="'المسمى الوظيفي (اختياري)'" maxlength="80" @change="update(p, { title: $event.target.value })" :disabled="!canEdit(p)" :aria-label="'المسمى الوظيفي (اختياري)'">
+          <select class="input w-36" @change="update(p, { role: $event.target.value })" :disabled="role !== 'owner'" :aria-label="'الدور'">
+            <template x-for="r in ['owner', 'manager', 'member']" :key="r"><option :value="r" x-text="roleLabel(r)" :selected="p.role === r"></option></template>
+          </select>
+          <button type="button" class="text-sm text-danger hover:underline" x-show="canRemove(p)" @click="remove(p)">إزالة</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  <section class="card card-body flex flex-col gap-3" x-show="invites.length" x-cloak data-testid="account-org-pending">
+    <h2 class="h3">دعوات معلقة</h2>
+    <ul class="divide-y divide-line">
+      <template x-for="i in invites" :key="i.id">
+        <li class="flex flex-wrap items-center gap-3 py-2">
+          <span class="min-w-0 flex-1"><span class="block text-ink" x-text="i.contact || i.email"></span><span class="block text-xs text-muted" x-text="roleLabel(i.role) + ' · ' + i.expires_at"></span></span>
+          <button type="button" class="text-sm text-primary hover:underline" @click="cancel(i)">سحب</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+</div>

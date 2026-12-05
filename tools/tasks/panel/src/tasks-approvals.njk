@@ -1,0 +1,34 @@
+{# İş yönetimi › Onaylar. Mantık: tasks-approvals.js. #}
+<div class="pn-page" x-data="kmApprovals" data-testid="approvals">
+  <div class="pn-bar">
+    <div class="min-w-0 flex-1">
+      <p class="pn-bar-title">Onaylar</p>
+      <p class="pn-bar-meta"><span>Bitince onay isteyen görevler. Onaylanınca tamamlanır; geri gönderilen görev nedeniyle birlikte atanana döner.</span></p>
+    </div>
+  </div>
+  <template x-if="loading"><div class="flex flex-col gap-3"><span class="skeleton h-24"></span><span class="skeleton h-24"></span></div></template>
+  <div class="card card-body text-center" x-show="!loading && !items.length" x-cloak>
+    <svg class="icon mx-auto h-8 w-8 text-success" aria-hidden="true"><use href="#i-check-circle"/></svg>
+    <p class="mt-2 font-semibold text-ink">Onay bekleyen görev yok</p>
+    <p class="text-sm text-muted">Onay isteyen bir görev tamamlanınca burada görünür.</p>
+  </div>
+  <ul class="flex flex-col gap-3" x-show="!loading && items.length">
+    <template x-for="t in items" :key="t.id">
+      <li class="card card-body flex flex-col gap-3 md:flex-row md:items-start">
+        <div class="min-w-0 flex-1">
+          <a :href="href('tasks', { id: t.id })" class="font-semibold text-ink hover:text-primary" x-text="t.title"></a>
+          <p class="mt-0.5 text-sm text-muted"><span x-text="t.assignee || 'Atanmadı'"></span><span x-show="t.label" x-text="' · ' + t.label"></span> · <span x-text="fmt.relative(t.updated_at)"></span></p>
+          <p class="mt-2 line-clamp-3 text-sm text-ink-2" x-show="t.description" x-text="t.description"></p>
+        </div>
+        <div class="flex w-full flex-col gap-2 md:w-80">
+          <label class="sr-only" :for="'note-' + t.id">Not</label>
+          <input :id="'note-' + t.id" class="input h-10" x-model="notes[t.id]" placeholder="Not (geri gönderirken gerekli)">
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-success btn-sm flex-1" @click="decide(t, true)" :disabled="busy === t.id" data-testid="approve"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg> Onayla</button>
+            <button type="button" class="btn btn-secondary btn-sm flex-1" @click="decide(t, false)" :disabled="busy === t.id" data-testid="reject"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg> Geri gönder</button>
+          </div>
+        </div>
+      </li>
+    </template>
+  </ul>
+</div>

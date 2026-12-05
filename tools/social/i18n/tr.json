@@ -1,0 +1,42 @@
+{
+    "social": {
+        "meta": {
+            "title": "Akış",
+            "description": "Üyelerin paylaşımları."
+        },
+        "title": "Akış",
+        "verifyFirst": "Paylaşmak için önce e-posta adresinizi doğrulayın (Hesabım).",
+        "placeholder": "Ne paylaşmak istersiniz?",
+        "removeImage": "Görseli kaldır",
+        "addImage": "Görsel",
+        "share": "Paylaş",
+        "loginToShare": "Paylaşmak, beğenmek ve yorum yapmak için giriş yapın.",
+        "login": "Giriş yap",
+        "empty": "Henüz paylaşım yok.",
+        "delete": "Sil",
+        "likes": "beğeni",
+        "comments": "yorum",
+        "commentPlaceholder": "Yorum yazın…",
+        "send": "Gönder",
+        "more": "Daha fazla"
+    },
+    "report": {
+        "report": "Şikâyet et",
+        "reportTitle": "Neden şikâyet ediyorsunuz?",
+        "reasons": {
+            "spam": "İstenmeyen / reklam",
+            "abuse": "Hakaret ya da taciz",
+            "inappropriate": "Uygunsuz içerik",
+            "other": "Diğer"
+        },
+        "reportNote": "İsteğe bağlı açıklama",
+        "reportSend": "Şikâyet gönder",
+        "cancel": "Vazgeç"
+    },
+    "client": {
+        "social": {
+            "confirmDelete": "Gönderi silinsin mi? Beğenileri ve yorumları da gider.",
+            "reported": "Şikâyetiniz iletildi; teşekkürler."
+        }
+    }
+}

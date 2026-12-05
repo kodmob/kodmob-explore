@@ -1,0 +1,49 @@
+<div class="flex flex-col gap-5" x-data="accountSecurity" data-testid="account-security-page">
+  <p class="rounded-control border border-line bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="message" x-text="message" x-cloak></p>
+  <template x-if="member">
+    <div class="flex flex-col gap-5">
+      
+      <section class="card card-body flex flex-col gap-3" x-show="google || apple" data-testid="account-connected">
+        <h2 class="h3">Verbundene Konten</h2>
+        <template x-for="p in [{ key: 'google', label: 'Google', on: google }, { key: 'apple', label: 'Apple', on: apple }].filter((p) => p.on)" :key="p.key">
+          <div class="flex items-center gap-3">
+            <span class="min-w-0 flex-1 font-medium" x-text="p.label"></span>
+            <span class="badge badge-success" x-show="member[p.key]">Verbunden</span>
+            <a class="btn btn-secondary btn-sm" x-show="!member[p.key]" :href="providerUrl(p.key, true)">Verbinden</a>
+            <button type="button" class="btn btn-ghost btn-sm" x-show="member[p.key]" @click="unlink(p.key)" :disabled="busy">Trennen</button>
+          </div>
+        </template>
+      </section>
+
+      <section class="card card-body flex flex-col gap-3" x-show="pushState !== 'unsupported'" data-testid="account-push">
+        <h2 class="h3">Benachrichtigungen auf diesem Gerät</h2>
+        <p class="text-sm text-ink-2">Benachrichtigungen (Nachrichten, Bestellungen, Einladungen, Werkzeuge) erreichen dieses Gerät auch bei geschlossener Seite.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" x-show="pushState === 'off'" @click="enablePush()" :disabled="busy" data-testid="account-push-on">Benachrichtigungen auf diesem Gerät einschalten</button>
+          <span class="badge badge-success" x-show="pushState === 'on'" x-cloak>An</span>
+        </div>
+      </section>
+
+      
+      <form class="card card-body flex flex-col gap-4" @submit.prevent="changePassword()" data-testid="account-password">
+        <h2 class="h3" x-text="member.has_password ? 'Passwort ändern' : 'Passwort festlegen'">Passwort ändern</h2>
+        <label class="field" x-show="member.has_password"><span class="field-label">Aktuelles Passwort</span><input class="input" type="password" x-model="form.current" autocomplete="current-password">
+          <span class="field-error" x-show="errors.current" x-text="errors.current"></span></label>
+        <label class="field"><span class="field-label">Neues Passwort</span><input class="input" type="password" x-model="form.password" autocomplete="new-password">
+          <span class="field-help">Mindestens 10 Zeichen; Buchstaben und Ziffern.</span>
+          <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+        <button type="submit" class="btn btn-secondary btn-sm w-max" :disabled="busy" x-text="member.has_password ? 'Passwort ändern' : 'Passwort festlegen'">Passwort ändern</button>
+      </form>
+
+      <form class="card card-body flex flex-col gap-4 border-danger/30" @submit.prevent="remove()" data-testid="account-delete">
+        <h2 class="h3">Konto löschen</h2>
+        <p class="text-sm text-ink-2">Ihr Konto und Ihre Daten werden dauerhaft gelöscht. Bestellungen bleiben für die gesetzliche Aufbewahrungsfrist anonym erhalten.</p>
+        <label class="field" x-show="member.has_password"><span class="field-label">Aktuelles Passwort</span><input class="input" type="password" x-model="form.current" autocomplete="current-password">
+          <span class="field-error" x-show="errors.password" x-text="errors.password"></span></label>
+        <label class="field"><span class="field-label">Zur Bestätigung LÖSCHEN eingeben</span><input class="input" x-model="form.confirm" autocomplete="off">
+          <span class="field-error" x-show="errors.confirm" x-text="errors.confirm"></span></label>
+        <button type="submit" class="btn btn-danger btn-sm w-max" :disabled="busy">Konto löschen</button>
+      </form>
+    </div>
+  </template>
+</div>

@@ -1,0 +1,26 @@
+{
+    "contactForm": {
+        "name": "Your name",
+        "email": "Email",
+        "phone": "Phone",
+        "optional": "optional",
+        "message": "Your message",
+        "messagePlaceholder": "How can we help you?",
+        "consent": "I have read the {link} and agree that my details are processed to answer my request.",
+        "consentLink": "privacy notice",
+        "submit": "Send",
+        "sending": "Sending…",
+        "doneTitle": "We received your message",
+        "doneText": "We sent a confirmation to {email}. We will get back to you soon.",
+        "doneAgain": "Write another message"
+    },
+    "client": {
+        "contact": {
+            "nameRequired": "Please enter your name.",
+            "emailInvalid": "Please enter a valid email address.",
+            "messageShort": "Please write at least 20 characters.",
+            "consentRequired": "Please accept the privacy notice to send.",
+            "invalid": "Some fields are missing or invalid."
+        }
+    }
+}

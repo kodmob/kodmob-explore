@@ -1,0 +1,30 @@
+{
+    "page": {
+        "meta": {
+            "title": "Bülten",
+            "description": "E-posta bültenimize abone olun: kampanyalar, yeni içerikler ve duyurular."
+        },
+        "confirming": "Aboneliğiniz onaylanıyor…",
+        "activeTitle": "Aboneliğiniz onaylandı",
+        "activeText": "Teşekkürler! Bültenimiz artık e-posta kutunuza gelecek.",
+        "unsubscribeTitle": "Bültenden ayrılıyor musunuz?",
+        "unsubscribeText": "Onaylarsanız bu adrese artık bülten gönderilmez.",
+        "unsubscribeButton": "Abonelikten çık",
+        "unsubscribedTitle": "Abonelikten çıktınız",
+        "unsubscribedText": "Artık bülten e-postası almayacaksınız. Fikrinizi değiştirirseniz yeniden abone olabilirsiniz.",
+        "invalidTitle": "Bağlantı geçersiz",
+        "invalidText": "Bağlantının süresi dolmuş ya da eksik kopyalanmış olabilir. Aşağıdan yeniden abone olabilirsiniz.",
+        "home": "Ana sayfaya dön"
+    },
+    "block": {
+        "eyebrow": "Bülten",
+        "title": "Yeniliklerden ilk siz haberdar olun",
+        "lead": "Kampanyalar, yeni içerikler ve duyurular e-posta kutunuzda. İstediğiniz zaman tek tıkla ayrılabilirsiniz.",
+        "placeholder": "E-posta adresiniz",
+        "name": "Adınız",
+        "button": "Abone ol",
+        "consent": "Kampanya ve duyuru e-postaları almayı kabul ediyorum.",
+        "privacyLabel": "Aydınlatma metni",
+        "done": "Neredeyse tamam: e-posta kutunuza gönderdiğimiz bağlantıyla aboneliğinizi onaylayın."
+    }
+}

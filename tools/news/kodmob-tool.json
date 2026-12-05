@@ -1,0 +1,29 @@
+{
+    "key": "news",
+    "label": "Haber kaynakları",
+    "description": "Başka sitelerin haberlerini bloga çeker: RSS / Atom ya da RSS'i olmayan siteler için sayfadan okuma (seçicilerle). Zamanlanmış çekim, kopya denetimi, kategori kara listesi, kapak görseli, kaynak bağlantısı; kaynak başına tam metin ya da özet.",
+    "version": "1.0.0",
+    "kodmob": ">=4.11 <5",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\News",
+    "module": "NewsModule",
+    "kind": "tool",
+    "requires": ["blog"],
+    "icon": "rss",
+    "panel": [
+        {
+            "key": "news",
+            "path": "haber-kaynaklari",
+            "label": "Haber kaynakları",
+            "icon": "rss",
+            "section": "content",
+            "can": "km_manage_news",
+            "guide": "Başka sitelerin haberleri bloga kendiliğinden gelir: kaynağı ekleyin (RSS adresi ya da RSS'i olmayan site için sayfa seçicileri), Test et ile ilk haberleri görün, Şimdi çek ile hemen alın. Saatte bir kendiliğinden çekilir; aynı haber iki kez gelmez.",
+            "hint": "RSS ve sayfadan haber çekme, zamanlanmış.",
+            "script": "panel/news.js",
+            "template": "panel/news.html"
+        }
+    ]
+}

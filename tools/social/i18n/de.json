@@ -1,0 +1,42 @@
+{
+    "social": {
+        "meta": {
+            "title": "Feed",
+            "description": "Beiträge der Mitglieder."
+        },
+        "title": "Feed",
+        "verifyFirst": "Bestätigen Sie zuerst Ihre E-Mail-Adresse, um zu teilen (Konto).",
+        "placeholder": "Was möchten Sie teilen?",
+        "removeImage": "Bild entfernen",
+        "addImage": "Bild",
+        "share": "Teilen",
+        "loginToShare": "Melden Sie sich an, um zu teilen, zu liken und zu kommentieren.",
+        "login": "Anmelden",
+        "empty": "Noch keine Beiträge.",
+        "delete": "Löschen",
+        "likes": "Likes",
+        "comments": "Kommentare",
+        "commentPlaceholder": "Kommentar schreiben…",
+        "send": "Senden",
+        "more": "Mehr laden"
+    },
+    "report": {
+        "report": "Melden",
+        "reportTitle": "Warum melden Sie das?",
+        "reasons": {
+            "spam": "Spam / Werbung",
+            "abuse": "Beleidigung oder Belästigung",
+            "inappropriate": "Unangemessener Inhalt",
+            "other": "Sonstiges"
+        },
+        "reportNote": "Optionale Notiz",
+        "reportSend": "Meldung senden",
+        "cancel": "Abbrechen"
+    },
+    "client": {
+        "social": {
+            "confirmDelete": "Beitrag löschen? Likes und Kommentare werden ebenfalls entfernt.",
+            "reported": "Ihre Meldung wurde gesendet; danke."
+        }
+    }
+}
