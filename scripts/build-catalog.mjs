@@ -7,6 +7,11 @@
  * Kurallar Kodmob'un ToolManifest'iyle aynı (kodmob-core/app/Core/Extensions/ToolManifest.php): anahtar, ad, açıklama,
  * yazar, lisans, x.y.z sürüm, uyumlu çatı (">=3.0 <4"), ad alanı, modül sınıfı (php/<Modül>.php), klasör adı = anahtar.
  * Zip belirlenimci (sabit tarih, sıralı dosyalar): içerik değişmedikçe özeti (sha256) değişmez. Bağımlılık yok (Node 22).
+ *
+ * Ücretli paket: `commercial` (fiyat, para birimine göre `prices`, dönem, satın alma adresi) ve lisans sunucusu
+ * (`server`, `product`) varsa depoda yalnızca vitrini durur (`"shell": true`: tanım, README, LICENSE, sözleşme, boş
+ * modül sınıfı); kodu satın alınca lisans sunucusundan iner (Kodmob `kodmob:add <anahtar> --license=…`). Vitrinde
+ * başka dosya görülürse denetim durur: ücretli kod bu depoya giremez. `Kodmob\` ad alanı yalnızca Kodmob'un paketlerinin.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -27,6 +32,9 @@ const CONSTRAINT = /^(?:(?:>=|>|<=|<|=|\^|~)?\s*\d+(?:\.\d+){0,2}\s*)+$/;
 const NAMESPACE = /^[A-Z][A-Za-z0-9]*(\\[A-Z][A-Za-z0-9]*)+$/;
 const RESERVED = ['App', 'Tests', 'Illuminate', 'Database', 'Laravel', 'Symfony'];
 const SKIP = new Set(['.git', 'node_modules', 'vendor', '.idea', '.vscode', '.DS_Store']);
+const CURRENCIES = ['TRY', 'USD', 'EUR'];
+/** Ücretli paketin vitrininde bulunabilecek dosyalar (modül sınıfı ayrıca: php/<Modül>.php). */
+const SHELL_FILES = new Set(['kodmob-tool.json', 'README.md', 'LICENSE', 'LISANS-SOZLESMESI.md']);
 
 /** Paketin tanımını denetler; hata listesi (boşsa geçerli). */
 export function validate(dir, data) {
@@ -38,6 +46,7 @@ export function validate(dir, data) {
     if (!VERSION.test(text('version'))) errors.push('version: x.y.z biçiminde olmalı');
     if (!CONSTRAINT.test(text('kodmob'))) errors.push('kodmob: uyumlu çatı sürümü, ör. ">=3.0 <4"');
     if (!NAMESPACE.test(text('namespace')) || RESERVED.includes(text('namespace').split('\\')[0])) errors.push('namespace: kendi adınızla başlayan ad alanı, ör. "KodmobTools\\StokTakibi"');
+    else if (text('namespace').split('\\')[0] === 'Kodmob' && text('author') !== 'Kodmob') errors.push('namespace: "Kodmob\\" Kodmob\'un paketlerinindir; kendi adınızı kullanın, ör. "KodmobTools\\StokTakibi"');
     if (!/^[A-Z][A-Za-z0-9]*$/.test(text('module'))) errors.push('module: modül sınıfının adı, ör. "StokTakibiModule"');
     else if (!fs.existsSync(path.join(dir, 'php', `${text('module')}.php`))) errors.push(`module: php/${text('module')}.php yok`);
     const requires = data.requires ?? [];
@@ -45,12 +54,30 @@ export function validate(dir, data) {
     if (data.commercial !== undefined && data.commercial !== null) {
         const c = data.commercial;
         if (typeof c !== 'object' || Array.isArray(c)) {
-            errors.push('commercial: nesne olmalı ({ price, currency, period, purchase_url })');
+            errors.push('commercial: nesne olmalı ({ price, currency, prices?, period, purchase_url, server?, product? })');
         } else {
-            if (typeof c.price !== 'number' || !Number.isFinite(c.price) || c.price <= 0) errors.push('commercial.price: pozitif sayı olmalı');
-            if (!['TRY', 'USD', 'EUR'].includes(String(c.currency || '').toUpperCase())) errors.push('commercial.currency: TRY, USD ya da EUR olmalı');
+            const positive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+            if (!positive(c.price)) errors.push('commercial.price: pozitif sayı olmalı');
+            if (!CURRENCIES.includes(String(c.currency || '').toUpperCase())) errors.push('commercial.currency: TRY, USD ya da EUR olmalı');
+            if (c.prices !== undefined && (typeof c.prices !== 'object' || c.prices === null || Array.isArray(c.prices)
+                || Object.entries(c.prices).some(([code, n]) => !CURRENCIES.includes(code) || !positive(n))
+                || (c.prices[String(c.currency || '').toUpperCase()] !== undefined && c.prices[String(c.currency).toUpperCase()] !== c.price))) {
+                errors.push('commercial.prices: para birimine göre pozitif fiyatlar, ör. { "TRY": 1000, "USD": 20, "EUR": 20 } (ana fiyat price ile aynı)');
+            }
             if (!['monthly', 'yearly', 'once'].includes(String(c.period || '').toLowerCase())) errors.push('commercial.period: monthly, yearly ya da once olmalı');
             if (typeof c.purchase_url !== 'string' || !c.purchase_url.trim().startsWith('https://')) errors.push('commercial.purchase_url: https:// ile başlamalı');
+            const licensed = c.server !== undefined || c.product !== undefined;
+            if (licensed && (typeof c.server !== 'string' || !c.server.trim().startsWith('https://'))) errors.push('commercial.server: lisans sunucusunun https adresi, ör. "https://lisans.kodmob.com/api"');
+            if (licensed && (typeof c.product !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(c.product))) errors.push('commercial.product: lisans sunucusundaki ürün kodu, ör. "license-lock"');
+            if (licensed && data.shell !== true) errors.push('shell: lisanslı ücretli paketin depoda yalnızca vitrini durur ("shell": true; kod lisans sunucusundan iner)');
+        }
+    }
+    if (data.shell !== undefined && data.shell !== false) {
+        if (data.shell !== true) errors.push('shell: true ya da yok');
+        else if (!data.commercial?.server) errors.push('shell: vitrin yalnızca lisanslı ücretli paketin (commercial.server, product)');
+        else {
+            const extra = files(dir).filter((rel) => !SHELL_FILES.has(rel) && rel !== `php/${text('module')}.php`);
+            if (extra.length) errors.push(`shell: vitrinde yalnızca tanım, README, LICENSE, sözleşme ve modül sınıfı olur; fazlası: ${extra.slice(0, 5).join(', ')}${extra.length > 5 ? '…' : ''}`);
         }
     }
     return errors;
@@ -155,13 +182,17 @@ function main() {
             sha256, verified: verified.has(`${data.key}@${data.version}`),
         };
         if (data.commercial) {
+            const currency = String(data.commercial.currency).toUpperCase();
             entry.commercial = {
                 price: Number(data.commercial.price),
-                currency: String(data.commercial.currency).toUpperCase(),
+                currency,
+                prices: { [currency]: Number(data.commercial.price), ...(data.commercial.prices || {}) },
                 period: String(data.commercial.period).toLowerCase(),
                 purchase_url: data.commercial.purchase_url.trim(),
+                ...(data.commercial.server ? { server: data.commercial.server.trim().replace(/\/+$/, ''), product: data.commercial.product } : {}),
             };
         }
+        if (data.shell === true) entry.shell = true;
         tools.push(entry);
         console.log(`✓ ${data.key} ${data.version} (${archive.length} bayt)`);
     }
@@ -171,7 +202,7 @@ function main() {
     const keep = new Set(tools.map((t) => path.basename(t.download)));
     for (const file of fs.existsSync(DIST) ? fs.readdirSync(DIST) : []) if (file.endsWith('.zip') && !keep.has(file)) fs.unlinkSync(path.join(DIST, file));
     const catalog = {
-        description: 'Kodmob Keşfet kataloğu (github.com/kodmob/kodmob-explore): topluluk araç paketleri. Bu dosya CI tarafından tools/ klasöründen üretilir; elle düzenlemeyin. Kurulum: php artisan kodmob:add <key> (sha256 denetlenir).',
+        description: 'Kodmob Keşfet kataloğu (github.com/kodmob/kodmob-explore): topluluk araç paketleri. Bu dosya CI tarafından tools/ klasöründen üretilir; elle düzenlemeyin. Kurulum: php artisan kodmob:add <key> (sha256 denetlenir; ücretli paket --license=<anahtar> ile, kodu lisans sunucusundan iner).',
         format: 1,
         tools,
     };
