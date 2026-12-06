@@ -163,13 +163,13 @@
       "description": "E-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "kodmob": ">=4.11 <5",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/newsletter",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/newsletter-1.1.0.zip",
-      "sha256": "620a2e34748632ca57900d26c11eee56b0062ddc736a494db956b6f7816964c8",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/newsletter-1.1.1.zip",
+      "sha256": "0e6b779078aeffe59290a7ae88ea66318a14cfa37d7cf221ec4169af9c9c5393",
       "verified": false
     },
     {

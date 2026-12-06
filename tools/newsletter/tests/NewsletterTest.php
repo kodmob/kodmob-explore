@@ -296,9 +296,10 @@ class NewsletterTest extends TestCase
         $this->assertSame(200, $status);
         $this->assertStringContainsString('data-testid="newsletter-page"', $html);
         $this->assertStringContainsString('data-km-block="newsletter"', $html);
-        // Bloğun betiği ve stili modülün adresinden (derlemede yok).
-        $this->assertStringContainsString('data-km-script="/api/v1/extensions/newsletter/blocks/newsletter/block.js?v=1.0.0"', $html);
-        $this->assertStringContainsString('<link rel="stylesheet" href="/api/v1/extensions/newsletter/blocks/newsletter/block.css?v=1.0.0">', $html);
+        // Bloğun betiği ve stili modülün adresinden (derlemede yok), paketin sürümüyle.
+        $v = json_decode((string) file_get_contents(dirname(__DIR__).'/kodmob-tool.json'), true)['version'];
+        $this->assertStringContainsString("data-km-script=\"/api/v1/extensions/newsletter/blocks/newsletter/block.js?v={$v}\"", $html);
+        $this->assertStringContainsString("<link rel=\"stylesheet\" href=\"/api/v1/extensions/newsletter/blocks/newsletter/block.css?v={$v}\">", $html);
         $this->get('/v1/extensions/newsletter/blocks/newsletter/block.js')->assertOk();
         $this->assertStringContainsString('/api/v1/extensions/newsletter/site/newsletter.js', $html);
         $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $html);
