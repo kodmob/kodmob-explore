@@ -2,7 +2,7 @@
     "key": "newsletter",
     "label": "Bülten",
     "description": "E-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kodmob": ">=4.11 <5",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

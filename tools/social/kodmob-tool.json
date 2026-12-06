@@ -2,7 +2,7 @@
     "key": "social",
     "label": "Sosyal",
     "description": "Üyeler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Profilde \"Gönderileri\", panelde İçerik › Gönderiler; şikâyet ve engelleme. Site üyeliği'ne takılı.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kodmob": ">=4.11 <5",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

@@ -2,7 +2,7 @@
     "key": "news",
     "label": "Haber kaynakları",
     "description": "Başka sitelerin haberlerini bloga çeker: RSS / Atom ya da RSS'i olmayan siteler için sayfadan okuma (seçicilerle). Zamanlanmış çekim, kopya denetimi, kategori kara listesi, kapak görseli, kaynak bağlantısı; kaynak başına tam metin ya da özet.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kodmob": ">=4.11 <5",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

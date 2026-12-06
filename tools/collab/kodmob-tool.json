@@ -2,7 +2,7 @@
     "key": "collab",
     "label": "Birlikte çalışma",
     "description": "Aynı ekranı açan personel birbirini görür: üst barda kim burada, düzenleyicide kimin hangi alanda olduğu. Yalnızken sunucuya neredeyse istek gitmez; aralıklar Sistem Ayarları'nda.",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "kodmob": ">=4.11 <5",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

@@ -2,7 +2,7 @@
     "key": "briefs",
     "label": "Talepler",
     "description": "Siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kodmob": ">=4.11 <5",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
