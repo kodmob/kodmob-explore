@@ -161,13 +161,13 @@
       "description": "Ziyaretçi üye olur, e-postasını doğrular, girer; Hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). Kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. Google ile giriş isteğe bağlı. Panelde Gelenler › Üyeler ve Kurumlar.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/members",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/members-2.0.0.zip",
-      "sha256": "b4a4966464380a7ac7984ec0b753f74cb5dd4d8020440b6e696117b645fe1598",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/members-2.0.1.zip",
+      "sha256": "cae8ee8f4705be0027c38cc0df931db23acb3a11f1d864f7c67620ff46b516e8",
       "verified": false
     },
     {

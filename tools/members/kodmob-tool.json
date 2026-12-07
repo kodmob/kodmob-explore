@@ -2,7 +2,7 @@
     "key": "members",
     "label": "Site üyeliği",
     "description": "Ziyaretçi üye olur, e-postasını doğrular, girer; Hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). Kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. Google ile giriş isteğe bağlı. Panelde Gelenler › Üyeler ve Kurumlar.",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "kodmob": ">=5.0 <6",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
