@@ -272,15 +272,15 @@
       "description": "Kartla online ödeme (taksit isteğe bağlı): PayTR'nin güvenli ödeme sayfası ve hash denetimli bildirim. PayTR sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "kodmob": ">=5.0 <6",
       "requires": [
         "commerce"
       ],
-      "homepage": "https://github.com/kodmob/kodmob-paytr-integration",
+      "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/paytr",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/paytr",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-2.0.0.zip",
-      "sha256": "120cb2ab51866ba22b0f7f32111218b03d2b8d4e4876e905ba97828dbb669de5",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-2.0.1.zip",
+      "sha256": "00d9e225a814114993f69f0ad42b4383b5594e0a3fa9e164c86b7c9790b05dd2",
       "verified": false
     },
     {
@@ -306,15 +306,15 @@
       "description": "Kartla online ödeme: Stripe'ın ödeme sayfası ve imzalı bildirim. Stripe sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "kodmob": ">=5.0 <6",
       "requires": [
         "commerce"
       ],
-      "homepage": "https://github.com/kodmob/kodmob-stripe-integration",
+      "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-2.0.0.zip",
-      "sha256": "070709f9dfe945be9f179e7cad3e218aac0521647615e2cb57730851c3a7a79b",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-2.0.1.zip",
+      "sha256": "4bf8b39ab984a7ffd0de9c077dd913a7fee151ae5dbf84125467cd285ad02bd7",
       "verified": false
     },
     {

@@ -2,11 +2,11 @@
     "key": "paytr",
     "label": "PayTR",
     "description": "Kartla online ödeme (taksit isteğe bağlı): PayTR'nin güvenli ödeme sayfası ve hash denetimli bildirim. PayTR sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "kodmob": ">=5.0 <6",
     "author": "Kodmob",
     "license": "MIT",
-    "homepage": "https://github.com/kodmob/kodmob-paytr-integration",
+    "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/paytr",
     "namespace": "KodmobTools\\Paytr",
     "module": "PaytrModule",
     "requires": [

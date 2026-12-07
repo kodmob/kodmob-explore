@@ -2,11 +2,11 @@
     "key": "stripe",
     "label": "Stripe",
     "description": "Kartla online ödeme: Stripe'ın ödeme sayfası ve imzalı bildirim. Stripe sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "kodmob": ">=5.0 <6",
     "author": "Kodmob",
     "license": "MIT",
-    "homepage": "https://github.com/kodmob/kodmob-stripe-integration",
+    "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe",
     "namespace": "KodmobTools\\Stripe",
     "module": "StripeModule",
     "requires": [
