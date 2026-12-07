@@ -1,0 +1,33 @@
+<section class="hero pt-10 pb-12 sm:pt-14 sm:pb-16">
+  <div class="container-site">
+    <span class="eyebrow eyebrow-pill fade-up">المتجر</span>
+    <h1 class="display fade-up fade-up-1 mt-5 max-w-4xl">منتجاتنا <span class="accent"></span></h1>
+    <p class="lead fade-up fade-up-2 mt-5 max-w-2xl">اختر، أضف إلى السلة واطلب في خطوات قليلة.</p>
+    <a href="km://route/cart" class="link-arrow fade-up fade-up-3 mt-6"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cart"/></svg> عرض السلة</a>
+
+  </div>
+</section>
+
+<section class="container-site pb-20">
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" x-show="$store.km.products.length">
+    <template x-for="(p, i) in $store.km.products" :key="p.id" data-km-ssr-list="products" data-km-ssr-route="product">
+      <a :href="p.url" class="card card-hover group flex flex-col overflow-hidden" data-testid="shop-product">
+        <div class="aspect-[4/3] overflow-hidden">
+          <template x-if="p.cover?.src"><img :src="p.cover.src" :srcset="p.cover.srcset || false" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" :width="p.cover.width" :height="p.cover.height" :alt="p.cover.alt || (p.title)" class="h-full w-full object-cover" decoding="async" loading="lazy"></template>
+<template x-if="!p.cover?.src"><div class="media-ph h-full w-full object-cover"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+
+        </div>
+        <div class="card-body flex flex-1 flex-col gap-2">
+          <h2 class="h3" x-text="p.title"></h2>
+          <p class="text-sm text-ink-2" x-text="p.summary"></p>
+          <p class="mt-auto flex flex-wrap items-baseline gap-2 pt-2">
+            <strong class="text-lg text-ink" x-text="p.priceText"></strong>
+            <s class="text-sm text-muted" x-show="p.comparePrice" x-text="p.comparePriceText"></s>
+            <span class="badge badge-neutral ms-auto" x-show="!p.inStock">نفدت الكمية</span>
+          </p>
+        </div>
+      </a>
+    </template>
+  </div>
+  <p class="card card-body text-ink-2" x-show="!$store.km.products.length" x-cloak>لا توجد منتجات معروضة للبيع حاليًا.</p>
+</section>

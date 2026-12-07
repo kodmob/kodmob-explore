@@ -1,0 +1,174 @@
+{
+  "key": "commerce",
+  "label": "Mağaza",
+  "description": "Ürünler, sepet, ödeme adımı, siparişler ve kuponlar; havale ve kapıda ödeme. Online ödeme (Stripe, PayTR) ve Rezervasyon ona takılan paketler.",
+  "version": "1.0.0",
+  "kodmob": ">=5.0 <6",
+  "author": "Kodmob",
+  "license": "MIT",
+  "homepage": "https://kodmob.com",
+  "namespace": "Kodmob\\Commerce",
+  "module": "CommerceModule",
+  "kind": "tool",
+  "icon": "cart",
+  "public": {
+    "GET v1/shop/cart": "ziyaretçinin sepeti (HttpOnly çerezdeki anahtar; throttle)",
+    "POST v1/shop/cart/items": "sepete ekle (throttle)",
+    "PATCH v1/shop/cart/items/{line}": "sepetteki adet (throttle)",
+    "DELETE v1/shop/cart/items/{line}": "sepetten çıkar (throttle)",
+    "POST v1/shop/cart/coupon": "kupon (throttle)",
+    "POST v1/shop/checkout": "sipariş verme; fiyat ve stok sunucuda (throttle)",
+    "GET v1/shop/orders/{number}": "müşterinin siparişi; numara + bağlantı anahtarı (throttle)",
+    "POST v1/shop/orders/{number}/pay": "online ödemeyi yeniden başlatma; numara + bağlantı anahtarı (throttle)"
+  },
+  "types": {
+    "products": {
+      "label": "Ürünler",
+      "singular": "Ürün",
+      "newLabel": "Yeni ürün",
+      "icon": "cart",
+      "slug": "urunler",
+      "record": "product",
+      "can": "km_manage_products",
+      "orderable": true,
+      "guide": "Mağazanın ürünleri: fiyat, KDV, stok, görseller ve açıklama; her dilde ayrı ad ve adres. Sürükleyerek sıralanır; taslaktaki ürün satılmaz."
+    }
+  },
+  "site": {
+    "routes": [
+      {
+        "name": "shop",
+        "page": "shop",
+        "needs": [
+          "products"
+        ],
+        "paths": {
+          "tr": "/magaza/",
+          "en": "/shop/",
+          "de": "/shop/"
+        },
+        "title": {
+          "tr": "Mağaza",
+          "en": "Shop",
+          "de": "Shop"
+        },
+        "description": {
+          "tr": "Ürünlerimiz: fiyatlar, stok durumu ve güvenli sipariş.",
+          "en": "Our products: prices, availability and secure ordering.",
+          "de": "Unsere Produkte: Preise, Verfügbarkeit und sichere Bestellung."
+        }
+      },
+      {
+        "name": "product",
+        "page": "product",
+        "dynamic": "product",
+        "fallback": "shop",
+        "paths": {
+          "tr": "/magaza/:slug/",
+          "en": "/shop/:slug/",
+          "de": "/shop/:slug/"
+        },
+        "title": {
+          "tr": "Mağaza",
+          "en": "Shop",
+          "de": "Shop"
+        },
+        "description": {
+          "tr": "Ürünlerimiz: fiyatlar, stok durumu ve güvenli sipariş.",
+          "en": "Our products: prices, availability and secure ordering.",
+          "de": "Unsere Produkte: Preise, Verfügbarkeit und sichere Bestellung."
+        }
+      },
+      {
+        "name": "cart",
+        "page": "cart",
+        "noindex": true,
+        "sitemap": false,
+        "paths": {
+          "tr": "/sepet/",
+          "en": "/cart/",
+          "de": "/warenkorb/"
+        },
+        "title": {
+          "tr": "Sepet",
+          "en": "Cart",
+          "de": "Warenkorb"
+        },
+        "description": {
+          "tr": "Sepet",
+          "en": "Cart",
+          "de": "Warenkorb"
+        }
+      },
+      {
+        "name": "checkout",
+        "page": "checkout",
+        "noindex": true,
+        "sitemap": false,
+        "paths": {
+          "tr": "/odeme/",
+          "en": "/checkout/",
+          "de": "/kasse/"
+        },
+        "title": {
+          "tr": "Ödeme",
+          "en": "Checkout",
+          "de": "Kasse"
+        },
+        "description": {
+          "tr": "Ödeme",
+          "en": "Checkout",
+          "de": "Kasse"
+        }
+      },
+      {
+        "name": "shopOrder",
+        "page": "order",
+        "noindex": true,
+        "sitemap": false,
+        "paths": {
+          "tr": "/siparis/",
+          "en": "/order/",
+          "de": "/bestellung/"
+        },
+        "title": {
+          "tr": "Siparişiniz",
+          "en": "Your order",
+          "de": "Ihre Bestellung"
+        },
+        "description": {
+          "tr": "Siparişiniz",
+          "en": "Your order",
+          "de": "Ihre Bestellung"
+        }
+      }
+    ]
+  },
+  "panel": [
+    {
+      "key": "commerce-orders",
+      "path": "siparisler/:id?",
+      "label": "Siparişler",
+      "icon": "cart",
+      "section": "inbox",
+      "can": "km_view_orders",
+      "guide": "Mağazanın siparişleri: ödeme bekleyen, hazırlanan, kargodaki. Siparişi açınca müşteri, adres ve ürünler; durumu değiştirince müşteriye e-posta gider.",
+      "hint": "Gelen siparişler: ödeme bekleyen, hazırlanan, kargodaki; durum değiştirme.",
+      "script": "panel/commerce-orders.js",
+      "template": "panel/commerce-orders.html"
+    },
+    {
+      "key": "commerce-coupons",
+      "path": "kuponlar",
+      "label": "Kuponlar",
+      "icon": "tag",
+      "section": "inbox",
+      "can": "km_manage_coupons",
+      "menu": false,
+      "guide": "İndirim kuponları: yüzde ya da tutar, alt sınır, kullanım sayısı ve tarih aralığı.",
+      "hint": "İndirim kuponları: yüzde ya da tutar, alt sınır, kullanım ve tarih sınırı.",
+      "script": "panel/commerce-coupons.js",
+      "template": "panel/commerce-coupons.html"
+    }
+  ]
+}

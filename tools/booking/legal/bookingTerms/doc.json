@@ -1,0 +1,28 @@
+{
+  "group": "booking",
+  "order": 10,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "rezervasyon-kosullari",
+    "en": "booking-terms",
+    "de": "buchungsbedingungen"
+  },
+  "title": {
+    "tr": "Rezervasyon koşulları",
+    "en": "Booking terms",
+    "de": "Buchungsbedingungen",
+    "ar": "شروط الحجز"
+  },
+  "description": {
+    "tr": "Tur, etkinlik ve konaklama rezervasyonlarında geçerli koşullar.",
+    "en": "Terms for tour, activity and accommodation bookings.",
+    "de": "Bedingungen für Touren, Aktivitäten und Unterkünfte.",
+    "ar": "شروط حجز الجولات والأنشطة والإقامة."
+  },
+  "lead": {
+    "tr": "Rezervasyonunuzun kesinleşmesi, değişiklik ve iptal koşulları.",
+    "en": "How your booking is confirmed, changed and cancelled.",
+    "de": "Wie Ihre Buchung bestätigt, geändert und storniert wird.",
+    "ar": "كيف يتم تأكيد حجزك وتعديله وإلغاؤه."
+  }
+}

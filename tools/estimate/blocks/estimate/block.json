@@ -1,0 +1,36 @@
+{
+  "label": "Teklif hesaplayıcı",
+  "description": "Ziyaretçi proje türünü, tasarımı ve özellikleri seçer; yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. Fiyatlar Panel › Teklif hesaplayıcı'da.",
+  "category": "entry",
+  "icon": "clipboard",
+  "fields": [
+    {"name": "eyebrow", "type": "text", "label": "Üst etiket", "localized": true, "max": 60, "default": "@block.eyebrow"},
+    {"name": "title", "type": "text", "label": "Başlık", "localized": true, "max": 120, "default": "@block.title"},
+    {"name": "titleAccent", "type": "text", "label": "Başlığın vurgulu devamı", "localized": true, "max": 80, "default": "@block.titleAccent"},
+    {"name": "lead", "type": "textarea", "label": "Açıklama", "localized": true, "max": 300, "default": "@block.lead"},
+    {"name": "typeLabel", "type": "text", "label": "Proje türü başlığı", "localized": true, "max": 60, "default": "@block.typeLabel"},
+    {"name": "types", "type": "rows", "label": "Proje türleri", "localized": true, "max": 6, "help": "Fiyatı ve süresi panelde; panelde sitede kapalı tür görünmez.", "columns": [
+      {"name": "key", "type": "select", "label": "Tür", "options": {"landing": "Tanıtım sayfası", "corporate": "Kurumsal site", "ecommerce": "E-ticaret", "webapp": "Web uygulaması", "mobile": "Mobil uygulama", "ai": "Yapay zekâ"}, "default": "corporate"},
+      {"name": "label", "type": "text", "label": "Görünen ad", "max": 80},
+      {"name": "selected", "type": "bool", "label": "Başta seçili", "default": false}
+    ], "default": "@block.types"},
+    {"name": "designLabel", "type": "text", "label": "Tasarım başlığı", "localized": true, "max": 60, "default": "@block.designLabel"},
+    {"name": "designs", "type": "rows", "label": "Tasarım düzeyleri", "localized": true, "max": 3, "help": "Çarpanı panelde.", "columns": [
+      {"name": "key", "type": "select", "label": "Düzey", "options": {"template": "Hazır tasarım", "custom": "Özel tasarım", "premium": "Özel tasarım + animasyon"}, "default": "custom"},
+      {"name": "label", "type": "text", "label": "Görünen ad", "max": 80},
+      {"name": "selected", "type": "bool", "label": "Başta seçili", "default": false}
+    ], "default": "@block.designs"},
+    {"name": "featuresLabel", "type": "text", "label": "Özellikler başlığı", "localized": true, "max": 60, "default": "@block.featuresLabel"},
+    {"name": "features", "type": "rows", "label": "Özellikler", "localized": true, "max": 8, "help": "Eklediği tutar ve süre panelde.", "columns": [
+      {"name": "key", "type": "select", "label": "Özellik", "options": {"cms": "İçerik yönetimi", "multilang": "Çoklu dil", "auth": "Üyelik", "payments": "Online ödeme", "booking": "Rezervasyon", "integrations": "Entegrasyon", "seo": "SEO", "support": "Bakım ve destek"}, "default": "cms"},
+      {"name": "label", "type": "text", "label": "Görünen ad", "max": 80},
+      {"name": "selected", "type": "bool", "label": "Başta seçili", "default": false}
+    ], "default": "@block.features"},
+    {"name": "resultTitle", "type": "text", "label": "Sonuç başlığı", "localized": true, "max": 60, "default": "@block.resultTitle"},
+    {"name": "weeks", "type": "text", "label": "Süre yazısı", "localized": true, "max": 40, "default": "@block.weeks", "help": "{min} ve {max} haftaya çevrilir."},
+    {"name": "disclaimer", "type": "textarea", "label": "Not", "localized": true, "max": 300, "default": "@block.disclaimer"},
+    {"name": "cta", "type": "text", "label": "Düğme", "localized": true, "max": 60, "default": "@block.cta"},
+    {"name": "contactUrl", "type": "link", "label": "Düğmenin gittiği sayfa", "default": "route:contact", "help": "Sonuç bu sayfanın formuna taşınır (oturum belleği, ?estimate=1). Boşsa düğme görünmez."},
+    {"name": "currency", "type": "select", "label": "Para birimi", "options": {"auto": "Dile göre (Türkçe TRY, diğerleri EUR)", "TRY": "TRY", "EUR": "EUR"}, "default": "auto"}
+  ]
+}

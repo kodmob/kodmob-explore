@@ -1,0 +1,11 @@
+{
+  "order": 30,
+  "groups": {
+    "commerce": {
+      "tr": "Alışveriş",
+      "en": "Shopping",
+      "de": "Einkauf",
+      "ar": "التسوق"
+    }
+  }
+}

@@ -4,9 +4,9 @@ namespace KodmobTools\Paytr;
 
 use App\Core\Http\Controller;
 use App\Core\Settings\SettingsService;
-use App\Modules\Commerce\Orders;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Kodmob\Commerce\Orders;
 
 /**
  * PayTR'nin bildirimi (`POST /api/v1/shop/payments/paytr`; herkese açık, hash denetimli).

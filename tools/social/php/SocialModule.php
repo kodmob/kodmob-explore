@@ -3,6 +3,10 @@
 namespace Kodmob\Social;
 
 use App\Core\Database\BackupPart;
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesBackup;
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesSettings;
 use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Support\Paths;
@@ -17,20 +21,11 @@ use Kodmob\Members\MemberReports;
  * yapar; takip yok (K8). Site sayfası Akış (`/akis/`, pages/social), uçlar SocialController (/members/social), panelde
  * İçerik › Gönderiler (AdminSocialController). Profilde "Gönderileri" bölümü (ayar). Şikâyet: gönderi ve yorum.
  */
-final class SocialModule extends Module
+final class SocialModule extends Module implements Boots, ProvidesBackup, ProvidesCapabilities, ProvidesSettings
 {
     public const MODERATE = 'km_moderate_social';
 
     public const PROFILE = 'social.profile';
-
-    public function schemas(): array
-    {
-        return [
-            'POST /v1/members/social/posts' => [SocialController::class, 'postSchema'],
-            'POST /v1/members/social/posts/{id}/comments' => [SocialController::class, 'commentSchema'],
-            'POST /v1/admin/social/posts/{id}' => [AdminSocialController::class, 'statusSchema'],
-        ];
-    }
 
     public function capabilities(): array
     {

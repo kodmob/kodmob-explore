@@ -1,0 +1,99 @@
+{
+  "key": "hotels",
+  "label": "Oteller",
+  "description": "Otel, pansiyon ve villa rezervasyonu: giriş – çıkış, oda sayısı, oda tipi × pansiyon fiyatları, oda tipi başına adet; Rezervasyon'un sepeti ve ödemesiyle.",
+  "version": "1.0.0",
+  "kodmob": ">=5.0 <6",
+  "author": "Kodmob",
+  "license": "MIT",
+  "homepage": "https://kodmob.com",
+  "namespace": "Kodmob\\Hotels",
+  "module": "HotelsModule",
+  "kind": "tool",
+  "icon": "home",
+  "requires": [
+    "booking"
+  ],
+  "types": {
+    "hotels": {
+      "label": "Oteller",
+      "singular": "Otel",
+      "newLabel": "Yeni otel",
+      "icon": "moon",
+      "slug": "oteller",
+      "record": "hotel",
+      "can": "km_manage_hotels",
+      "orderable": true,
+      "guide": "Oteller, pansiyonlar ve villalar: oda tipleri ve pansiyon başına gecelik fiyatlar, oda adetleri, en az gece, giriş / çıkış saati; sezon ve erken rezervasyon kuralları."
+    }
+  },
+  "site": {
+    "routes": [
+      {
+        "name": "hotels",
+        "page": "hotels",
+        "needs": [
+          "hotels"
+        ],
+        "paths": {
+          "tr": "/oteller/",
+          "en": "/hotels/",
+          "de": "/hotels/"
+        },
+        "title": {
+          "tr": "Oteller",
+          "en": "Hotels",
+          "de": "Hotels"
+        },
+        "description": {
+          "tr": "Giriş ve çıkış tarihini seçin, odanızı ve pansiyonunuzu belirleyin, birkaç adımda rezervasyon yapın.",
+          "en": "Choose your dates, pick your room and board, and book in a few steps.",
+          "de": "Wählen Sie Ihre Reisedaten, Zimmer und Verpflegung und buchen Sie in wenigen Schritten."
+        }
+      },
+      {
+        "name": "hotel",
+        "page": "hotel",
+        "dynamic": "hotel",
+        "fallback": "hotels",
+        "zones": {
+          "hotel.sections": {
+            "label": "Otel bölümleri",
+            "blocks": [
+              {
+                "type": "entry-facts"
+              },
+              {
+                "type": "entry-amenities"
+              },
+              {
+                "type": "entry-highlights"
+              },
+              {
+                "type": "entry-includes"
+              },
+              {
+                "type": "entry-faq"
+              }
+            ]
+          }
+        },
+        "paths": {
+          "tr": "/oteller/:slug/",
+          "en": "/hotels/:slug/",
+          "de": "/hotels/:slug/"
+        },
+        "title": {
+          "tr": "Oteller",
+          "en": "Hotels",
+          "de": "Hotels"
+        },
+        "description": {
+          "tr": "Giriş ve çıkış tarihini seçin, odanızı ve pansiyonunuzu belirleyin, birkaç adımda rezervasyon yapın.",
+          "en": "Choose your dates, pick your room and board, and book in a few steps.",
+          "de": "Wählen Sie Ihre Reisedaten, Zimmer und Verpflegung und buchen Sie in wenigen Schritten."
+        }
+      }
+    ]
+  }
+}

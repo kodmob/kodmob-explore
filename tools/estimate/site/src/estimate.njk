@@ -1,0 +1,9 @@
+{#
+  Teklif hesaplayıcı sayfası (modülün site sayfası; tanımın site.routes'u). İçeriği bölge `estimate.main`: ilk bloğu
+  hesaplayıcı (blocks/estimate), Sayfa düzenleyiciden değişir, üstüne ya da altına başka blok eklenir. Derlenmiş hali
+  site/estimate.<dil>.html (module:build).
+#}
+<div data-testid="estimate-page">
+  <h1 class="sr-only">{{ t('page.title') }}</h1>
+  {{ zone('estimate.main') }}
+</div>

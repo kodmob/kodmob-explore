@@ -1,0 +1,111 @@
+{
+  "shop": {
+    "booking": {
+      "meta": {
+        "title": "Tours and activities",
+        "description": "Pick a date, enter the number of people and book in a few steps."
+      },
+      "hero": {
+        "eyebrow": "Booking",
+        "title": "Tours and activities",
+        "titleAccent": "",
+        "lead": "Pick a date, enter the number of people and reserve your place in a few steps."
+      },
+      "empty": "No tours to book right now.",
+      "perPerson": "per person",
+      "from": "from",
+      "date": "Date",
+      "adults": "Adults",
+      "children": "Children (2–12)",
+      "infants": "Infants (0–2)",
+      "total": "Total",
+      "book": "Book now",
+      "duration": "Duration",
+      "includes": "Included",
+      "meeting": "Meeting point",
+      "back": "Back to tours",
+      "soldOut": "No places left on this date",
+      "left": "places left",
+      "startingAt": "From",
+      "perDay": "per day",
+      "perBooking": "per booking",
+      "packages": "Package",
+      "pickup": "Pick-up date",
+      "return": "Return date",
+      "quantity": "Quantity",
+      "persons": "People",
+      "maxPersons": "Up to {max} people",
+      "groupTitle": "Group discount",
+      "listPrice": "List price",
+      "saving": "You save",
+      "close": "Close",
+      "increase": "Increase",
+      "decrease": "Decrease",
+      "highlights": "Highlights",
+      "itinerary": "Itinerary",
+      "excludes": "Not included",
+      "faq": "FAQ",
+      "guideLanguages": "Guide languages",
+      "details": "Details",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "perNight": "per night",
+      "roomsTitle": "Room and board",
+      "amenities": "Amenities",
+      "checkInTime": "Check-in time",
+      "checkOutTime": "Check-out time",
+      "location": "Location"
+    }
+  },
+  "client": {
+    "shop": {
+      "booking": {
+        "group": "Group discount",
+        "season": "Season difference",
+        "early": "Early booking discount",
+        "left": "places left",
+        "groupTier": "{min}+ people",
+        "days": "{n} day(s)",
+        "persons": "People",
+        "adults": "Adults",
+        "adultsHint": "Age 12+",
+        "children": "Children",
+        "childrenHint": "Age 2–12",
+        "infants": "Infants",
+        "infantsHint": "Age 0–2",
+        "quantity": "Quantity",
+        "maxPersons": "Up to {max} people",
+        "perPerson": "per person",
+        "perDay": "per day",
+        "perBooking": "per booking",
+        "rooms": "Rooms",
+        "roomsHint": "How many rooms",
+        "perNight": "per night",
+        "nights": "{n} night(s)",
+        "roomFor": "for {n}",
+        "childrenStayHint": "Under 12",
+        "boards": {
+          "ro": "Room only",
+          "bb": "Bed & breakfast",
+          "hb": "Half board",
+          "fb": "Full board",
+          "ai": "All inclusive"
+        }
+      },
+      "error": "Something went wrong; please try again."
+    }
+  },
+  "blocks": {
+    "tours": {
+      "eyebrow": "Tours",
+      "title": "Featured tours",
+      "cta": "All tours"
+    }
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb"
+  },
+  "notFound": {
+    "title": "Page not found"
+  }
+}

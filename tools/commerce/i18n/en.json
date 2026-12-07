@@ -1,0 +1,101 @@
+{
+  "shop": {
+    "meta": {
+      "title": "Shop",
+      "description": "Our products: prices, availability and secure ordering."
+    },
+    "hero": {
+      "eyebrow": "Shop",
+      "title": "Our products",
+      "titleAccent": "",
+      "lead": "Choose, add to cart and order in a few steps."
+    },
+    "empty": "No products for sale right now.",
+    "addToCart": "Add to cart",
+    "quantity": "Quantity",
+    "outOfStock": "Sold out",
+    "taxIncluded": "VAT included",
+    "taxExcluded": "VAT excluded",
+    "digital": "Digital product",
+    "backToShop": "Back to shop",
+    "viewCart": "View cart",
+    "cart": {
+      "title": "Cart",
+      "empty": "Your cart is empty.",
+      "remove": "Remove",
+      "coupon": "Coupon code",
+      "applyCoupon": "Apply",
+      "removeCoupon": "Remove coupon",
+      "checkout": "Checkout",
+      "continue": "Continue shopping"
+    },
+    "totals": {
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "shipping": "Shipping",
+      "free": "Free",
+      "fee": "Payment fee",
+      "tax": "VAT",
+      "total": "Total"
+    },
+    "checkout": {
+      "title": "Checkout",
+      "contact": "Contact",
+      "delivery": "Delivery address",
+      "payment": "Payment method",
+      "note": "Order note (optional)",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "line": "Address",
+      "district": "District",
+      "city": "City",
+      "postal": "Postal code",
+      "country": "Country",
+      "terms": "I have read and accept the {link} and the {info}.",
+      "termsLink": "distance sales contract",
+      "submit": "Place order",
+      "sending": "Placing order…",
+      "noPayment": "No payment method is available right now; please contact us.",
+      "infoLink": "pre-contract information"
+    },
+    "order": {
+      "title": "Your order",
+      "thanks": "Thank you, we received your order.",
+      "number": "Order no",
+      "status": "Status",
+      "payment": "Payment",
+      "items": "Items",
+      "transfer": "Bank transfer details",
+      "notFound": "Order not found. Please use the link in the email.",
+      "mail": "The details were also sent to your email address.",
+      "payNow": "Complete payment",
+      "unpaid": "Your order is awaiting payment.",
+      "cancelled": "The payment was not completed. You can try again.",
+      "processing": "Your payment is being processed; the status turns to \"Paid\" when confirmed and you get an email."
+    }
+  },
+  "client": {
+    "shop": {
+      "added": "Added to cart.",
+      "updated": "Cart updated.",
+      "couponApplied": "Coupon applied.",
+      "invalid": "Please correct the marked fields.",
+      "terms": "Please accept the terms.",
+      "error": "Something went wrong; please try again."
+    }
+  },
+  "blocks": {
+    "products": {
+      "eyebrow": "Shop",
+      "title": "Featured products",
+      "cta": "All products"
+    }
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb"
+  },
+  "notFound": {
+    "title": "Page not found"
+  }
+}

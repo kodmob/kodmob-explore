@@ -1,0 +1,28 @@
+{
+    "key": "domains",
+    "label": "Domain arama",
+    "description": "Alan adı uygunluğu: anlık kontrol (en çok 100 ad) ve arka planda taramalar (kısa adlar, kalıp, jenerik kelime, liste); DNS ön elemesi ve kayıt kuruluşunun RDAP servisi, anahtarsız. Jarvis açıksa araçları sohbete de eklenir.",
+    "version": "1.0.0",
+    "kodmob": ">=5.0 <6",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Domains",
+    "module": "DomainsModule",
+    "kind": "tool",
+    "icon": "link",
+    "panel": [
+        {
+            "key": "domains",
+            "path": "domain-arama/:job?",
+            "label": "Domain arama",
+            "icon": "link",
+            "section": "inbox",
+            "can": "km_use_domains",
+            "guide": "Alan adlarının boş olup olmadığını resmî kayıt servisleriyle (RDAP) kontrol eder; anahtar gerekmez, sonuçlar 24 saat saklanır. Hızlı kontrol en çok 100 adı beklemeden dener. Tarama binlerce adayı arka planda tarar: uzunluk ve karakterler, kalıplar (C ünsüz, V ünlü), kelime listeleri ya da kendi listeniz; domain hilesi kelimeyi uzantıyla böler (kahve.si). Taramayı duraklatın, sürdürün ya da durdurun; bitince bildirim gelir.",
+            "hint": "Hızlı kontrol, arka planda tarama, boş ve düşen adlar.",
+            "script": "panel/domains.js",
+            "template": "panel/domains.html"
+        }
+    ]
+}

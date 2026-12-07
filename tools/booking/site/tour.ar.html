@@ -1,0 +1,41 @@
+<template x-if="$store.km.notFound">
+  <section class="container-site grid min-h-[50vh] place-items-center py-20">
+    <div class="card w-full max-w-md p-8 text-center">
+      <h1 class="h2">الصفحة غير موجودة</h1>
+      <a href="km://route/tours" class="btn btn-primary mt-6">العودة إلى الجولات</a>
+    </div>
+  </section>
+</template>
+
+<template x-if="$store.km.entry" data-km-ssr>
+<div x-data="{ p: $store.km.entry }">
+<article class="container-site grid gap-10 py-10 lg:grid-cols-[1fr_24rem] lg:py-16">
+  <div class="min-w-0">
+    <nav class="breadcrumb mb-6" aria-label="مسار التنقل">
+      <a href="km://route/tours">الجولات والأنشطة</a><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      <span aria-current="page" x-text="p.title"><!--km:e:title--></span>
+    </nav>
+    <h1 class="display text-[2rem] sm:text-[2.5rem]" x-text="p.title"><!--km:e:title--></h1>
+    <p class="lead mt-4" x-text="p.summary"><!--km:e:summary--></p>
+    <div class="mt-8 overflow-hidden rounded-card">
+      <template x-if="p.cover?.src"><img :src="p.cover.src" :srcset="p.cover.srcset || false" sizes="(min-width: 1024px) 720px, 100vw" :width="p.cover.width" :height="p.cover.height" :alt="p.cover.alt || (p.title)" class="aspect-[16/9] w-full object-cover" decoding="async" fetchpriority="high"></template>
+<template x-if="!p.cover?.src"><div class="media-ph aspect-[16/9] w-full object-cover"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+
+    </div>
+    <template x-if="p.gallery?.length">
+      <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <template x-for="(g, i) in p.gallery.slice(0, 8)" :key="i">
+          <div class="aspect-[4/3] overflow-hidden rounded-tile"><template x-if="g?.src"><img :src="g.src" :srcset="g.srcset || false" sizes="(min-width: 640px) 25vw, 33vw" :width="g.width" :height="g.height" :alt="g.alt || (p.title)" class="h-full w-full object-cover" decoding="async" loading="lazy"></template>
+<template x-if="!g?.src"><div class="media-ph h-full w-full object-cover"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+</div>
+        </template>
+      </div>
+    </template>
+    <div class="prose mt-10" x-html="p.body"><!--km:h:body--></div>
+    <div class="book-zone mt-5"><!--km:zone tour.sections--><!--/km:zone--></div>
+  </div>
+
+  <!--km:slot booking.box-->
+</article>
+</div>
+</template>

@@ -4,6 +4,7 @@ namespace Kodmob\Members\Tests;
 
 use App\Core\Exceptions\ValidationException;
 use App\Core\Settings\SettingsService;
+use App\Core\Sms\LogGateway;
 use App\Core\Sms\SmsGateway;
 use App\Core\Sms\SmsProvider;
 use App\Core\Sms\SmsProviders;
@@ -152,14 +153,61 @@ class MemberPhoneTest extends TestCase
         return $this->postJson('/v1/members/phone/enter', $body);
     }
 
-    public function test_phone_signup_is_off_by_default(): void
+    public function test_phone_signup_is_on_by_default_while_sms_works(): void
     {
-        $this->getJson('/v1/members/me')->assertOk()->assertJsonPath('phone_signup', false)->assertJsonPath('sms', true);
+        $this->getJson('/v1/members/me')->assertOk()->assertJsonPath('phone_signup', true)->assertJsonPath('sms', true);
+
+        // SMS kapalıysa telefonla üyelik görünmez (ziyaretçi e-posta ve şifreyle devam eder).
+        SmsSettings::save(['provider' => 'off']);
+        $this->getJson('/v1/members/me')->assertOk()->assertJsonPath('phone_signup', false)->assertJsonPath('sms', false);
+        $this->postJson('/v1/members/phone/start', ['phone' => '0532 444 55 66'])->assertStatus(409);
+
+        // Ayar kapatılınca da.
+        SmsSettings::save(['provider' => 'yakala']);
+        SettingsService::instance()->set(MemberPhone::SIGNUP, false);
+        $this->getJson('/v1/members/me')->assertOk()->assertJsonPath('phone_signup', false);
         $this->postJson('/v1/members/phone/start', ['phone' => '0532 444 55 66'])->assertStatus(409)->assertJsonPath('code', 'km_member_phone_off');
         $this->postJson('/v1/members/phone/enter', ['phone' => '0532 444 55 66', 'code' => '123456'])->assertStatus(409);
         $this->assertSame([], self::$sent);
-        $this->phoneSignupOn();
-        $this->getJson('/v1/members/me')->assertOk()->assertJsonPath('phone_signup', true);
+    }
+
+    public function test_a_code_asked_again_goes_through_the_fallback_provider(): void
+    {
+        SmsProviders::register(new class implements SmsProvider
+        {
+            public function key(): string
+            {
+                return 'yedek';
+            }
+
+            public function label(): string
+            {
+                return 'Yedek';
+            }
+
+            public function help(): string
+            {
+                return '';
+            }
+
+            public function fields(): array
+            {
+                return [];
+            }
+
+            public function gateway(array $values): SmsGateway
+            {
+                return new LogGateway('YEDEK');
+            }
+        });
+        SmsSettings::save(['provider' => 'yakala', 'fallback' => 'yedek']);
+        // İlk kod birincilden; kodun süresi içinde yeniden istenince yedekten (birincil kabul edip göndermemiş olabilir).
+        $this->postJson('/v1/members/phone/start', ['phone' => '0532 444 55 66'])->assertOk();
+        $this->postJson('/v1/members/phone/start', ['phone' => '0532 444 55 66'])->assertOk();
+        // Başka numara: yeniden istek değil.
+        $this->postJson('/v1/members/phone/start', ['phone' => '0532 444 55 77'])->assertOk();
+        $this->assertSame(['yakala', 'yedek', 'yakala'], DB::table('sms_log')->orderBy('id')->pluck('provider')->all());
+        $this->assertCount(2, self::$sent, 'yedeğin gönderdiği birincilde görünmez');
     }
 
     public function test_member_without_email_signs_up_and_logs_in_by_phone(): void

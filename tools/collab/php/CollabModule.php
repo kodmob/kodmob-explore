@@ -2,6 +2,7 @@
 
 namespace Kodmob\Collab;
 
+use App\Core\Hooks\ProvidesSettings;
 use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
 
@@ -12,7 +13,7 @@ use App\Core\Settings\SettingDefinition;
  *
  * Çakışma koruması (iki kişi aynı kaydı kaydedince) bu modülde değil, çekirdekte: Core\Http\EditGuard.
  */
-final class CollabModule extends Module
+final class CollabModule extends Module implements ProvidesSettings
 {
     public function settings(): array
     {
@@ -25,14 +26,6 @@ final class CollabModule extends Module
             new SettingDefinition(Presence::LIVE, 'int', Presence::LIVE_DEFAULT, 'Diğerlerinin hareketlerini alma aralığı', $g,
                 'Aynı sayfada başkası varken kimin hangi alanda olduğu (Çizim\'de imlecin yolu) bu aralıkla alınır; arada hareket yumuşak geçişle oynatılır. Kısa aralık daha canlı, daha çok istek.',
                 2, 60, 'sn', scope: 'system'),
-        ];
-    }
-
-    public function schemas(): array
-    {
-        return [
-            'POST /v1/presence' => [PresenceController::class, 'schema'],
-            'POST /v1/presence/leave' => [PresenceController::class, 'schema'],
         ];
     }
 }

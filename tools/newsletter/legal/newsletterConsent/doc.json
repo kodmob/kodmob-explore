@@ -1,0 +1,28 @@
+{
+  "group": "newsletter",
+  "order": 10,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "bulten-aydinlatma-ve-onay",
+    "en": "newsletter-consent",
+    "de": "newsletter-einwilligung"
+  },
+  "title": {
+    "tr": "Bülten aydınlatma metni ve ticari ileti onayı",
+    "en": "Newsletter notice and marketing consent",
+    "de": "Newsletter-Hinweis und Werbeeinwilligung",
+    "ar": "إشعار النشرة الإخبارية والموافقة التسويقية"
+  },
+  "description": {
+    "tr": "E-posta bülteni: ticari elektronik ileti onayı ve kişisel verilerin işlenmesi.",
+    "en": "E-mail newsletter: consent to commercial electronic messages and processing of personal data.",
+    "de": "E-Mail-Newsletter: Einwilligung in kommerzielle elektronische Nachrichten und Datenverarbeitung.",
+    "ar": "النشرة الإخبارية عبر البريد الإلكتروني: الموافقة على الرسائل الإلكترونية التجارية ومعالجة البيانات الشخصية."
+  },
+  "lead": {
+    "tr": "Bültenimize abone olduğunuzda verdiğiniz onay ve kişisel verilerinizin işlenmesi.",
+    "en": "The consent you give when subscribing to our newsletter and how your data is processed.",
+    "de": "Ihre Einwilligung bei der Newsletter-Anmeldung und die Verarbeitung Ihrer Daten.",
+    "ar": "الموافقة التي تمنحها عند الاشتراك في نشرتنا الإخبارية وكيف تتم معالجة بياناتك."
+  }
+}

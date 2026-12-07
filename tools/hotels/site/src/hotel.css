@@ -1,0 +1,7 @@
+/* Otel: yıldız ve konum (liste kartı ve otel sayfası; Oteller paketi). */
+@layer components {
+  .hotel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; font-size: 0.8125rem; color: var(--color-ink-2); }
+  .hotel-meta > span { display: inline-flex; align-items: center; gap: 0.25rem; }
+  .hotel-stars { color: var(--color-warning); }
+  .hotel-stars svg { fill: currentColor; }
+}

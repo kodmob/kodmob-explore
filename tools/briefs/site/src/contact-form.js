@@ -5,8 +5,12 @@
  *
  * Spam koruması brif sihirbazıyla aynı: görünmez tuzak alan (`website`) ve açılış zamanı (`started_at`).
  * Sunucunun alan hataları (`details.fields`) ziyaretçinin dilindeki metinle gösterilir.
+ *
+ * Teklif hesaplayıcıdan gelindiyse (`?estimate=1`; o paketin bloğu sonucu oturum belleğine `km_estimate` yazar) özet
+ * mesaja yazılır, hesap talebe eklenir (panelde "Hesaplayıcı"). İki paket birbirini bilmez: sözleşme anahtar ve biçim.
  */
 import { component, http, lang, t, toast } from 'kodmob';
+import { readEstimate, ESTIMATE_KEY } from './estimate-handoff.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MESSAGES = { name: 'contact.nameRequired', email: 'contact.emailInvalid', message: 'contact.messageShort', consent: 'contact.consentRequired' };
@@ -20,6 +24,12 @@ function contactForm() {
         errors: {},
         startedAt: Date.now(),
         form: blank(),
+        estimate: null,
+
+        init() {
+            this.estimate = readEstimate(window.location.search, () => sessionStorage.getItem(ESTIMATE_KEY));
+            if (this.estimate) this.form.message = this.estimate.summary;
+        },
 
         validate() {
             const e = {};
@@ -38,8 +48,16 @@ function contactForm() {
             }
             this.busy = true;
             try {
-                await http.post('/briefs', { ...this.form, locale: lang(), source: 'contact', started_at: this.startedAt });
+                await http.post('/briefs', { ...this.form, ...(this.estimate ? { estimate: this.estimate } : {}), locale: lang(), source: 'contact', started_at: this.startedAt });
                 this.done = true;
+                if (this.estimate) {
+                    try {
+                        sessionStorage.removeItem(ESTIMATE_KEY);
+                    } catch {
+                        // Oturum belleği kapalı: sekme kapanınca zaten silinir.
+                    }
+                    this.estimate = null;
+                }
                 toast.dismiss(this.notice);
                 this.$nextTick(() => this.$root.querySelector('[data-done-title]')?.focus());
             } catch (error) {

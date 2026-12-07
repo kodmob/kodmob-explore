@@ -26,9 +26,10 @@ class AccountPanelTest extends TestCase
         putenv('KODMOB_MODULES='.self::ENV);
         $_ENV['KODMOB_MODULES'] = $_SERVER['KODMOB_MODULES'] = self::ENV;
         parent::setUp();
-        // Kurulu başka paketlerin Hesabım sayfaları (Mesajlar, Nöbet…) menüye girmesin: yalnızca üyeliğinkiler.
+        // Kurulu başka paketlerin Hesabım sayfaları (Mesajlar, Nöbet…) menüye girmesin: yalnızca üyeliğinkiler. Mağaza
+        // da kapalı (Siparişlerim onunla açılır).
         foreach (Extensions::loaded() as $key => $tool) {
-            if ($key !== 'members' && $tool->accountPages !== []) {
+            if ($key !== 'members' && ($tool->accountPages !== [] || $key === 'commerce')) {
                 ModuleState::set($key, false);
             }
         }

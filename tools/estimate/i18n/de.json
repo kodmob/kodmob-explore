@@ -1,0 +1,109 @@
+{
+    "page": {
+        "title": "Kostenrechner"
+    },
+    "block": {
+        "eyebrow": "Kostenrechner",
+        "title": "Was könnte Ihr Projekt",
+        "titleAccent": "ungefähr kosten?",
+        "lead": "Mit wenigen Angaben sehen Sie ungefähre Kosten und Dauer. Für ein genaues Angebot senden Sie uns das Ergebnis mit einem Klick.",
+        "typeLabel": "Projektart",
+        "designLabel": "Design",
+        "featuresLabel": "Funktionen",
+        "types": [
+            {
+                "key": "landing",
+                "label": "Landingpage",
+                "selected": false
+            },
+            {
+                "key": "corporate",
+                "label": "Unternehmenswebsite",
+                "selected": true
+            },
+            {
+                "key": "ecommerce",
+                "label": "Onlineshop",
+                "selected": false
+            },
+            {
+                "key": "webapp",
+                "label": "Web-App / Dashboard",
+                "selected": false
+            },
+            {
+                "key": "mobile",
+                "label": "Mobile App",
+                "selected": false
+            },
+            {
+                "key": "ai",
+                "label": "KI-Lösung",
+                "selected": false
+            }
+        ],
+        "designs": [
+            {
+                "key": "template",
+                "label": "Angepasste Vorlage",
+                "selected": false
+            },
+            {
+                "key": "custom",
+                "label": "Individuelles Design",
+                "selected": true
+            },
+            {
+                "key": "premium",
+                "label": "Individuelles Design + Animationen",
+                "selected": false
+            }
+        ],
+        "features": [
+            {
+                "key": "cms",
+                "label": "Content-Management",
+                "selected": true
+            },
+            {
+                "key": "multilang",
+                "label": "Mehrsprachigkeit",
+                "selected": false
+            },
+            {
+                "key": "auth",
+                "label": "Benutzerkonten / Login",
+                "selected": false
+            },
+            {
+                "key": "payments",
+                "label": "Online-Zahlung",
+                "selected": false
+            },
+            {
+                "key": "booking",
+                "label": "Termine / Reservierungen",
+                "selected": false
+            },
+            {
+                "key": "integrations",
+                "label": "Drittanbieter-Integrationen",
+                "selected": false
+            },
+            {
+                "key": "seo",
+                "label": "SEO-Einrichtung",
+                "selected": true
+            },
+            {
+                "key": "support",
+                "label": "12 Monate Wartung & Support",
+                "selected": false
+            }
+        ],
+        "resultTitle": "Geschätzte Spanne",
+        "weeks": "{min}–{max} Wochen",
+        "disclaimer": "Diese Schätzung dient nur zur Orientierung; das verbindliche Angebot folgt nach einer Bedarfsanalyse.",
+        "cta": "Angebot mit dieser Schätzung anfragen"
+    }
+}

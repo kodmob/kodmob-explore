@@ -3,18 +3,35 @@
   "format": 1,
   "tools": [
     {
+      "key": "booking",
+      "label": "Rezervasyon",
+      "description": "Tur ve etkinlik rezervasyonu: tarih, yetişkin / çocuk / bebek, günlük kapasite, grup / sezon / erken rezervasyon fiyatı; Mağaza'nın sepeti ve ödemesiyle.",
+      "author": "Kodmob",
+      "license": "MIT",
+      "version": "1.0.0",
+      "kodmob": ">=5.0 <6",
+      "requires": [
+        "commerce"
+      ],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/booking",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/booking-1.0.0.zip",
+      "sha256": "b400e2bc3d00e91abd5edafb96b42b6bb831063efd6cbd26c3eb0cb03023ca92",
+      "verified": false
+    },
+    {
       "key": "briefs",
       "label": "Talepler",
       "description": "Siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/briefs",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/briefs-1.1.0.zip",
-      "sha256": "f2cec3d7fb06f8e138814a1fa35fad8a36aa0a569844b1e109de4dc905a6f2cb",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/briefs-2.0.0.zip",
+      "sha256": "634aac27e6e4cf53fb1da13f3d67e148adc57c21fad55850e5bef3d868c1fb9c",
       "verified": false
     },
     {
@@ -23,13 +40,75 @@
       "description": "Aynı ekranı açan personel birbirini görür: üst barda kim burada, düzenleyicide kimin hangi alanda olduğu. Yalnızken sunucuya neredeyse istek gitmez; aralıklar Sistem Ayarları'nda.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/collab",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/collab-1.1.0.zip",
-      "sha256": "f299aa5721adde95995dc906e01799f29d14621147c55cc25724c576fd1d1a5f",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/collab-2.0.0.zip",
+      "sha256": "afcda64e03fd3011d121f44e072c0bdec103f52968904854d7e3ac95aebc7a45",
+      "verified": false
+    },
+    {
+      "key": "commerce",
+      "label": "Mağaza",
+      "description": "Ürünler, sepet, ödeme adımı, siparişler ve kuponlar; havale ve kapıda ödeme. Online ödeme (Stripe, PayTR) ve Rezervasyon ona takılan paketler.",
+      "author": "Kodmob",
+      "license": "MIT",
+      "version": "1.0.0",
+      "kodmob": ">=5.0 <6",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/commerce",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/commerce-1.0.0.zip",
+      "sha256": "6f2de95ad3c0dd5917fe3b5248152046f474ebf740330dd066776b0d1b8e7555",
+      "verified": false
+    },
+    {
+      "key": "domains",
+      "label": "Domain arama",
+      "description": "Alan adı uygunluğu: anlık kontrol (en çok 100 ad) ve arka planda taramalar (kısa adlar, kalıp, jenerik kelime, liste); DNS ön elemesi ve kayıt kuruluşunun RDAP servisi, anahtarsız. Jarvis açıksa araçları sohbete de eklenir.",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=5.0 <6",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/domains",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/domains-1.0.0.zip",
+      "sha256": "7bde3fa1f7700177ce233dc971337701901a88cb72bb735b1a29c57628dfcfd0",
+      "verified": false
+    },
+    {
+      "key": "estimate",
+      "label": "Teklif hesaplayıcı",
+      "description": "Sitede proje fiyatı hesaplayıcı: ziyaretçi proje türünü, tasarım düzeyini ve özellikleri seçer, yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. Fiyatlar ve süreler panelden (TRY ve EUR).",
+      "author": "Kodmob",
+      "license": "AGPL-3.0-only",
+      "version": "1.0.0",
+      "kodmob": ">=5.0 <6",
+      "requires": [],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/estimate",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/estimate-1.0.0.zip",
+      "sha256": "dd630e585af716732526ac39d443ac0982f4dc7190541a434769c3a5ca7f655b",
+      "verified": false
+    },
+    {
+      "key": "hotels",
+      "label": "Oteller",
+      "description": "Otel, pansiyon ve villa rezervasyonu: giriş – çıkış, oda sayısı, oda tipi × pansiyon fiyatları, oda tipi başına adet; Rezervasyon'un sepeti ve ödemesiyle.",
+      "author": "Kodmob",
+      "license": "MIT",
+      "version": "1.0.0",
+      "kodmob": ">=5.0 <6",
+      "requires": [
+        "booking"
+      ],
+      "homepage": "https://kodmob.com",
+      "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/hotels",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/hotels-1.0.0.zip",
+      "sha256": "8b4cdcaab2486e8653bfaffde80c6ae3680f5d3e81d8788ce89594fd3b62a42c",
       "verified": false
     },
     {
@@ -38,13 +117,13 @@
       "description": "Kodmob ile yaptığınız ürünü lisansla satın: KML1 anahtarı (Ed25519, çevrim dışı doğrulama), deneme süresi, aylık kira ve internetsiz kira dosyası, kullanıcı / proje / araç sınırları. Lisans biterse kayıtlar silinmez: panel salt okunur olur. Modül başına ayrı lisans da verilebilir.",
       "author": "Kodmob",
       "license": "Ticari",
-      "version": "1.0.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/license-lock",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/license-lock-1.0.0.zip",
-      "sha256": "8227a81f40f9b45965075b13910f2e16e762d1f7ae69bcec12f7ac1eb98242a4",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/license-lock-2.0.0.zip",
+      "sha256": "49abfa47e83d18b6510a96090d60e03ebe30814ca0b6f02842f2255f0978d93a",
       "verified": false,
       "commercial": {
         "price": 1000,
@@ -67,13 +146,13 @@
       "description": "Harita altlığı (harita, uydu) ve Harita araçları: ölçüm dosyası aç (NCN, CSV, KML, GPX, GeoJSON), koordinat dönüştür (TUREF/ITRF96 TM, UTM, ED50), uzunluk ve alan ölç.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/maps",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/maps-1.1.0.zip",
-      "sha256": "d1735c6e9b939975ada5c767c91eaca7561620996eae9f6c970e5c4a5f126ac7",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/maps-2.0.0.zip",
+      "sha256": "6411d62e7b11a8484e8a10715d2aa5860ecfae4023539ad55b553ecffcb1a741",
       "verified": false
     },
     {
@@ -82,13 +161,13 @@
       "description": "Ziyaretçi üye olur, e-postasını doğrular, girer; Hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). Kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. Google ile giriş isteğe bağlı. Panelde Gelenler › Üyeler ve Kurumlar.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.3.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/members",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/members-1.3.0.zip",
-      "sha256": "d412a1bff05116fcdf540102047831c55f1774cab6d5e05f7b2b844fbf0821a8",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/members-2.0.0.zip",
+      "sha256": "b4a4966464380a7ac7984ec0b753f74cb5dd4d8020440b6e696117b645fe1598",
       "verified": false
     },
     {
@@ -97,13 +176,13 @@
       "description": "Araç paketi örneği: panelde bir sayfa, yetkisi ve bir uç. Kendi aracınızı yazarken başlangıç olarak bakın.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "0.1.1",
-      "kodmob": ">=3.0 <5",
+      "version": "0.2.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/merhaba",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/merhaba",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/merhaba-0.1.1.zip",
-      "sha256": "1132b9a036cee56a3ad494cc2b9db8facd2099923805cb80298b61135be814a1",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/merhaba-0.2.0.zip",
+      "sha256": "465c27562834e02a26a7600bf4346ec7157b90a0919dc5a78c09d84c3ba50b75",
       "verified": false
     },
     {
@@ -112,15 +191,15 @@
       "description": "Üyeler birbirine mesaj yazar: Hesabım › Mesajlar, profilde \"Mesaj gönder\"; okundu, sohbeti silme, engelleme ve şikâyet (panelde Gelenler › Şikâyetler). Site üyeliği'ne takılı.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [
         "members"
       ],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/messages",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/messages-1.1.0.zip",
-      "sha256": "cb7e29b1cb6d349910aca361edd4ecd961eeb1fe8b5dbf2c2f9ac5ff29f33022",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/messages-2.0.0.zip",
+      "sha256": "e99d6661d5bd998e84198a7aa342452b37a3a3ef3b46fac0781687bab0d6c614",
       "verified": false
     },
     {
@@ -129,15 +208,15 @@
       "description": "NetGSM ile SMS gönderimi (REST v2): abone numarası, API şifresi, onaylı gönderici başlığı, İYS filtresi. Kodmob'un SMS aracına sağlayıcı olarak takılır; çatıdaki NetGSM'in yerine bu paketin sürümü kullanılır.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "1.0.1",
-      "kodmob": ">=3.1 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [
         "sms"
       ],
       "homepage": "https://github.com/kodmob/kodmob-explore/tree/main/tools/netgsm",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/netgsm",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/netgsm-1.0.1.zip",
-      "sha256": "74afa4a07c151e06fe13b60a5ff18122e803d83860cc2ed694a5ca26d0c53023",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/netgsm-2.0.0.zip",
+      "sha256": "92c1e61c236ad51ec6401869050f440779718d5196301b67c20f02e53c7e9b7f",
       "verified": false
     },
     {
@@ -146,15 +225,15 @@
       "description": "Başka sitelerin haberlerini bloga çeker: RSS / Atom ya da RSS'i olmayan siteler için sayfadan okuma (seçicilerle). Zamanlanmış çekim, kopya denetimi, kategori kara listesi, kapak görseli, kaynak bağlantısı; kaynak başına tam metin ya da özet.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [
         "blog"
       ],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/news",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/news-1.1.0.zip",
-      "sha256": "9c7e680867bbb89d79afd0001db25fac4de90cc666ad7e3a0a07f49f521540ce",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/news-2.0.0.zip",
+      "sha256": "999d2a7709ada6a6561f49bb0f22ec6df3a306948407e3c816f59058007ecf88",
       "verified": false
     },
     {
@@ -163,13 +242,13 @@
       "description": "E-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.1",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/newsletter",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/newsletter-1.1.1.zip",
-      "sha256": "0e6b779078aeffe59290a7ae88ea66318a14cfa37d7cf221ec4169af9c9c5393",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/newsletter-2.0.0.zip",
+      "sha256": "da54c080de21d7381a2128aeb01955e715b6ff597223f9fd458782a07f4e3343",
       "verified": false
     },
     {
@@ -193,15 +272,15 @@
       "description": "Kartla online ödeme (taksit isteğe bağlı): PayTR'nin güvenli ödeme sayfası ve hash denetimli bildirim. PayTR sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "1.0.1",
-      "kodmob": ">=3.1 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [
         "commerce"
       ],
       "homepage": "https://github.com/kodmob/kodmob-paytr-integration",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/paytr",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-1.0.1.zip",
-      "sha256": "f51425cdeb271dbdae69d826d08dc0ddc88e3b83c22a9f0bd492dbb418bf53b9",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-2.0.0.zip",
+      "sha256": "120cb2ab51866ba22b0f7f32111218b03d2b8d4e4876e905ba97828dbb669de5",
       "verified": false
     },
     {
@@ -210,15 +289,15 @@
       "description": "Üyeler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Profilde \"Gönderileri\", panelde İçerik › Gönderiler; şikâyet ve engelleme. Site üyeliği'ne takılı.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [
         "members"
       ],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/social",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/social-1.1.0.zip",
-      "sha256": "e8801e7cc5fabc5eb0eecdee2342a15d17e1a43717057f09526359542703061a",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/social-2.0.0.zip",
+      "sha256": "67fe9114d87f76742f5c8c0b91cdf00f1bdda2cf990bee40deae7b3c62f9c616",
       "verified": false
     },
     {
@@ -227,15 +306,15 @@
       "description": "Kartla online ödeme: Stripe'ın ödeme sayfası ve imzalı bildirim. Stripe sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.",
       "author": "Kodmob",
       "license": "MIT",
-      "version": "1.0.1",
-      "kodmob": ">=3.1 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [
         "commerce"
       ],
       "homepage": "https://github.com/kodmob/kodmob-stripe-integration",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-1.0.1.zip",
-      "sha256": "bce349193678622c12dad8def2c62f376ce24741cb43fe660cc4c5f2b1c5668f",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-2.0.0.zip",
+      "sha256": "070709f9dfe945be9f179e7cad3e218aac0521647615e2cb57730851c3a7a79b",
       "verified": false
     },
     {
@@ -244,13 +323,13 @@
       "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, Genel bakış kartları.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "1.1.0",
-      "kodmob": ">=4.11 <5",
+      "version": "2.0.0",
+      "kodmob": ">=5.0 <6",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/tasks",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-1.1.0.zip",
-      "sha256": "7fd169ad6bbc387e3edd81fc6dbc40245456b18f9e82434a00ae4356aa5f27fb",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-2.0.0.zip",
+      "sha256": "61741410c06d2aa95cfaa935d1c8cf72428096163911d292a6052473e6fe9897",
       "verified": false
     }
   ]

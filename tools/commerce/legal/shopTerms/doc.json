@@ -1,0 +1,28 @@
+{
+  "group": "commerce",
+  "order": 10,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "mesafeli-satis-sozlesmesi",
+    "en": "distance-sales-contract",
+    "de": "fernabsatzvertrag"
+  },
+  "title": {
+    "tr": "Mesafeli satış sözleşmesi",
+    "en": "Distance sales contract",
+    "de": "Fernabsatzvertrag",
+    "ar": "عقد البيع عن بُعد"
+  },
+  "description": {
+    "tr": "Sitemizden yapılan alışverişlerde geçerli mesafeli satış sözleşmesi.",
+    "en": "The distance sales contract that applies to purchases on our site.",
+    "de": "Der Fernabsatzvertrag für Einkäufe auf unserer Website.",
+    "ar": "عقد البيع عن بُعد الساري على المشتريات من موقعنا."
+  },
+  "lead": {
+    "tr": "Sitemizden yaptığınız alışverişlerde sizinle aramızda kurulan sözleşme.",
+    "en": "The contract concluded between you and us when you shop on our site.",
+    "de": "Der Vertrag, der beim Einkauf auf unserer Website zwischen Ihnen und uns zustande kommt.",
+    "ar": "العقد المبرم بينك وبيننا عند التسوق من موقعنا."
+  }
+}

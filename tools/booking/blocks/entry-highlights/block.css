@@ -1,0 +1,8 @@
+/* Kayıt sayfası bloğu (entry-highlights; Rezervasyon paketi): tur ve otel sayfasının bölgesinde. */
+@layer components {
+  /* Kayıt sayfası blokları (Sayfa düzenleyici; tur ve otel sayfasının bölgesi): aralık bloğun kendisinde. */
+  .book-block { padding-block: 1.25rem; }
+  .book-highlights { display: grid; gap: 0.625rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .book-highlights li { display: flex; gap: 0.5rem; align-items: flex-start; color: var(--color-ink); }
+  .book-highlights li svg { margin-top: 0.2rem; color: var(--color-primary); flex-shrink: 0; }
+}

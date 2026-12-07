@@ -91,7 +91,8 @@
         x-text="phoneSent ? 'Devam' : 'Kod gönder'">Kod gönder</button>
       <p class="flex flex-wrap justify-between gap-2 text-sm">
         <button type="button" class="text-primary hover:underline" x-show="phoneSent" x-cloak @click="phoneReset()">Numarayı değiştir</button>
-        <button type="button" class="text-primary hover:underline" @click="show('login')">E-postayla giriş</button>
+        <button type="button" class="text-primary hover:underline" x-show="phoneSent" x-cloak :disabled="busy" @click="phoneCode(true)" data-testid="account-phone-resend">Yeni kod gönder</button>
+        <button type="button" class="text-primary hover:underline" @click="show('login')" data-testid="account-to-password">E-postayla giriş</button>
       </p>
     </form>
   </template>

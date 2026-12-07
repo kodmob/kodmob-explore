@@ -194,7 +194,9 @@
             "orgRemoveConfirm": "Remove {name} from the organisation?",
             "orgRemoved": "Removed from the organisation.",
             "phoneNew": "No account with this number yet: enter your name and accept to create one.",
-            "phoneWelcome": "Welcome!"
+            "phoneWelcome": "Welcome!",
+            "codeResent": "A new code was sent; valid for 10 minutes.",
+            "smsFailed": "We could not send the SMS. Sign in with your email and password, or try your phone again later."
         }
     }
 }

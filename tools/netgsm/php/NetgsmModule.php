@@ -2,6 +2,7 @@
 
 namespace KodmobTools\Netgsm;
 
+use App\Core\Hooks\Boots;
 use App\Core\Module;
 use App\Core\Sms\SmsProviders;
 
@@ -11,7 +12,7 @@ use App\Core\Sms\SmsProviders;
  * NetGSM'in API'sindeki bir değişiklik çatının yeni sürümünü beklemeden bu paketle gelir. Ayarlar aynıdır (Sistem
  * Ayarları › SMS), kaydedilmiş bilgiler korunur.
  */
-final class NetgsmModule extends Module
+final class NetgsmModule extends Module implements Boots
 {
     public function boot(): void
     {

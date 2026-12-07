@@ -1,0 +1,11 @@
+{
+  "order": 20,
+  "groups": {
+    "newsletter": {
+      "tr": "Bülten",
+      "en": "Newsletter",
+      "de": "Newsletter",
+      "ar": "النشرة الإخبارية"
+    }
+  }
+}

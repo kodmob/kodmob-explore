@@ -1,0 +1,28 @@
+{
+  "group": "commerce",
+  "order": 20,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "on-bilgilendirme-formu",
+    "en": "pre-contract-information",
+    "de": "vorvertragliche-informationen"
+  },
+  "title": {
+    "tr": "Ön bilgilendirme formu",
+    "en": "Pre-contract information",
+    "de": "Vorvertragliche Informationen",
+    "ar": "المعلومات السابقة للتعاقد"
+  },
+  "description": {
+    "tr": "Mesafeli Sözleşmeler Yönetmeliği uyarınca ön bilgilendirme.",
+    "en": "Pre-contract information under the Turkish Distance Contracts Regulation.",
+    "de": "Vorvertragliche Informationen nach der türkischen Fernabsatzverordnung.",
+    "ar": "المعلومات السابقة للتعاقد بموجب اللائحة التركية للعقود عن بُعد."
+  },
+  "lead": {
+    "tr": "Siparişinizi onaylamadan önce bilmeniz gerekenler.",
+    "en": "What you need to know before you confirm your order.",
+    "de": "Was Sie vor der Bestätigung Ihrer Bestellung wissen sollten.",
+    "ar": "ما تحتاج إلى معرفته قبل تأكيد طلبك."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "shop": {
+    "hotels": {
+      "meta": {
+        "title": "Oteller",
+        "description": "Giriş ve çıkış tarihini seçin, odanızı ve pansiyonunuzu belirleyin, birkaç adımda rezervasyon yapın."
+      },
+      "hero": {
+        "eyebrow": "Konaklama",
+        "title": "Oteller ve pansiyonlar",
+        "titleAccent": "",
+        "lead": "Tarihlerinizi seçin, odanızı ve pansiyonunuzu belirleyin; fiyatı anında görün."
+      },
+      "empty": "Şu anda rezerve edilebilecek otel yok.",
+      "back": "Otellere dön"
+    },
+    "booking": {
+      "startingAt": "Başlayan fiyat",
+      "perNight": "gecelik"
+    }
+  },
+  "common": {
+    "breadcrumb": "Konum"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı"
+  }
+}

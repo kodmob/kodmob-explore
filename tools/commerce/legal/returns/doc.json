@@ -1,0 +1,28 @@
+{
+  "group": "commerce",
+  "order": 40,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "iptal-iade-ve-cayma",
+    "en": "cancellation-and-returns",
+    "de": "widerruf-und-rueckgabe"
+  },
+  "title": {
+    "tr": "İptal, iade ve cayma koşulları",
+    "en": "Cancellation, returns and withdrawal",
+    "de": "Stornierung, Rückgabe und Widerruf",
+    "ar": "الإلغاء والإرجاع والانسحاب"
+  },
+  "description": {
+    "tr": "Sipariş iptali, cayma hakkı ve iade süreci.",
+    "en": "Order cancellation, right of withdrawal and the return process.",
+    "de": "Stornierung von Bestellungen, Widerrufsrecht und Rückgabe.",
+    "ar": "إلغاء الطلب وحق الانسحاب وعملية الإرجاع."
+  },
+  "lead": {
+    "tr": "Siparişinizi nasıl iptal eder, cayma hakkınızı nasıl kullanır ve ücretinizi nasıl geri alırsınız.",
+    "en": "How to cancel an order, withdraw from the contract and get your money back.",
+    "de": "Wie Sie eine Bestellung stornieren, widerrufen und Ihr Geld zurückerhalten.",
+    "ar": "كيف تلغي طلبًا وتنسحب من العقد وتسترد أموالك."
+  }
+}

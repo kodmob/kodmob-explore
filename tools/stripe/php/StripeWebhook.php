@@ -4,9 +4,9 @@ namespace KodmobTools\Stripe;
 
 use App\Core\Http\Controller;
 use App\Core\Settings\SettingsService;
-use App\Modules\Commerce\Orders;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Kodmob\Commerce\Orders;
 
 /**
  * Stripe'ın bildirimi (`POST /api/v1/shop/payments/stripe`; herkese açık, imza denetimli).

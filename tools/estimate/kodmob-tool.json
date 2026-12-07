@@ -1,0 +1,64 @@
+{
+    "key": "estimate",
+    "label": "Teklif hesaplayıcı",
+    "description": "Sitede proje fiyatı hesaplayıcı: ziyaretçi proje türünü, tasarım düzeyini ve özellikleri seçer, yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. Fiyatlar ve süreler panelden (TRY ve EUR).",
+    "version": "1.0.0",
+    "kodmob": ">=5.0 <6",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Estimate",
+    "module": "EstimateModule",
+    "kind": "tool",
+    "icon": "clipboard",
+    "public": {
+        "GET v1/estimate": "hesaplayıcının fiyatları, süreleri ve sitede gizlenen seçenekleri: sitede herkesin gördüğü bilgi, kişisel veri yok (estimate bloğu)"
+    },
+    "panel": [
+        {
+            "key": "estimate",
+            "path": "teklif-hesaplayici",
+            "label": "Teklif hesaplayıcı",
+            "icon": "clipboard",
+            "section": "content",
+            "can": "km_manage_estimate",
+            "guide": "Sitedeki hesaplayıcının fiyatları: proje türlerinin en az / en çok fiyatı ve süresi, özelliklerin eklediği tutar ve süre, tasarım çarpanları, yuvarlama adımı; sitede gösterilmeyecek seçenekler. Seçeneklerin adları Sayfa düzenleyicide, hesaplayıcı bloğunda.",
+            "hint": "Fiyatlar, süreler, gizlenen seçenekler.",
+            "script": "panel/estimate.js",
+            "template": "panel/estimate.html"
+        }
+    ],
+    "site": {
+        "routes": [
+            {
+                "name": "estimate",
+                "page": "estimate",
+                "paths": {
+                    "tr": "/teklif-hesapla/",
+                    "en": "/estimate/",
+                    "de": "/kostenrechner/"
+                },
+                "title": {
+                    "tr": "Teklif hesapla",
+                    "en": "Project estimate",
+                    "de": "Kostenrechner"
+                },
+                "description": {
+                    "tr": "Projenizin türünü ve özelliklerini seçin, yaklaşık fiyat aralığını ve süresini hemen görün.",
+                    "en": "Choose your project type and features and see an approximate price range and timeline right away.",
+                    "de": "Wählen Sie Projektart und Funktionen und sehen Sie sofort eine ungefähre Preisspanne und Dauer."
+                },
+                "zones": {
+                    "estimate.main": {
+                        "label": "Teklif hesaplayıcı sayfası",
+                        "blocks": [
+                            {
+                                "type": "estimate"
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+}

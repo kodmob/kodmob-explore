@@ -1,0 +1,109 @@
+{
+    "page": {
+        "title": "Teklif hesapla"
+    },
+    "block": {
+        "eyebrow": "Teklif hesaplayıcı",
+        "title": "Projeniz yaklaşık",
+        "titleAccent": "ne kadar tutar?",
+        "lead": "Birkaç seçimle yaklaşık maliyet ve süreyi görün. Kesin teklif için sonucu tek tıkla bize gönderin.",
+        "typeLabel": "Proje türü",
+        "designLabel": "Tasarım",
+        "featuresLabel": "Özellikler",
+        "types": [
+            {
+                "key": "landing",
+                "label": "Tanıtım sayfası",
+                "selected": false
+            },
+            {
+                "key": "corporate",
+                "label": "Kurumsal web sitesi",
+                "selected": true
+            },
+            {
+                "key": "ecommerce",
+                "label": "E-ticaret sitesi",
+                "selected": false
+            },
+            {
+                "key": "webapp",
+                "label": "Web uygulaması / panel",
+                "selected": false
+            },
+            {
+                "key": "mobile",
+                "label": "Mobil uygulama",
+                "selected": false
+            },
+            {
+                "key": "ai",
+                "label": "Yapay zekâ çözümü",
+                "selected": false
+            }
+        ],
+        "designs": [
+            {
+                "key": "template",
+                "label": "Hazır tasarım uyarlama",
+                "selected": false
+            },
+            {
+                "key": "custom",
+                "label": "Size özel tasarım",
+                "selected": true
+            },
+            {
+                "key": "premium",
+                "label": "Özel tasarım + animasyon",
+                "selected": false
+            }
+        ],
+        "features": [
+            {
+                "key": "cms",
+                "label": "İçerik yönetimi",
+                "selected": true
+            },
+            {
+                "key": "multilang",
+                "label": "Çoklu dil",
+                "selected": false
+            },
+            {
+                "key": "auth",
+                "label": "Üyelik / giriş",
+                "selected": false
+            },
+            {
+                "key": "payments",
+                "label": "Online ödeme",
+                "selected": false
+            },
+            {
+                "key": "booking",
+                "label": "Randevu / rezervasyon",
+                "selected": false
+            },
+            {
+                "key": "integrations",
+                "label": "Dış sistem entegrasyonu",
+                "selected": false
+            },
+            {
+                "key": "seo",
+                "label": "SEO kurulumu",
+                "selected": true
+            },
+            {
+                "key": "support",
+                "label": "12 ay bakım ve destek",
+                "selected": false
+            }
+        ],
+        "resultTitle": "Tahmini aralık",
+        "weeks": "{min}–{max} hafta",
+        "disclaimer": "Bu tahmin ön bilgilendirme amaçlıdır; kesin teklif ihtiyaç analizinden sonra verilir.",
+        "cta": "Bu tahminle teklif iste"
+    }
+}

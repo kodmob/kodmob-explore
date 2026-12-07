@@ -3,6 +3,11 @@
 namespace Kodmob\News;
 
 use App\Core\Database\BackupPart;
+use App\Core\Hooks\ProvidesBackup;
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesEvents;
+use App\Core\Hooks\ProvidesWidgets;
+use App\Core\Hooks\Schedules;
 use App\Core\Module;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * yazı olarak gelir. RSS / Atom ya da RSS'i olmayan site için sayfadan okuma (seçicilerle); saatte bir çekilir,
  * panelden "Şimdi çek".
  */
-final class NewsModule extends Module
+final class NewsModule extends Module implements ProvidesBackup, ProvidesCapabilities, ProvidesEvents, ProvidesWidgets, Schedules
 {
     public const MANAGE = 'km_manage_news';
 
@@ -35,15 +40,6 @@ final class NewsModule extends Module
             'news.fetched' => ['Haberler elle çekildi', 'primary', static fn ($p, $e) => trim($e->subjectLabel.' · '.($p['created'] ?? 0).' yeni', ' ·')],
             'news.posts_deleted' => ['Kaynağın haberleri silindi', 'danger', static fn ($p, $e) => trim($e->subjectLabel.' · '.($p['count'] ?? 0).' yazı', ' ·')],
             'news.log_cleared' => ['Haber çekme geçmişi temizlendi', 'neutral', static fn () => ''],
-        ];
-    }
-
-    public function schemas(): array
-    {
-        return [
-            'POST /v1/admin/news/sources' => [Http\NewsAdminController::class, 'sourceSchema'],
-            'PUT /v1/admin/news/sources/{id}' => [Http\NewsAdminController::class, 'sourceSchema'],
-            'POST /v1/admin/news/test' => [Http\NewsAdminController::class, 'sourceSchema'],
         ];
     }
 

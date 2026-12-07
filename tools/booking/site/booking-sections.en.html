@@ -1,0 +1,62 @@
+<div class="book-sections">
+  
+  <ul class="book-facts" x-show="p.duration || p.guideLanguages?.length || p.meeting || p.booking?.checkIn || p.location">
+    <li x-show="p.location"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-map-pin"/></svg><span><small>Location</small><span x-text="p.location"></span></span></li>
+    <li x-show="p.booking?.checkIn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg><span><small>Check-in time</small><span x-text="p.booking?.checkIn"></span></span></li>
+    <li x-show="p.booking?.checkOut"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg><span><small>Check-out time</small><span x-text="p.booking?.checkOut"></span></span></li>
+    <li x-show="p.duration"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg><span><small>Duration</small><span x-text="p.duration"></span></span></li>
+    <li x-show="p.guideLanguages?.length"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-globe"/></svg><span><small>Guide languages</small><span x-text="(p.guideLanguages || []).join(', ')"></span></span></li>
+    <li x-show="p.meeting"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-map-pin"/></svg><span><small>Meeting point</small><span x-text="p.meeting"></span></span></li>
+  </ul>
+
+  <template x-if="p.highlights?.length">
+    <section>
+      <h2 class="h4 mb-3">Highlights</h2>
+      <ul class="book-highlights"><template x-for="(line, i) in p.highlights" :key="i"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkles"/></svg><span x-text="line"></span></li></template></ul>
+    </section>
+  </template>
+
+  <template x-if="p.amenities?.length">
+    <section>
+      <h2 class="h4 mb-3">Amenities</h2>
+      <ul class="book-amenities"><template x-for="(line, i) in p.amenities" :key="i"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span x-text="line"></span></li></template></ul>
+    </section>
+  </template>
+
+  <template x-if="p.itinerary?.length">
+    <section>
+      <h2 class="h4 mb-3">Itinerary</h2>
+      <ol class="book-itinerary">
+        <template x-for="(step, i) in p.itinerary" :key="i">
+          <li>
+            <span class="book-itinerary-no" x-text="i + 1"></span>
+            <details :open="i === 0">
+              <summary x-text="step.title"></summary>
+              <p x-text="step.text"></p>
+            </details>
+          </li>
+        </template>
+      </ol>
+    </section>
+  </template>
+
+  <template x-if="p.includes?.length || p.excludes?.length">
+    <section class="grid gap-6 sm:grid-cols-2">
+      <div x-show="p.includes?.length">
+        <h2 class="h4 mb-3">Included</h2>
+        <ul class="flex flex-col gap-2"><template x-for="(line, i) in p.includes || []" :key="i"><li class="flex gap-2"><svg class="icon icon-sm shrink-0 text-success" aria-hidden="true"><use href="#i-check"/></svg> <span x-text="line"></span></li></template></ul>
+      </div>
+      <div x-show="p.excludes?.length">
+        <h2 class="h4 mb-3">Not included</h2>
+        <ul class="flex flex-col gap-2"><template x-for="(line, i) in p.excludes || []" :key="i"><li class="flex gap-2"><svg class="icon icon-sm shrink-0 text-danger" aria-hidden="true"><use href="#i-x"/></svg> <span x-text="line"></span></li></template></ul>
+      </div>
+    </section>
+  </template>
+
+  <template x-if="p.faq?.length">
+    <section>
+      <h2 class="h4 mb-3">FAQ</h2>
+      <div class="book-faq"><template x-for="(item, i) in p.faq" :key="i"><details><summary x-text="item.q"></summary><p x-text="item.a"></p></details></template></div>
+    </section>
+  </template>
+</div>

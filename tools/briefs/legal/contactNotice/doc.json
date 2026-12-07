@@ -1,0 +1,28 @@
+{
+  "group": "contact",
+  "order": 10,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "iletisim-aydinlatma-metni",
+    "en": "contact-notice",
+    "de": "kontakt-hinweis"
+  },
+  "title": {
+    "tr": "İletişim ve talep formu aydınlatma metni",
+    "en": "Contact and enquiry form notice",
+    "de": "Datenschutzhinweis zu Kontakt- und Anfrageformularen",
+    "ar": "إشعار نماذج الاتصال والطلبات"
+  },
+  "description": {
+    "tr": "İletişim ve talep formlarında işlenen kişisel veriler hakkında aydınlatma.",
+    "en": "Information on personal data processed in our contact and enquiry forms.",
+    "de": "Informationen zu personenbezogenen Daten in unseren Kontakt- und Anfrageformularen.",
+    "ar": "معلومات عن البيانات الشخصية التي تتم معالجتها في نماذج الاتصال والطلبات."
+  },
+  "lead": {
+    "tr": "Formlarımızdan bize yazdığınızda kişisel verilerinizin nasıl işlendiği.",
+    "en": "How your personal data is processed when you write to us through our forms.",
+    "de": "Wie Ihre Daten verarbeitet werden, wenn Sie uns über unsere Formulare schreiben.",
+    "ar": "كيف تتم معالجة بياناتك الشخصية عندما تكتب لنا عبر نماذجنا."
+  }
+}

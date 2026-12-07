@@ -1,0 +1,11 @@
+{
+  "order": 40,
+  "groups": {
+    "booking": {
+      "tr": "Rezervasyon",
+      "en": "Bookings",
+      "de": "Buchungen",
+      "ar": "الحجوزات"
+    }
+  }
+}

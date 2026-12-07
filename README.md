@@ -35,7 +35,7 @@ Paket biçimi, güvenlik kuralları ve kontrol listesi: Kodmob'un
 [docs/arac-paketi.md](https://github.com/kodmob/kodmob/blob/main/docs/arac-paketi.md) belgesi. Kısaca:
 
 - Anahtar küçük harf, rakam ve tire; klasörün adı anahtarla aynı. Ad alanı kendi adınızla (`KodmobTools\…`).
-- `kodmob` alanı uyumlu çatı sürümü (ör. `">=3.0 <4"`); uyumsuz kurulumda Keşfet "Bu sürümle uyumsuz" der.
+- `kodmob` alanı uyumlu çatı sürümü (ör. `">=5.0 <6"`); uyumsuz kurulumda Keşfet "Bu sürümle uyumsuz" der.
 - Kişisel veri taşıyan tablo yedeğe `personal: true` ile girer; gizli değer `format: 'secret'` ayarla saklanır.
 - Her sürüm yükseltmesinde `version` artar: eski zip katalogdan kalkar.
 

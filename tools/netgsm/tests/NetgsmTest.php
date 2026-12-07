@@ -20,7 +20,7 @@ class NetgsmTest extends TestCase
     public function test_request_and_error_codes(): void
     {
         $h = $this->admin();
-        $this->putJson('/v1/system/sms', ['provider' => 'netgsm', 'values' => ['username' => '8503020000', 'password' => 'api-sifre', 'sender' => 'KODMOB']], $h)->assertOk();
+        $this->putJson('/v1/system/sms', ['provider' => 'netgsm', 'values' => ['netgsm' => ['username' => '8503020000', 'password' => 'api-sifre', 'sender' => 'KODMOB']]], $h)->assertOk();
         Http::fake([
             NetgsmGateway::URL.'/sms/rest/v2/msgheader*' => Http::response(['code' => '00', 'msgheaders' => ['KODMOB']]),
             NetgsmGateway::URL.'/sms/rest/v2/send' => Http::sequence()

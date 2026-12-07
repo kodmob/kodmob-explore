@@ -2,9 +2,11 @@
 
 namespace KodmobTools\Stripe;
 
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesSettings;
 use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
-use App\Modules\Commerce\Payments\Payments;
+use Kodmob\Commerce\Payments\Payments;
 
 /**
  * Stripe ile kartla ödeme (topluluk paketi `stripe`, Mağaza'ya takılı: `requires: ['commerce']`). Müşteri
@@ -15,7 +17,7 @@ use App\Modules\Commerce\Payments\Payments;
  * Tümleştirme Stripe'ın herkese açık API belgelerine göre yazıldı (SDK kullanılmaz). "Stripe", sahibinin ticari
  * markasıdır; Kodmob Stripe ile bağlantılı değildir.
  */
-final class StripeModule extends Module
+final class StripeModule extends Module implements Boots, ProvidesSettings
 {
     public const SECRET_KEY = 'stripe.secret_key';
 

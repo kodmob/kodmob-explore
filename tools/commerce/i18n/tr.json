@@ -1,0 +1,101 @@
+{
+  "shop": {
+    "meta": {
+      "title": "Mağaza",
+      "description": "Ürünlerimiz: fiyatlar, stok durumu ve güvenli sipariş."
+    },
+    "hero": {
+      "eyebrow": "Mağaza",
+      "title": "Ürünlerimiz",
+      "titleAccent": "",
+      "lead": "Seçin, sepete ekleyin, birkaç adımda sipariş verin."
+    },
+    "empty": "Şu anda satışta ürün yok.",
+    "addToCart": "Sepete ekle",
+    "quantity": "Adet",
+    "outOfStock": "Tükendi",
+    "taxIncluded": "KDV dahil",
+    "taxExcluded": "KDV hariç",
+    "digital": "Dijital ürün",
+    "backToShop": "Mağazaya dön",
+    "viewCart": "Sepete git",
+    "cart": {
+      "title": "Sepet",
+      "empty": "Sepetiniz boş.",
+      "remove": "Kaldır",
+      "coupon": "Kupon kodu",
+      "applyCoupon": "Uygula",
+      "removeCoupon": "Kuponu kaldır",
+      "checkout": "Ödemeye geç",
+      "continue": "Alışverişe devam et"
+    },
+    "totals": {
+      "subtotal": "Ara toplam",
+      "discount": "İndirim",
+      "shipping": "Kargo",
+      "free": "Ücretsiz",
+      "fee": "Ödeme ücreti",
+      "tax": "KDV",
+      "total": "Toplam"
+    },
+    "checkout": {
+      "title": "Ödeme",
+      "contact": "İletişim",
+      "delivery": "Teslimat adresi",
+      "payment": "Ödeme yöntemi",
+      "note": "Sipariş notu (isteğe bağlı)",
+      "name": "Ad soyad",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "line": "Adres",
+      "district": "İlçe",
+      "city": "Şehir",
+      "postal": "Posta kodu",
+      "country": "Ülke",
+      "terms": "{link} ve {info} okudum, onaylıyorum.",
+      "termsLink": "Mesafeli satış sözleşmesini",
+      "submit": "Siparişi ver",
+      "sending": "Sipariş veriliyor…",
+      "noPayment": "Şu anda ödeme yöntemi açık değil; lütfen bizimle iletişime geçin.",
+      "infoLink": "ön bilgilendirme formunu"
+    },
+    "order": {
+      "title": "Siparişiniz",
+      "thanks": "Teşekkürler, siparişinizi aldık.",
+      "number": "Sipariş no",
+      "status": "Durum",
+      "payment": "Ödeme",
+      "items": "Ürünler",
+      "transfer": "Havale / EFT bilgileri",
+      "notFound": "Sipariş bulunamadı. E-postadaki bağlantıyı kullanın.",
+      "mail": "Ayrıntılar e-posta adresinize de gönderildi.",
+      "payNow": "Ödemeyi tamamla",
+      "unpaid": "Siparişinizin ödemesi bekleniyor.",
+      "cancelled": "Ödeme tamamlanmadı. Yeniden deneyebilirsiniz.",
+      "processing": "Ödemeniz işleniyor; onaylanınca durum \"Ödendi\" olur ve e-posta gelir."
+    }
+  },
+  "client": {
+    "shop": {
+      "added": "Sepete eklendi.",
+      "updated": "Sepet güncellendi.",
+      "couponApplied": "Kupon uygulandı.",
+      "invalid": "Formdaki işaretli alanları düzeltin.",
+      "terms": "Sözleşmeyi onaylayın.",
+      "error": "İşlem yapılamadı; lütfen tekrar deneyin."
+    }
+  },
+  "blocks": {
+    "products": {
+      "eyebrow": "Mağaza",
+      "title": "Öne çıkan ürünler",
+      "cta": "Tüm ürünler"
+    }
+  },
+  "common": {
+    "breadcrumb": "Konum"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı"
+  }
+}

@@ -194,7 +194,9 @@
             "orgRemoveConfirm": "{name} aus der Organisation entfernen?",
             "orgRemoved": "Aus der Organisation entfernt.",
             "phoneNew": "Zu dieser Nummer gibt es noch kein Konto: Name eingeben und zustimmen, um eines anzulegen.",
-            "phoneWelcome": "Willkommen!"
+            "phoneWelcome": "Willkommen!",
+            "codeResent": "Ein neuer Code wurde gesendet; 10 Minuten gültig.",
+            "smsFailed": "Die SMS konnte nicht gesendet werden. Melden Sie sich mit E-Mail und Passwort an oder versuchen Sie es später erneut mit dem Telefon."
         }
     }
 }

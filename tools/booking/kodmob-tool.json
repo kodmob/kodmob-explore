@@ -1,0 +1,121 @@
+{
+  "key": "booking",
+  "label": "Rezervasyon",
+  "description": "Tur ve etkinlik rezervasyonu: tarih, yetişkin / çocuk / bebek, günlük kapasite, grup / sezon / erken rezervasyon fiyatı; Mağaza'nın sepeti ve ödemesiyle.",
+  "version": "1.0.0",
+  "kodmob": ">=5.0 <6",
+  "author": "Kodmob",
+  "license": "MIT",
+  "homepage": "https://kodmob.com",
+  "namespace": "Kodmob\\Booking",
+  "module": "BookingModule",
+  "kind": "tool",
+  "icon": "calendar",
+  "requires": [
+    "commerce"
+  ],
+  "public": {
+    "GET v1/shop/bookings/{tour}/availability": "ayın tarihleri ve kalan yer (throttle)",
+    "POST v1/shop/bookings/quote": "fiyat dökümü, sepete eklemeden (throttle)"
+  },
+  "types": {
+    "tours": {
+      "label": "Turlar",
+      "singular": "Tur",
+      "newLabel": "Yeni tur",
+      "icon": "map",
+      "slug": "turlar",
+      "record": "tour",
+      "can": "km_manage_tours",
+      "orderable": true,
+      "guide": "Rezerve edilen turlar ve etkinlikler: kişi başı fiyatlar, günlük kapasite, tarihler; grup, sezon ve erken rezervasyon kuralları."
+    }
+  },
+  "site": {
+    "routes": [
+      {
+        "name": "tours",
+        "page": "tours",
+        "needs": [
+          "tours"
+        ],
+        "paths": {
+          "tr": "/turlar/",
+          "en": "/tours/",
+          "de": "/touren/"
+        },
+        "title": {
+          "tr": "Turlar ve etkinlikler",
+          "en": "Tours and activities",
+          "de": "Touren und Aktivitäten"
+        },
+        "description": {
+          "tr": "Tarih seçin, kişi sayısını girin, birkaç adımda rezervasyon yapın.",
+          "en": "Pick a date, enter the number of people and book in a few steps.",
+          "de": "Datum wählen, Personenzahl eingeben und in wenigen Schritten buchen."
+        }
+      },
+      {
+        "name": "tour",
+        "page": "tour",
+        "dynamic": "tour",
+        "fallback": "tours",
+        "zones": {
+          "tour.sections": {
+            "label": "Tur bölümleri",
+            "blocks": [
+              {
+                "type": "entry-facts"
+              },
+              {
+                "type": "entry-highlights"
+              },
+              {
+                "type": "entry-itinerary"
+              },
+              {
+                "type": "entry-includes"
+              },
+              {
+                "type": "entry-faq"
+              }
+            ]
+          }
+        },
+        "paths": {
+          "tr": "/turlar/:slug/",
+          "en": "/tours/:slug/",
+          "de": "/touren/:slug/"
+        },
+        "title": {
+          "tr": "Turlar ve etkinlikler",
+          "en": "Tours and activities",
+          "de": "Touren und Aktivitäten"
+        },
+        "description": {
+          "tr": "Tarih seçin, kişi sayısını girin, birkaç adımda rezervasyon yapın.",
+          "en": "Pick a date, enter the number of people and book in a few steps.",
+          "de": "Datum wählen, Personenzahl eingeben und in wenigen Schritten buchen."
+        }
+      }
+    ],
+    "slots": {
+      "booking.box": "booking-box",
+      "booking.sections": "booking-sections"
+    }
+  },
+  "panel": [
+    {
+      "key": "booking",
+      "path": "rezervasyonlar",
+      "label": "Rezervasyonlar",
+      "icon": "calendar",
+      "section": "inbox",
+      "can": "km_view_bookings",
+      "guide": "Tur ve etkinlik rezervasyonları tarihe göre: Yaklaşan ve Geçmiş; kişi sayıları, müşteri ve siparişin ödeme durumu.",
+      "hint": "Tur ve etkinlik rezervasyonları: tarih, kişi sayıları, müşteri, ödeme durumu.",
+      "script": "panel/booking.js",
+      "template": "panel/booking.html"
+    }
+  ]
+}

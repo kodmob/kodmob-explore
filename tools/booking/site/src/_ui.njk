@@ -1,0 +1,23 @@
+{#
+  Paketin şablon yardımcıları: çatının macros/ui.njk ve macros/live.njk'sinden bu sayfaların kullandıkları (ikon, Alpine
+  görseli, sayfa başlığı). Paketin şablonu çatının makrolarını görmez; aynı işaretlemeyi buradan üretir.
+#}
+{% macro icon(name, class='icon') %}<svg class="{{ class }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{# Alpine ifadesindeki kitaplık görseli (`v`: { src, srcset, width, height, alt }); yoksa ızgaralı yer tutucu. #}
+{% macro img(v, sizes='100vw', class='', eager=false, alt=null) %}
+<template x-if="{{ v }}?.src"><img :src="{{ v }}.src" :srcset="{{ v }}.srcset || false" sizes="{{ sizes }}" :width="{{ v }}.width" :height="{{ v }}.height" :alt="{{ v }}.alt || ({{ alt or "''" }})" class="{{ class }}" decoding="async" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}></template>
+<template x-if="!{{ v }}?.src"><div class="media-ph {{ class }}"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+{% endmacro %}
+
+{# Sayfa başlığı (liste sayfaları): üst etiket, başlık + vurgulu devamı, giriş; `{% call %}` gövdesi altına. #}
+{% macro pageHero(eyebrow, title, accent, lead) %}
+<section class="hero pt-10 pb-12 sm:pt-14 sm:pb-16">
+  <div class="container-site">
+    <span class="eyebrow eyebrow-pill fade-up">{{ eyebrow }}</span>
+    <h1 class="display fade-up fade-up-1 mt-5 max-w-4xl">{{ title }} <span class="accent">{{ accent }}</span></h1>
+    <p class="lead fade-up fade-up-2 mt-5 max-w-2xl">{{ lead }}</p>
+{{ caller() if caller }}
+  </div>
+</section>
+{% endmacro %}

@@ -1,0 +1,101 @@
+{
+  "shop": {
+    "meta": {
+      "title": "Shop",
+      "description": "Unsere Produkte: Preise, Verfügbarkeit und sichere Bestellung."
+    },
+    "hero": {
+      "eyebrow": "Shop",
+      "title": "Unsere Produkte",
+      "titleAccent": "",
+      "lead": "Auswählen, in den Warenkorb legen und in wenigen Schritten bestellen."
+    },
+    "empty": "Derzeit sind keine Produkte im Angebot.",
+    "addToCart": "In den Warenkorb",
+    "quantity": "Menge",
+    "outOfStock": "Ausverkauft",
+    "taxIncluded": "inkl. MwSt.",
+    "taxExcluded": "zzgl. MwSt.",
+    "digital": "Digitales Produkt",
+    "backToShop": "Zurück zum Shop",
+    "viewCart": "Zum Warenkorb",
+    "cart": {
+      "title": "Warenkorb",
+      "empty": "Ihr Warenkorb ist leer.",
+      "remove": "Entfernen",
+      "coupon": "Gutscheincode",
+      "applyCoupon": "Einlösen",
+      "removeCoupon": "Gutschein entfernen",
+      "checkout": "Zur Kasse",
+      "continue": "Weiter einkaufen"
+    },
+    "totals": {
+      "subtotal": "Zwischensumme",
+      "discount": "Rabatt",
+      "shipping": "Versand",
+      "free": "Kostenlos",
+      "fee": "Zahlungsgebühr",
+      "tax": "MwSt.",
+      "total": "Gesamt"
+    },
+    "checkout": {
+      "title": "Kasse",
+      "contact": "Kontakt",
+      "delivery": "Lieferadresse",
+      "payment": "Zahlungsart",
+      "note": "Bestellnotiz (optional)",
+      "name": "Vor- und Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "line": "Adresse",
+      "district": "Bezirk",
+      "city": "Stadt",
+      "postal": "Postleitzahl",
+      "country": "Land",
+      "terms": "Ich habe den {link} und die {info} gelesen und akzeptiere sie.",
+      "termsLink": "Fernabsatzvertrag",
+      "submit": "Bestellung abschicken",
+      "sending": "Bestellung wird gesendet…",
+      "noPayment": "Derzeit ist keine Zahlungsart verfügbar; bitte kontaktieren Sie uns.",
+      "infoLink": "vorvertraglichen Informationen"
+    },
+    "order": {
+      "title": "Ihre Bestellung",
+      "thanks": "Vielen Dank, wir haben Ihre Bestellung erhalten.",
+      "number": "Bestellnr.",
+      "status": "Status",
+      "payment": "Zahlung",
+      "items": "Artikel",
+      "transfer": "Überweisungsdaten",
+      "notFound": "Bestellung nicht gefunden. Bitte nutzen Sie den Link in der E-Mail.",
+      "mail": "Die Details wurden auch an Ihre E-Mail-Adresse gesendet.",
+      "payNow": "Zahlung abschließen",
+      "unpaid": "Ihre Bestellung wartet auf Zahlung.",
+      "cancelled": "Die Zahlung wurde nicht abgeschlossen. Sie können es erneut versuchen.",
+      "processing": "Ihre Zahlung wird verarbeitet; nach Bestätigung erhalten Sie eine E-Mail."
+    }
+  },
+  "client": {
+    "shop": {
+      "added": "In den Warenkorb gelegt.",
+      "updated": "Warenkorb aktualisiert.",
+      "couponApplied": "Gutschein eingelöst.",
+      "invalid": "Bitte korrigieren Sie die markierten Felder.",
+      "terms": "Bitte akzeptieren Sie die Bedingungen.",
+      "error": "Etwas ist schiefgelaufen; bitte erneut versuchen."
+    }
+  },
+  "blocks": {
+    "products": {
+      "eyebrow": "Shop",
+      "title": "Ausgewählte Produkte",
+      "cta": "Alle Produkte"
+    }
+  },
+  "common": {
+    "breadcrumb": "Brotkrümelnavigation"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden"
+  }
+}

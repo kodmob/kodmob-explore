@@ -2,6 +2,7 @@
 
 namespace Kodmob\Messages;
 
+use App\Core\Hooks\Boots;
 use App\Core\Module;
 use Kodmob\Members\MemberReports;
 
@@ -10,16 +11,8 @@ use Kodmob\Members\MemberReports;
  * gönder". Servis Conversations, uçlar MessagesController (/members/messages). Engelleme ve şikâyet üyeliğin ortak
  * parçası (Members\MemberBlocks, MemberReports); panelde Gelenler › Şikâyetler. Mesajlar yedeğe girmez.
  */
-final class MessagesModule extends Module
+final class MessagesModule extends Module implements Boots
 {
-    public function schemas(): array
-    {
-        return [
-            'POST /v1/members/messages' => [MessagesController::class, 'startSchema'],
-            'POST /v1/members/messages/{id}' => [MessagesController::class, 'sendSchema'],
-        ];
-    }
-
     public function boot(): void
     {
         // Mesaj şikâyet edilebilir: moderatör yalnızca şikâyet edilen mesajı görür, kaldırınca "kaldırıldı" olur.

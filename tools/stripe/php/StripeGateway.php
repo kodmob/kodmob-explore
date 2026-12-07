@@ -5,9 +5,9 @@ namespace KodmobTools\Stripe;
 use App\Core\Exceptions\DomainException;
 use App\Core\Modules;
 use App\Core\Settings\SettingsService;
-use App\Modules\Commerce\Orders;
-use App\Modules\Commerce\Payments\PaymentMethod;
 use Illuminate\Support\Facades\Http;
+use Kodmob\Commerce\Orders;
+use Kodmob\Commerce\Payments\PaymentMethod;
 
 /**
  * Stripe Checkout: sipariş tutarı tek satırlık bir ödeme oturumuyla Stripe'ın sayfasında ödenir.

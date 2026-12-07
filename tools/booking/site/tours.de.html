@@ -1,0 +1,29 @@
+<section class="hero pt-10 pb-12 sm:pt-14 sm:pb-16">
+  <div class="container-site">
+    <span class="eyebrow eyebrow-pill fade-up">Buchung</span>
+    <h1 class="display fade-up fade-up-1 mt-5 max-w-4xl">Touren und Aktivitäten <span class="accent"></span></h1>
+    <p class="lead fade-up fade-up-2 mt-5 max-w-2xl">Datum wählen, Personenzahl eingeben und in wenigen Schritten Ihren Platz reservieren.</p>
+
+  </div>
+</section>
+
+<section class="container-site pb-20">
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" x-show="$store.km.tours.length">
+    <template x-for="(p, i) in $store.km.tours" :key="p.id" data-km-ssr-list="tours" data-km-ssr-route="tour">
+      <a :href="p.url" class="card card-hover group flex flex-col overflow-hidden" data-testid="shop-tour">
+        <div class="aspect-[4/3] overflow-hidden">
+          <template x-if="p.cover?.src"><img :src="p.cover.src" :srcset="p.cover.srcset || false" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" :width="p.cover.width" :height="p.cover.height" :alt="p.cover.alt || (p.title)" class="h-full w-full object-cover" decoding="async" loading="lazy"></template>
+<template x-if="!p.cover?.src"><div class="media-ph h-full w-full object-cover"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+
+        </div>
+        <div class="card-body flex flex-1 flex-col gap-2">
+          <h2 class="h3" x-text="p.title"></h2>
+          <p class="text-sm text-ink-2" x-text="p.summary"></p>
+          <p class="text-xs text-muted" x-show="p.duration"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg> <span x-text="p.duration"></span></p>
+          <p class="mt-auto flex items-baseline gap-2 pt-2"><span class="text-xs text-muted">Ab</span><strong class="text-lg text-ink" x-text="p.booking?.fromText || p.priceAdultText"></strong><span class="text-sm text-muted">pro Person</span></p>
+        </div>
+      </a>
+    </template>
+  </div>
+  <p class="card card-body text-ink-2" x-show="!$store.km.tours.length" x-cloak>Derzeit sind keine Touren buchbar.</p>
+</section>

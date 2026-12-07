@@ -1,0 +1,18 @@
+/* Kayıt sayfası bloğu (entry-facts; Rezervasyon paketi): tur ve otel sayfasının bölgesinde. */
+@layer components {
+  /* Kayıt sayfası blokları (Sayfa düzenleyici; tur ve otel sayfasının bölgesi): aralık bloğun kendisinde. */
+  .book-block { padding-block: 1.25rem; }
+  .book-facts { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .book-facts li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface);
+    color: var(--color-primary);
+  }
+  .book-facts li > span { display: flex; flex-direction: column; color: var(--color-ink); font-weight: 500; }
+  .book-facts small { font-size: 0.75rem; font-weight: 400; color: var(--color-muted); }
+}

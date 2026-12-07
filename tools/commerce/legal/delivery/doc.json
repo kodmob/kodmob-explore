@@ -1,0 +1,28 @@
+{
+  "group": "commerce",
+  "order": 30,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "teslimat-ve-kargo",
+    "en": "delivery-and-shipping",
+    "de": "lieferung-und-versand"
+  },
+  "title": {
+    "tr": "Teslimat ve kargo koşulları",
+    "en": "Delivery and shipping",
+    "de": "Lieferung und Versand",
+    "ar": "التوصيل والشحن"
+  },
+  "description": {
+    "tr": "Siparişlerin teslim süresi, kargo ücreti ve teslimat koşulları.",
+    "en": "Delivery times, shipping costs and delivery conditions.",
+    "de": "Lieferzeiten, Versandkosten und Lieferbedingungen.",
+    "ar": "مواعيد التوصيل وتكاليف الشحن وشروط التوصيل."
+  },
+  "lead": {
+    "tr": "Siparişiniz ne zaman, nasıl ve hangi ücretle ulaşır.",
+    "en": "When, how and at what cost your order reaches you.",
+    "de": "Wann, wie und zu welchen Kosten Ihre Bestellung ankommt.",
+    "ar": "متى وكيف وبأي تكلفة يصلك طلبك."
+  }
+}

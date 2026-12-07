@@ -1,6 +1,9 @@
 import { component, fieldErrors, http, lang, mount, t } from 'kodmob';
 import { groups, initialPage, ORG_KEY, pageHref } from './account-nav.js';
 
+/** Kod gönderilemedi (SMS sağlayıcıları hata verdi ya da SMS kapalı): giriş e-posta ve şifreyle sürer. */
+const SMS_FAILED = ['km_sms_failed', 'km_sms_off', 'km_member_sms_off', 'km_member_phone_off'];
+
 /**
  * Hesabım (Site üyeliği modülü; site/src/account.njk): oturum yoksa giriş, kayıt ve şifre formları; oturum varsa üye
  * paneli. Panelin menüsü ve sayfaları sunucudan (AccountPages): yalnızca üyenin açabildiği sayfalar gelir, sayfanın
@@ -8,7 +11,9 @@ import { groups, initialPage, ORG_KEY, pageHref } from './account-nav.js';
  *
  *   /hesap/                 oturum açıksa ilk sayfa (Genel bakış); değilse giriş
  *   ?sayfa=<anahtar>        üye panelinin sayfası (profile, security, orgs, messages…)
- *   ?kip=kayit | sifre | telefon   kayıt formu · şifremi unuttum · telefonla giriş ya da üyelik (ayar açıksa)
+ *   ?kip=kayit | sifre | giris     kayıt formu · şifremi unuttum · e-posta ve şifreyle giriş
+ *   (kipsiz)                giriş: telefonla üyelik açıksa (members.phone_signup, SMS ayarlı) telefon formu, değilse
+ *                           e-posta ve şifre. SMS gönderilemezse e-posta ve şifre formuna geçer (nedeni yazılır).
  *   ?dogrula=<anahtar>      e-posta doğrulama (sayfa açılınca POST, anahtar adresten silinir)
  *   ?sifirla=<anahtar>      yeni şifre
  *   ?google= / ?apple=      sosyal giriş ya da bağlama dönüşü
@@ -36,6 +41,8 @@ function accountPage() {
         form: { name: '', email: '', password: '', consent: false, website: '', phone: '', code: '' },
         errors: {},
         message: '',
+        // Son isteğin hatası (run): kodu ve ayrıntısı.
+        failure: null,
         busy: false,
         token: '',
         startedAt: Date.now(),
@@ -89,7 +96,7 @@ function accountPage() {
                 return this.show('reset');
             }
             const kip = query.get('kip');
-            this.show(this.member ? 'account' : kip === 'kayit' ? 'register' : kip === 'sifre' ? 'forgot' : kip === 'telefon' && this.phoneSignup ? 'phone' : 'login');
+            this.show(this.member ? 'account' : kip === 'kayit' ? 'register' : kip === 'sifre' ? 'forgot' : kip === 'giris' || !this.phoneSignup ? 'login' : 'phone');
         },
 
         /** Sayfaların okuduğu ortak durum. */
@@ -174,7 +181,7 @@ function accountPage() {
             if (error?.status !== 401) return true;
             this.member = null;
             this.pages = [];
-            this.mode = 'login';
+            this.mode = this.phoneSignup ? 'phone' : 'login';
             return false;
         },
 
@@ -191,11 +198,13 @@ function accountPage() {
             this.busy = true;
             this.errors = {};
             this.message = '';
+            this.failure = null;
             try {
                 const res = await fn();
                 if (success) this.message = success;
                 return res;
             } catch (error) {
+                this.failure = error;
                 this.errors = fieldErrors(error);
                 if (!Object.keys(this.errors).length) this.message = error.message;
                 return null;
@@ -219,8 +228,7 @@ function accountPage() {
          */
         async phoneStep() {
             if (!this.phoneSent) {
-                const sent = await this.run(() => http.post('/members/phone/start', { phone: this.form.phone, locale: document.documentElement.lang }), t('account.codeSent'));
-                if (sent) this.phoneSent = true;
+                if (await this.phoneCode()) this.phoneSent = true;
                 return;
             }
             const body = { phone: this.form.phone, code: this.form.code, locale: document.documentElement.lang };
@@ -239,6 +247,20 @@ function accountPage() {
                 this.errors = {};
                 this.message = t('account.phoneNew');
             }
+        },
+
+        /**
+         * Kod ister (ilk kez ya da yeniden: sunucu yeniden isteneni yedek SMS sağlayıcısından gönderir). SMS hiç
+         * gönderilemezse (sağlayıcılar hata verdi ya da SMS kapandı) e-posta ve şifre formuna geçer.
+         */
+        async phoneCode(again = false) {
+            const sent = await this.run(() => http.post('/members/phone/start', { phone: this.form.phone, locale: document.documentElement.lang }), again ? t('account.codeResent') : t('account.codeSent'));
+            if (!sent && SMS_FAILED.includes(this.failure?.code)) {
+                this.phoneReset();
+                this.show('login');
+                this.message = t('account.smsFailed');
+            }
+            return sent;
         },
 
         /** Numarayı değiştirmek: ilk adıma döner. */
@@ -303,7 +325,7 @@ function accountPage() {
             this.pages = [];
             this.$store.account.member = null;
             window.history.replaceState(null, '', window.location.pathname);
-            this.show('login');
+            this.show(this.phoneSignup ? 'phone' : 'login');
         },
 
         /** Sosyal giriş adresi. */

@@ -1,0 +1,59 @@
+<section class="container-site max-w-3xl py-10 lg:py-16" x-data="shopOrder()" data-testid="order-page">
+  <template x-if="loading"><span class="skeleton block h-64"></span></template>
+  <template x-if="missing">
+    <div class="card card-body flex flex-col items-start gap-4">
+      <p class="text-ink-2">لم يتم العثور على الطلب. يرجى استخدام الرابط الوارد في البريد الإلكتروني.</p>
+      <a href="km://route/shop" class="btn btn-primary">العودة إلى المتجر</a>
+    </div>
+  </template>
+  <template x-if="order">
+    <div class="flex flex-col gap-6">
+      <div>
+        <p class="eyebrow eyebrow-pill" x-show="fresh"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check-circle"/></svg> شكرًا لك، لقد استلمنا طلبك.</p>
+        <h1 class="h2 mt-4">طلبك <span class="font-mono" x-text="order.number" data-testid="order-number"></span></h1>
+        <p class="mt-2 text-sm text-muted" x-show="fresh">أُرسلت التفاصيل أيضًا إلى بريدك الإلكتروني.</p>
+      </div>
+
+      
+      <p class="card card-body text-sm text-ink-2" x-show="result === 'tamam' && order.payable">جارٍ معالجة الدفع؛ تتغير الحالة إلى &quot;مدفوع&quot; عند التأكيد وتصلك رسالة بالبريد الإلكتروني.</p>
+      <div class="card card-body flex flex-wrap items-center gap-4" x-show="order.payable" data-testid="order-pay">
+        <p class="min-w-0 flex-1 text-sm text-ink-2" x-text="result === 'iptal' ? 'لم يكتمل الدفع. يمكنك المحاولة مرة أخرى.' : 'طلبك بانتظار الدفع.'"></p>
+        <button type="button" class="btn btn-primary" @click="pay()" :disabled="paying"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg> إتمام الدفع</button>
+      </div>
+
+      <dl class="card card-body grid gap-3 text-sm sm:grid-cols-2">
+        <div><dt class="text-muted">الحالة</dt><dd class="font-medium text-ink" x-text="order.statusLabel" data-testid="order-status"></dd></div>
+        <div><dt class="text-muted">الدفع</dt><dd class="font-medium text-ink" x-text="order.paymentLabel"></dd></div>
+      </dl>
+
+      <template x-if="order.payment?.instructions && Object.keys(order.payment.instructions).length">
+        <div class="card card-body">
+          <h2 class="h4 mb-3">بيانات التحويل البنكي</h2>
+          <dl class="grid gap-2 text-sm">
+            <template x-for="[label, value] in Object.entries(order.payment.instructions)" :key="label">
+              <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted" x-text="label"></dt><dd class="font-mono text-ink" x-text="value"></dd></div>
+            </template>
+          </dl>
+        </div>
+      </template>
+
+      <div class="card card-body flex flex-col gap-4">
+        <h2 class="h4">المنتجات</h2>
+        <ul class="flex flex-col gap-2 text-sm">
+          <template x-for="(item, i) in order.items" :key="i">
+            <li class="flex justify-between gap-3"><span><span x-text="item.quantity"></span> × <span x-text="item.title"></span></span><span x-text="item.totalText"></span></li>
+          </template>
+        </ul>
+
+<dl class="flex flex-col gap-2 text-sm">
+  <div class="flex justify-between"><dt class="text-ink-2">المجموع الفرعي</dt><dd x-text="order.totals.subtotal"></dd></div>
+  <div class="flex justify-between text-success" x-show="order.amounts.discount"><dt>الخصم</dt><dd x-text="'− ' + order.totals.discount"></dd></div>
+  <div class="flex justify-between" x-show="order.shippable !== false"><dt class="text-ink-2">الشحن</dt><dd x-text="order.amounts.shipping ? order.totals.shipping : 'مجاني'"></dd></div>
+  <div class="flex justify-between" x-show="order.amounts.fee"><dt class="text-ink-2">رسوم الدفع</dt><dd x-text="order.totals.fee"></dd></div>
+  <div class="flex justify-between text-muted"><dt>ضريبة القيمة المضافة</dt><dd x-text="order.totals.tax"></dd></div>
+  <div class="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink"><dt>الإجمالي</dt><dd x-text="order.totals.total" data-testid="shop-total"></dd></div>
+</dl>
+      </div>
+    </div>
+  </template>
+</section>

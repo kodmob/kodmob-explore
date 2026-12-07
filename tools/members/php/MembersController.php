@@ -6,19 +6,20 @@ use App\Core\Exceptions\DomainException;
 use App\Core\Http\Controller;
 use App\Core\Http\Field;
 use App\Core\Http\Schema;
+use App\Core\Modules;
 use App\Core\Portal\PortalRegistry;
 use App\Core\Push\Fcm;
 use App\Core\Push\PushSubscriptions;
 use App\Core\Push\VapidKeys;
 use App\Core\Support\Clock;
-use App\Modules\Commerce\CommerceText;
-use App\Modules\Commerce\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Kodmob\Commerce\CommerceText;
+use Kodmob\Commerce\Money;
 use Symfony\Component\HttpFoundation\Cookie;
 use Throwable;
 
@@ -277,11 +278,11 @@ final class MembersController extends Controller
         return $this->json(['ok' => true], Members::cookie('', $request, true));
     }
 
-    /** Siparişlerim: yalnızca doğrulanmış e-postanın siparişleri (Mağaza açıksa). */
+    /** Siparişlerim: yalnızca doğrulanmış e-postanın siparişleri (Mağaza paketi açıksa; sınıfları ondan). */
     public function orders(Request $request): JsonResponse
     {
         $member = $this->member($request);
-        if (! $member['verified'] || ! DB::getSchemaBuilder()->hasTable('commerce_orders')) {
+        if (! $member['verified'] || ! Modules::enabled('commerce')) {
             return $this->json(['items' => []]);
         }
         $items = DB::table('commerce_orders')->where('customer_email', $member['email'])->orderByDesc('id')->limit(50)->get()

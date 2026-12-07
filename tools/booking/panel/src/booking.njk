@@ -1,0 +1,8 @@
+{# Mağaza › Rezervasyonlar. Mantık: bookings.js (aynı klasör). Tablo: kmGrid. #}
+<div class="pn-page" x-data="kmBookings" data-testid="bookings">
+  <template x-if="grid">
+    <div x-data="kmGrid(grid)" @grid-action="onAction($event.detail)">
+      <!--km:grid-->
+    </div>
+  </template>
+</div>

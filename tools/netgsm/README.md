@@ -14,7 +14,8 @@ cd kodmob-core
 php artisan kodmob:add netgsm          # Keşfet kataloğundan (sha256 denetlenir)
 ```
 
-Sonra Araç Pazarı'nda SMS aracı açık olmalı (`requires: ["sms"]`). Sistem Ayarları › SMS › Sağlayıcı: **NetGSM**.
+Sonra Araç Pazarı'nda SMS aracı açık olmalı (`requires: ["sms"]`). Sistem Ayarları › SMS › Sağlayıcı: **NetGSM**; ya da
+yedek sağlayıcı olarak (ör. ücretsiz httpSMS birincil, NetGSM yedek: birincil gönderemezse SMS NetGSM'den gider).
 
 ## Ayarlar
 

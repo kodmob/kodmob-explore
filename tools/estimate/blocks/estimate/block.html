@@ -1,0 +1,53 @@
+{{! Teklif hesaplayıcı (block.js: fiyatlar GET /estimate; düğme sonucu oturum belleğiyle `km_estimate` hedef sayfaya taşır). Seçeneğin anahtarı fiyatın anahtarıdır; görünen adı satırdan. }}
+<section class="container-site section km-estimate">
+{{#title}}
+  <div class="section-head reveal">
+    <div>
+{{#eyebrow}}
+      <span class="eyebrow" data-km-field="eyebrow">{{eyebrow}}</span>
+{{/eyebrow}}
+      <h2 class="h2 mt-2"><span data-km-field="title">{{title}}</span>{{#titleAccent}}&#32;<span class="accent" data-km-field="titleAccent">{{titleAccent}}</span>{{/titleAccent}}</h2>
+{{#lead}}
+      <p class="km-estimate-lead mt-3" data-km-field="lead">{{lead}}</p>
+{{/lead}}
+    </div>
+  </div>
+{{/title}}
+  <form class="km-estimate-grid" novalidate data-estimate-form data-currency="{{currency}}" data-weeks="{{weeks}}" data-contact="{{contactUrl}}">
+    <div class="km-estimate-choices">
+      <fieldset class="km-estimate-group">
+        <legend class="km-estimate-legend" data-km-field="typeLabel">{{typeLabel}}</legend>
+        <div class="option-grid">
+{{#types}}
+          <label class="option" data-option="{{key}}"><input type="radio" name="type" value="{{key}}"{{#selected}} checked{{/selected}}><span class="option-check" aria-hidden="true"></span><span data-km-field="types.{{@index}}.label">{{label}}</span></label>
+{{/types}}
+        </div>
+      </fieldset>
+      <fieldset class="km-estimate-group">
+        <legend class="km-estimate-legend" data-km-field="designLabel">{{designLabel}}</legend>
+        <div class="option-grid">
+{{#designs}}
+          <label class="option" data-option="{{key}}"><input type="radio" name="design" value="{{key}}"{{#selected}} checked{{/selected}}><span class="option-check" aria-hidden="true"></span><span data-km-field="designs.{{@index}}.label">{{label}}</span></label>
+{{/designs}}
+        </div>
+      </fieldset>
+      <fieldset class="km-estimate-group">
+        <legend class="km-estimate-legend" data-km-field="featuresLabel">{{featuresLabel}}</legend>
+        <div class="option-grid">
+{{#features}}
+          <label class="option" data-option="{{key}}"><input type="checkbox" name="features" value="{{key}}"{{#selected}} checked{{/selected}}><span class="option-check" aria-hidden="true"></span><span data-km-field="features.{{@index}}.label">{{label}}</span></label>
+{{/features}}
+        </div>
+      </fieldset>
+    </div>
+    <aside class="km-estimate-result" aria-live="polite" data-testid="estimate-result">
+      <p class="km-estimate-result-title" data-km-field="resultTitle">{{resultTitle}}</p>
+      <p class="km-estimate-range" data-estimate-range>…</p>
+      <p class="km-estimate-weeks" data-estimate-weeks></p>
+      <p class="km-estimate-note" data-km-field="disclaimer">{{disclaimer}}</p>
+{{#contactUrl}}
+      <button type="submit" class="btn btn-white km-estimate-cta" data-km-field="cta">{{cta}}</button>
+{{/contactUrl}}
+    </aside>
+  </form>
+</section>

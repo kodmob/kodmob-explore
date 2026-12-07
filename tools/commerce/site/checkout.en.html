@@ -1,0 +1,109 @@
+<section class="container-site py-10 lg:py-16" x-data="shopCheckout('km://route/shopOrder')" data-testid="checkout">
+  <h1 class="h2 mb-8">Checkout</h1>
+  <template x-if="loading"><div class="grid gap-4 lg:grid-cols-[1fr_22rem]"><span class="skeleton h-96"></span><span class="skeleton h-48"></span></div></template>
+
+  <template x-if="!loading && cart && !cart.items.length">
+    <div class="card card-body flex flex-col items-start gap-4">
+      <p class="text-ink-2">Your cart is empty.</p>
+      <a href="km://route/shop" class="btn btn-primary">Back to shop</a>
+    </div>
+  </template>
+
+  <template x-if="!loading && cart && cart.items.length">
+    <form class="grid gap-8 lg:grid-cols-[1fr_22rem]" @submit.prevent="submit()" novalidate>
+      <div class="flex flex-col gap-8">
+        <fieldset class="card card-body grid gap-4 sm:grid-cols-2">
+          <legend class="h4 mb-2">Contact</legend>
+          <div class="sm:col-span-2"><div class="field">
+  <label class="field-label" for="co-name">Full name</label>
+  <input id="co-name" class="input" type="text" x-model="form.name" :aria-invalid="!!err('name')" autocomplete="name">
+  <p class="field-error" x-show="err('name')" x-text="err('name')"></p>
+</div>
+</div>
+          <div class="field">
+  <label class="field-label" for="co-email">Email</label>
+  <input id="co-email" class="input" type="email" x-model="form.email" :aria-invalid="!!err('email')" autocomplete="email">
+  <p class="field-error" x-show="err('email')" x-text="err('email')"></p>
+</div>
+
+          <div class="field">
+  <label class="field-label" for="co-phone">Phone</label>
+  <input id="co-phone" class="input" type="tel" x-model="form.phone" :aria-invalid="!!err('phone')" autocomplete="tel">
+  <p class="field-error" x-show="err('phone')" x-text="err('phone')"></p>
+</div>
+
+        </fieldset>
+
+        <fieldset class="card card-body grid gap-4 sm:grid-cols-2" x-show="cart.shippable">
+          <legend class="h4 mb-2">Delivery address</legend>
+          <div class="sm:col-span-2"><div class="field">
+  <label class="field-label" for="co-line">Address</label>
+  <input id="co-line" class="input" type="text" x-model="form.address.line" :aria-invalid="!!err('address.line')" autocomplete="street-address">
+  <p class="field-error" x-show="err('address.line')" x-text="err('address.line')"></p>
+</div>
+</div>
+          <div class="field">
+  <label class="field-label" for="co-district">District</label>
+  <input id="co-district" class="input" type="text" x-model="form.address.district" :aria-invalid="!!err('address.district')" >
+  <p class="field-error" x-show="err('address.district')" x-text="err('address.district')"></p>
+</div>
+
+          <div class="field">
+  <label class="field-label" for="co-city">City</label>
+  <input id="co-city" class="input" type="text" x-model="form.address.city" :aria-invalid="!!err('address.city')" autocomplete="address-level2">
+  <p class="field-error" x-show="err('address.city')" x-text="err('address.city')"></p>
+</div>
+
+          <div class="field">
+  <label class="field-label" for="co-postal">Postal code</label>
+  <input id="co-postal" class="input" type="text" x-model="form.address.postal" :aria-invalid="!!err('address.postal')" autocomplete="postal-code">
+  <p class="field-error" x-show="err('address.postal')" x-text="err('address.postal')"></p>
+</div>
+
+          <div class="field">
+  <label class="field-label" for="co-country">Country</label>
+  <input id="co-country" class="input" type="text" x-model="form.address.country" :aria-invalid="!!err('address.country')" autocomplete="country-name">
+  <p class="field-error" x-show="err('address.country')" x-text="err('address.country')"></p>
+</div>
+
+        </fieldset>
+
+        <fieldset class="card card-body flex flex-col gap-3">
+          <legend class="h4 mb-2">Payment method</legend>
+          <template x-for="m in cart.payments" :key="m.key">
+            <label class="check"><input type="radio" name="payment" :value="m.key" x-model="form.payment" :data-payment="m.key"> <span x-text="m.label"></span></label>
+          </template>
+          <p class="text-sm text-danger" x-show="!cart.payments.length">No payment method is available right now; please contact us.</p>
+          <p class="field-error" x-show="err('payment')" x-text="err('payment')"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="field-label" for="co-note">Order note (optional)</label>
+          <textarea id="co-note" class="input" rows="3" x-model="form.note" maxlength="1000"></textarea>
+        </div>
+      </div>
+
+      <aside class="card card-body flex h-fit flex-col gap-5">
+        <ul class="flex flex-col gap-2 text-sm">
+          <template x-for="item in cart.items" :key="item.key">
+            <li class="flex justify-between gap-3"><span><span x-text="item.quantity"></span> × <span x-text="item.title"></span></span><span x-text="item.totalText"></span></li>
+          </template>
+        </ul>
+
+<dl class="flex flex-col gap-2 text-sm">
+  <div class="flex justify-between"><dt class="text-ink-2">Subtotal</dt><dd x-text="cart.totals.subtotal"></dd></div>
+  <div class="flex justify-between text-success" x-show="cart.amounts.discount"><dt>Discount</dt><dd x-text="'− ' + cart.totals.discount"></dd></div>
+  <div class="flex justify-between" x-show="cart.shippable !== false"><dt class="text-ink-2">Shipping</dt><dd x-text="cart.amounts.shipping ? cart.totals.shipping : 'Free'"></dd></div>
+  <div class="flex justify-between" x-show="cart.amounts.fee"><dt class="text-ink-2">Payment fee</dt><dd x-text="cart.totals.fee"></dd></div>
+  <div class="flex justify-between text-muted"><dt>VAT</dt><dd x-text="cart.totals.tax"></dd></div>
+  <div class="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink"><dt>Total</dt><dd x-text="cart.totals.total" data-testid="shop-total"></dd></div>
+</dl>
+        <label class="check text-sm"><input type="checkbox" x-model="form.terms" data-testid="terms"> <span>I have read and accept the <a href="km://route/shopTerms" class="link" target="_blank">distance sales contract</a> and the <a href="km://route/preInformation" class="link" target="_blank">pre-contract information</a>.</span></label>
+        <p class="field-error" x-show="err('terms')" x-text="err('terms')"></p>
+        <button type="submit" class="btn btn-primary btn-lg w-full justify-center" :disabled="busy || !cart.payments.length" data-testid="place-order">
+          <span x-text="busy ? 'Placing order…' : 'Place order'">Place order</span>
+        </button>
+      </aside>
+    </form>
+  </template>
+</section>

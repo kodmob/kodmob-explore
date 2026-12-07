@@ -1,0 +1,111 @@
+{
+  "shop": {
+    "booking": {
+      "meta": {
+        "title": "Touren und Aktivitäten",
+        "description": "Datum wählen, Personenzahl eingeben und in wenigen Schritten buchen."
+      },
+      "hero": {
+        "eyebrow": "Buchung",
+        "title": "Touren und Aktivitäten",
+        "titleAccent": "",
+        "lead": "Datum wählen, Personenzahl eingeben und in wenigen Schritten Ihren Platz reservieren."
+      },
+      "empty": "Derzeit sind keine Touren buchbar.",
+      "perPerson": "pro Person",
+      "from": "ab",
+      "date": "Datum",
+      "adults": "Erwachsene",
+      "children": "Kinder (2–12)",
+      "infants": "Kleinkinder (0–2)",
+      "total": "Gesamt",
+      "book": "Jetzt buchen",
+      "duration": "Dauer",
+      "includes": "Inklusive",
+      "meeting": "Treffpunkt",
+      "back": "Zurück zu den Touren",
+      "soldOut": "An diesem Datum sind keine Plätze frei",
+      "left": "Plätze frei",
+      "startingAt": "Ab",
+      "perDay": "pro Tag",
+      "perBooking": "pro Buchung",
+      "packages": "Paket",
+      "pickup": "Abholdatum",
+      "return": "Rückgabedatum",
+      "quantity": "Anzahl",
+      "persons": "Personen",
+      "maxPersons": "Bis zu {max} Personen",
+      "groupTitle": "Gruppenrabatt",
+      "listPrice": "Listenpreis",
+      "saving": "Sie sparen",
+      "close": "Schließen",
+      "increase": "Erhöhen",
+      "decrease": "Verringern",
+      "highlights": "Höhepunkte",
+      "itinerary": "Ablauf",
+      "excludes": "Nicht inbegriffen",
+      "faq": "Häufige Fragen",
+      "guideLanguages": "Führungssprachen",
+      "details": "Details",
+      "checkIn": "Anreise",
+      "checkOut": "Abreise",
+      "perNight": "pro Nacht",
+      "roomsTitle": "Zimmer und Verpflegung",
+      "amenities": "Ausstattung",
+      "checkInTime": "Check-in",
+      "checkOutTime": "Check-out",
+      "location": "Lage"
+    }
+  },
+  "client": {
+    "shop": {
+      "booking": {
+        "group": "Gruppenrabatt",
+        "season": "Saisonaufschlag",
+        "early": "Frühbucherrabatt",
+        "left": "Plätze frei",
+        "groupTier": "ab {min} Personen",
+        "days": "{n} Tag(e)",
+        "persons": "Personen",
+        "adults": "Erwachsene",
+        "adultsHint": "Ab 12 Jahren",
+        "children": "Kinder",
+        "childrenHint": "2–12 Jahre",
+        "infants": "Kleinkinder",
+        "infantsHint": "0–2 Jahre",
+        "quantity": "Anzahl",
+        "maxPersons": "Bis zu {max} Personen",
+        "perPerson": "pro Person",
+        "perDay": "pro Tag",
+        "perBooking": "pro Buchung",
+        "rooms": "Zimmer",
+        "roomsHint": "Anzahl der Zimmer",
+        "perNight": "pro Nacht",
+        "nights": "{n} Nacht/Nächte",
+        "roomFor": "für {n}",
+        "childrenStayHint": "Unter 12 Jahren",
+        "boards": {
+          "ro": "Nur Übernachtung",
+          "bb": "Übernachtung mit Frühstück",
+          "hb": "Halbpension",
+          "fb": "Vollpension",
+          "ai": "All inclusive"
+        }
+      },
+      "error": "Etwas ist schiefgelaufen; bitte erneut versuchen."
+    }
+  },
+  "blocks": {
+    "tours": {
+      "eyebrow": "Touren",
+      "title": "Ausgewählte Touren",
+      "cta": "Alle Touren"
+    }
+  },
+  "common": {
+    "breadcrumb": "Brotkrümelnavigation"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "group": "commerce",
+  "order": 50,
+  "updated": "2026-10-21",
+  "paths": {
+    "tr": "musteri-aydinlatma-metni",
+    "en": "customer-privacy-notice",
+    "de": "kundendatenschutz"
+  },
+  "title": {
+    "tr": "Müşteri aydınlatma metni",
+    "en": "Customer privacy notice",
+    "de": "Datenschutzhinweis für Kunden",
+    "ar": "إشعار خصوصية العملاء"
+  },
+  "description": {
+    "tr": "Sipariş ve ödeme süreçlerinde işlenen kişisel veriler hakkında aydınlatma.",
+    "en": "Information on personal data processed for orders and payments.",
+    "de": "Informationen zu personenbezogenen Daten bei Bestellung und Zahlung.",
+    "ar": "معلومات عن البيانات الشخصية التي تتم معالجتها للطلبات والمدفوعات."
+  },
+  "lead": {
+    "tr": "Alışveriş yaptığınızda kişisel verilerinizin nasıl işlendiği.",
+    "en": "How your personal data is processed when you shop with us.",
+    "de": "Wie Ihre Daten bei einem Einkauf verarbeitet werden.",
+    "ar": "كيف تتم معالجة بياناتك الشخصية عند التسوق معنا."
+  }
+}

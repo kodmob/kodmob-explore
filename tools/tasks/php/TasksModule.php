@@ -5,6 +5,13 @@ namespace Kodmob\Tasks;
 use App\Core\Activity\EventGroups;
 use App\Core\Database\BackupPart;
 use App\Core\Events\Event;
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesBackup;
+use App\Core\Hooks\ProvidesBadges;
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesEvents;
+use App\Core\Hooks\ProvidesSearch;
+use App\Core\Hooks\ProvidesWidgets;
 use App\Core\Module;
 use App\Core\Storage\Attachments;
 use App\Core\Support\Clock;
@@ -17,7 +24,7 @@ use Illuminate\Support\Facades\Auth;
  * yaklaşan teslimler, onaylar, ilerleme) ve menü rozetleri. Projenin ek alanları `config/project.php` `task_fields`
  * (ör. ['parcel' => ['label' => 'Ada / parsel']]); değerleri görevin `data`'sında. Önerilen etiketler `task_labels`.
  */
-final class TasksModule extends Module
+final class TasksModule extends Module implements Boots, ProvidesBackup, ProvidesBadges, ProvidesCapabilities, ProvidesEvents, ProvidesSearch, ProvidesWidgets
 {
     /** Kendi görevleri: görür, açar, durumunu değiştirir, yorum yazar. */
     public const USE = 'km_use_tasks';

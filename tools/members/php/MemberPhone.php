@@ -15,7 +15,6 @@ use App\Modules\Site\SiteProfile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Throwable;
 
 /**
  * Telefonla doğrulama ve şifre yenileme (Faz 3.3; SMS aracı `sms` ayarlıysa). 6 haneli kod SMS ile gider, 10 dakika
@@ -31,7 +30,7 @@ final class MemberPhone
 {
     public const MINUTES = 10;
 
-    /** Telefonla üyelik ve giriş (SMS koduyla): ayar, varsayılan kapalı. */
+    /** Telefonla üyelik ve giriş (SMS koduyla): ayar, varsayılan açık (SMS ayarlıysa görünür). */
     public const SIGNUP = 'members.phone_signup';
 
     public const ENTER = 'enter';
@@ -43,19 +42,10 @@ final class MemberPhone
 
     private const TRIES = 5;
 
-    /** Sitede SMS ile doğrulama var mı (araç açık ve sağlayıcı ayarlı). */
+    /** Sitede SMS ile doğrulama var mı (araç açık; birincil ya da yedek sağlayıcı ayarlı). */
     public static function available(): bool
     {
-        if (! Modules::enabled('sms')) {
-            return false;
-        }
-        try {
-            SmsSettings::gateway();
-
-            return true;
-        } catch (Throwable) {
-            return false;
-        }
+        return Modules::enabled('sms') && SmsSettings::enabled();
     }
 
     /** Telefonla üyelik ve giriş açık mı: ayar açık ve SMS gönderilebiliyor. */
@@ -177,11 +167,16 @@ final class MemberPhone
             'created_at' => Clock::now(), 'expires_at' => Clock::later('+'.self::MINUTES.' minutes'),
         ]);
         RateLimiter::clear(self::triesKey($memberId, $purpose, $phone));
+        // Kodun süresi içinde yeniden istenen kod yedek sağlayıcıdan başlar: birincil (ör. httpSMS) isteği kabul edip
+        // telefon kapalı olduğu için göndermemiş olabilir; bu yanıtta görünmez (SmsSettings zinciri).
+        $recent = 'km-member-sms|recent:'.$purpose.':'.$phone;
+        $again = RateLimiter::attempts($recent) > 0;
+        RateLimiter::hit($recent, self::MINUTES * 60);
         $site = SiteProfile::name();
         $text = $locale === 'en'
             ? sprintf('%s verification code: %s. Valid for %d minutes. Do not share it.', $site, $code, self::MINUTES)
             : sprintf('%s doğrulama kodunuz: %s. %d dakika geçerlidir, kimseyle paylaşmayın.', $site, $code, self::MINUTES);
-        Sms::send([['to' => $phone, 'name' => $name]], $text, 'member.'.$purpose);
+        Sms::send([['to' => $phone, 'name' => $name]], $text, 'member.'.$purpose, fallbackFirst: $again);
     }
 
     /**

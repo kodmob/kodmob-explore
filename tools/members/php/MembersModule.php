@@ -9,13 +9,18 @@ use App\Core\Content\Owners;
 use App\Core\Content\Types;
 use App\Core\Database\BackupPart;
 use App\Core\Events\EventRecorded;
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesBackup;
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesSettings;
+use App\Core\Hooks\ProvidesWidgets;
+use App\Core\Hooks\Schedules;
 use App\Core\Module;
 use App\Core\Modules;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Support\Clock;
 use App\Core\Support\PanelUrl;
 use App\Core\Support\SiteManifest;
-use App\Modules\Commerce\CommerceText;
 use App\Modules\Content\PageData;
 use App\Modules\Media\MediaUsage;
 use Illuminate\Console\Command;
@@ -23,6 +28,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Kodmob\Commerce\CommerceText;
 
 /**
  * Site üyeliği (isteğe bağlı araç `members`): ziyaretçi üye olur, girer, siparişlerini görür, hesabını siler; Google
@@ -31,39 +37,11 @@ use Illuminate\Support\Facades\Event;
  * Üyenin içerik girmesi (memberEntry türleri, "Kayıtlarım"): MemberContent; onay bekleyenler Genel bakış kartında, onay
  * / ret ve süre dolumu üyenin cihazlarına anlık bildirim.
  */
-final class MembersModule extends Module
+final class MembersModule extends Module implements Boots, ProvidesBackup, ProvidesCapabilities, ProvidesSettings, ProvidesWidgets, Schedules
 {
     public const VIEW = 'km_view_members';
 
     public const MANAGE = 'km_manage_members';
-
-    public function schemas(): array
-    {
-        return [
-            'PUT /v1/members/me' => [MembersController::class, 'profileSchema'],
-            'POST /v1/members/unlink' => [MembersController::class, 'unlinkSchema'],
-            'POST /v1/members/notifications/read' => [MembersController::class, 'readSchema'],
-            'POST /v1/members/phone/verify' => [MembersController::class, 'codeSchema'],
-            'POST /v1/members/forgot/sms' => [MembersController::class, 'phoneSchema'],
-            'POST /v1/members/phone/start' => [MembersController::class, 'phoneSchema'],
-            'POST /v1/members/phone/enter' => [MembersController::class, 'phoneEnterSchema'],
-            'POST /v1/members/reset/sms' => [MembersController::class, 'resetSmsSchema'],
-            'POST /v1/members/blocks' => [MemberSafetyController::class, 'blockSchema'],
-            'POST /v1/members/reports' => [MemberSafetyController::class, 'reportSchema'],
-            'POST /v1/admin/member-reports/{id}' => [AdminReportsController::class, 'resolveSchema'],
-            'POST /v1/members/content/{type}' => [MemberContentController::class, 'schema'],
-            'PUT /v1/members/content/{type}/{id}' => [MemberContentController::class, 'schema'],
-            'POST /v1/members/orgs' => [OrgsController::class, 'nameSchema'],
-            'PUT /v1/members/orgs/{id}' => [OrgsController::class, 'nameSchema'],
-            'POST /v1/members/orgs/accept' => [OrgsController::class, 'acceptSchema'],
-            'POST /v1/members/orgs/decline' => [OrgsController::class, 'acceptSchema'],
-            'POST /v1/members/orgs/{id}/invites' => [OrgsController::class, 'inviteSchema'],
-            'PUT /v1/members/orgs/{id}/members/{member}' => [OrgsController::class, 'memberSchema'],
-            'POST /v1/admin/member-orgs' => [AdminOrgsController::class, 'createSchema'],
-            'POST /v1/admin/member-orgs/{id}/invites' => [OrgsController::class, 'inviteSchema'],
-            'PUT /v1/admin/member-orgs/{id}/members/{member}' => [OrgsController::class, 'memberSchema'],
-        ];
-    }
 
     public function capabilities(): array
     {
@@ -95,8 +73,8 @@ final class MembersModule extends Module
                 'Herkese açık üye profilinde üyenin yayındaki kayıtları (ilan, gönderi…) türüne göre bölüm bölüm görünür. Başka araçların bölümleri kendi ayarlarında.'),
             new SettingDefinition(MemberProfile::PHONE_REQUIRED, 'bool', false, 'Telefon zorunlu', 'Üyelik',
                 'Açıksa üye profilini telefon numarası yazmadan kaydedemez. Telefon herkese açık profilde yalnızca üye açarsa görünür.'),
-            new SettingDefinition(MemberPhone::SIGNUP, 'bool', false, 'Telefonla üyelik', 'Üyelik',
-                'Açıksa ziyaretçi telefon numarasıyla, SMS koduyla üye olur ve girer; e-posta isteğe bağlıdır (e-postası olmayan üye olabilir). SMS aracı açık ve sağlayıcı ayarlı olmalı; her kod bir SMS.'),
+            new SettingDefinition(MemberPhone::SIGNUP, 'bool', true, 'Telefonla üyelik', 'Üyelik',
+                'Açıksa ziyaretçi önce telefon numarasıyla, SMS koduyla üye olur ve girer; e-posta ve şifre ikinci seçenektir (e-postası olmayan üye olabilir). SMS aracı açık ve bir sağlayıcı ayarlı olmalı (değilse giriş e-posta ve şifreyle); her kod bir SMS, yeniden istenen kod yedek sağlayıcıdan.'),
             new SettingDefinition(Organizations::SETTING, 'string', 'off', 'Kurumlar', 'Üyelik',
                 'Üyeler kurumlara (oda, hastane, okul, ekip) sahip, yönetici ya da üye olarak bağlanır; araçlar kurumun yöneticisine ve üyesine Hesabım\'da ayrı sayfa verir. Kurumları panelde Gelenler › Kurumlar\'dan yönetirsiniz.',
                 null, null, '', ['off' => 'Kapalı', 'admins' => 'Açık: kurumu yalnızca site yönetimi açar', 'members' => 'Açık: doğrulanmış üyeler de kurum açar']),
@@ -192,7 +170,7 @@ final class MembersModule extends Module
         // Sipariş durumu değişti: siparişin e-postası doğrulanmış bir üyeninse cihazlarına anlık bildirim.
         Event::listen(EventRecorded::class, static function (EventRecorded $recorded) {
             $event = $recorded->event;
-            if ($event->type !== 'commerce.order_status' || ! DB::getSchemaBuilder()->hasTable('commerce_orders')) {
+            if ($event->type !== 'commerce.order_status' || ! Modules::enabled('commerce')) {
                 return;
             }
             $order = DB::table('commerce_orders')->where('id', $event->subjectId)->first();

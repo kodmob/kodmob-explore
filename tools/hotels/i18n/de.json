@@ -1,0 +1,28 @@
+{
+  "shop": {
+    "hotels": {
+      "meta": {
+        "title": "Hotels",
+        "description": "Wählen Sie Ihre Reisedaten, Zimmer und Verpflegung und buchen Sie in wenigen Schritten."
+      },
+      "hero": {
+        "eyebrow": "Unterkünfte",
+        "title": "Hotels und Pensionen",
+        "titleAccent": "",
+        "lead": "Reisedaten wählen, Zimmer und Verpflegung bestimmen; der Preis erscheint sofort."
+      },
+      "empty": "Derzeit sind keine Hotels buchbar.",
+      "back": "Zurück zu den Hotels"
+    },
+    "booking": {
+      "startingAt": "Ab",
+      "perNight": "pro Nacht"
+    }
+  },
+  "common": {
+    "breadcrumb": "Brotkrümelnavigation"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden"
+  }
+}

@@ -1,0 +1,109 @@
+{
+    "page": {
+        "title": "Project estimate"
+    },
+    "block": {
+        "eyebrow": "Cost estimator",
+        "title": "How much could",
+        "titleAccent": "your project cost?",
+        "lead": "Make a few choices to see an approximate cost and timeline. Send the result to us in one click for an exact quote.",
+        "typeLabel": "Project type",
+        "designLabel": "Design",
+        "featuresLabel": "Features",
+        "types": [
+            {
+                "key": "landing",
+                "label": "Landing page",
+                "selected": false
+            },
+            {
+                "key": "corporate",
+                "label": "Corporate website",
+                "selected": true
+            },
+            {
+                "key": "ecommerce",
+                "label": "E-commerce site",
+                "selected": false
+            },
+            {
+                "key": "webapp",
+                "label": "Web app / dashboard",
+                "selected": false
+            },
+            {
+                "key": "mobile",
+                "label": "Mobile app",
+                "selected": false
+            },
+            {
+                "key": "ai",
+                "label": "AI solution",
+                "selected": false
+            }
+        ],
+        "designs": [
+            {
+                "key": "template",
+                "label": "Adapted template",
+                "selected": false
+            },
+            {
+                "key": "custom",
+                "label": "Custom design",
+                "selected": true
+            },
+            {
+                "key": "premium",
+                "label": "Custom design + motion",
+                "selected": false
+            }
+        ],
+        "features": [
+            {
+                "key": "cms",
+                "label": "Content management",
+                "selected": true
+            },
+            {
+                "key": "multilang",
+                "label": "Multiple languages",
+                "selected": false
+            },
+            {
+                "key": "auth",
+                "label": "User accounts / login",
+                "selected": false
+            },
+            {
+                "key": "payments",
+                "label": "Online payments",
+                "selected": false
+            },
+            {
+                "key": "booking",
+                "label": "Booking / reservations",
+                "selected": false
+            },
+            {
+                "key": "integrations",
+                "label": "Third-party integrations",
+                "selected": false
+            },
+            {
+                "key": "seo",
+                "label": "SEO setup",
+                "selected": true
+            },
+            {
+                "key": "support",
+                "label": "12 months maintenance & support",
+                "selected": false
+            }
+        ],
+        "resultTitle": "Estimated range",
+        "weeks": "{min}–{max} weeks",
+        "disclaimer": "This estimate is for guidance only; the final quote follows a needs analysis.",
+        "cta": "Request a quote with this estimate"
+    }
+}

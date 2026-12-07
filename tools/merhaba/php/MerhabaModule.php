@@ -2,14 +2,17 @@
 
 namespace KodmobTools\Merhaba;
 
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesSettings;
 use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
 
 /**
- * Merhaba aracının modülü: yetkileri ve ayarları (Core\Module kancaları; events(), boot(), schedule(),
- * health() de kullanılabilir). Araç Pazarı'nda kapatılınca hiçbiri yüklenmez, uçları 404 döner.
+ * Merhaba aracının modülü: yetkileri ve ayarları. Her kanca bir arayüz (App\Core\Hooks: ProvidesEvents, Boots,
+ * Schedules, ProvidesHealth…); uygulanan arayüzün yöntemi çağrılır. Araç Pazarı'nda kapatılınca hiçbiri yüklenmez,
+ * uçları 404 döner.
  */
-final class MerhabaModule extends Module
+final class MerhabaModule extends Module implements ProvidesCapabilities, ProvidesSettings
 {
     public const USE = 'km_use_merhaba';
 

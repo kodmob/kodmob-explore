@@ -2,6 +2,9 @@
 
 namespace Kodmob\Maps;
 
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesCsp;
+use App\Core\Hooks\ProvidesSettings;
 use App\Core\Module;
 use App\Core\Security\Csp;
 use App\Core\Settings\SettingDefinition;
@@ -14,7 +17,7 @@ use Throwable;
  * kmMap'i okur), panelde İş yönetimi › Harita araçları (dosya aç, koordinat dönüştür, ölçüm).
  * Harita ve dönüşüm tarayıcıda (çatının kmMap'i ve geo'su): sunucu yalnızca ayar verir.
  */
-final class MapsModule extends Module
+final class MapsModule extends Module implements ProvidesCapabilities, ProvidesCsp, ProvidesSettings
 {
     public const USE = 'km_use_maps';
 

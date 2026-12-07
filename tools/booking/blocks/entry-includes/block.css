@@ -1,0 +1,5 @@
+/* Kayıt sayfası bloğu (entry-includes; Rezervasyon paketi): tur ve otel sayfasının bölgesinde. */
+@layer components {
+  /* Kayıt sayfası blokları (Sayfa düzenleyici; tur ve otel sayfasının bölgesi): aralık bloğun kendisinde. */
+  .book-block { padding-block: 1.25rem; }
+}

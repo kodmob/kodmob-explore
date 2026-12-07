@@ -11,7 +11,7 @@ use Closure;
 /**
  * Üye paneli ve 3. Arayüz (Üye & Uygulama Portalı; App\Core\Portal\PortalRegistry):
  *
- * Açık modüllerin `kodmob-tool.json` (`account` / `portal`) sayfaları, PHP `Module::portalPages()` kancaları ve
+ * Açık modüllerin `kodmob-tool.json` (`account` / `portal`) sayfaları, PHP `ProvidesPortalPages` kancaları ve
  * `config/project.php` (`portal.pages`) tek havuzda birleşir. Menüyü, gruplamayı, rol bazlı açılış sayfasını ve
  * sayfa parçalarını sunucu verir; üye yalnızca koşulu tutan sayfayı görür, öbürünün parçası ona hiç gitmez.
  *

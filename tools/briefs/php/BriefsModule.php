@@ -5,6 +5,18 @@ namespace Kodmob\Briefs;
 use App\Core\Activity\EventGroups;
 use App\Core\Database\BackupPart;
 use App\Core\Events\EventRecorded;
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesAiOverview;
+use App\Core\Hooks\ProvidesBackup;
+use App\Core\Hooks\ProvidesBadges;
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesEvents;
+use App\Core\Hooks\ProvidesLegal;
+use App\Core\Hooks\ProvidesOverview;
+use App\Core\Hooks\ProvidesSearch;
+use App\Core\Hooks\ProvidesSettings;
+use App\Core\Hooks\ProvidesWidgets;
+use App\Core\Hooks\Schedules;
 use App\Core\Http\ListQuery;
 use App\Core\Module;
 use App\Core\Records\RecordKinds;
@@ -24,7 +36,7 @@ use Kodmob\Briefs\Service\PurgeBriefs;
  * e-postaları, panelde Gelenler › Talepler. Çekirdeğe kancalarla bağlanır: kayıt türü (Silinenler, canlı tablo, İşlem
  * Geçmişi), olay grubu (Tüm İşlemler), Genel bakış bölümü ve menü rozeti.
  */
-final class BriefsModule extends Module
+final class BriefsModule extends Module implements Boots, ProvidesAiOverview, ProvidesBackup, ProvidesBadges, ProvidesCapabilities, ProvidesEvents, ProvidesLegal, ProvidesOverview, ProvidesSearch, ProvidesSettings, ProvidesWidgets, Schedules
 {
     public const VIEW = 'km_view_briefs';
 

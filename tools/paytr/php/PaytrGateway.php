@@ -6,10 +6,10 @@ use App\Core\Exceptions\DomainException;
 use App\Core\Modules;
 use App\Core\Settings\SettingsService;
 use App\Core\Support\Text;
-use App\Modules\Commerce\Money;
-use App\Modules\Commerce\Orders;
-use App\Modules\Commerce\Payments\PaymentMethod;
 use Illuminate\Support\Facades\Http;
+use Kodmob\Commerce\Money;
+use Kodmob\Commerce\Orders;
+use Kodmob\Commerce\Payments\PaymentMethod;
 
 /**
  * PayTR iFrame API: önce ödeme jetonu alınır, müşteri PayTR'nin güvenli ödeme sayfasına gider.

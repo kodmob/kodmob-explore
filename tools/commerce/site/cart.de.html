@@ -1,0 +1,54 @@
+<section class="container-site py-10 lg:py-16" x-data="shopCart()" data-testid="cart">
+  <h1 class="h2 mb-8">Warenkorb</h1>
+  <template x-if="loading"><div class="grid gap-4 lg:grid-cols-[1fr_22rem]"><span class="skeleton h-48"></span><span class="skeleton h-48"></span></div></template>
+
+  <template x-if="!loading && cart && !cart.items.length">
+    <div class="card card-body flex flex-col items-start gap-4">
+      <p class="text-ink-2">Ihr Warenkorb ist leer.</p>
+      <a href="km://route/shop" class="btn btn-primary">Zurück zum Shop</a>
+    </div>
+  </template>
+
+  <template x-if="!loading && cart && cart.items.length">
+    <div class="grid gap-8 lg:grid-cols-[1fr_22rem]">
+      <ul class="card divide-y divide-line">
+        <template x-for="item in cart.items" :key="item.key">
+          <li class="flex flex-wrap items-center gap-4 p-4" data-testid="cart-item">
+            <img :src="item.image" alt="" class="h-16 w-16 rounded-control object-cover" x-show="item.image" loading="lazy">
+            <div class="min-w-0 flex-1">
+              <a :href="item.url || 'km://route/shop'" class="font-medium text-ink" x-text="item.title"></a>
+              <p class="text-sm text-muted" x-text="item.unitText"></p>
+              <p class="text-xs text-danger" x-show="!item.inStock">Ausverkauft</p>
+            </div>
+            <input class="input w-20" type="number" min="0" max="999" :value="item.quantity" @change="setQuantity(item, $event.target.value)" :aria-label="'Menge'" :disabled="busy">
+            <strong class="w-28 text-end text-ink" x-text="item.totalText"></strong>
+            <button type="button" class="btn-icon" @click="remove(item)" :disabled="busy" aria-label="Entfernen"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+          </li>
+        </template>
+      </ul>
+
+      <aside class="card card-body flex h-fit flex-col gap-5">
+        <form class="flex gap-2" @submit.prevent="applyCoupon()" x-show="!cart.coupon">
+          <input class="input flex-1 uppercase" x-model="code" placeholder="Gutscheincode" aria-label="Gutscheincode" autocomplete="off">
+          <button type="submit" class="btn btn-secondary" :disabled="busy || !code.trim()">Einlösen</button>
+        </form>
+        <p class="flex items-center justify-between text-sm" x-show="cart.coupon">
+          <span class="font-mono" x-text="cart.coupon"></span>
+          <button type="button" class="link" @click="removeCoupon()">Gutschein entfernen</button>
+        </p>
+        <p class="text-sm text-danger" x-show="cart.couponError" x-text="cart.couponError"></p>
+
+<dl class="flex flex-col gap-2 text-sm">
+  <div class="flex justify-between"><dt class="text-ink-2">Zwischensumme</dt><dd x-text="cart.totals.subtotal"></dd></div>
+  <div class="flex justify-between text-success" x-show="cart.amounts.discount"><dt>Rabatt</dt><dd x-text="'− ' + cart.totals.discount"></dd></div>
+  <div class="flex justify-between" x-show="cart.shippable !== false"><dt class="text-ink-2">Versand</dt><dd x-text="cart.amounts.shipping ? cart.totals.shipping : 'Kostenlos'"></dd></div>
+  <div class="flex justify-between" x-show="cart.amounts.fee"><dt class="text-ink-2">Zahlungsgebühr</dt><dd x-text="cart.totals.fee"></dd></div>
+  <div class="flex justify-between text-muted"><dt>MwSt.</dt><dd x-text="cart.totals.tax"></dd></div>
+  <div class="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink"><dt>Gesamt</dt><dd x-text="cart.totals.total" data-testid="shop-total"></dd></div>
+</dl>
+        <a href="km://route/checkout" class="btn btn-primary btn-lg w-full justify-center" data-testid="to-checkout">Zur Kasse</a>
+        <a href="km://route/shop" class="link text-center text-sm">Weiter einkaufen</a>
+      </aside>
+    </div>
+  </template>
+</section>

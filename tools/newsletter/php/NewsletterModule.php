@@ -5,6 +5,14 @@ namespace Kodmob\Newsletter;
 use App\Core\Database\BackupPart;
 use App\Core\Events\EventRecorded;
 use App\Core\Health\Health;
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesBackup;
+use App\Core\Hooks\ProvidesCapabilities;
+use App\Core\Hooks\ProvidesEvents;
+use App\Core\Hooks\ProvidesHealth;
+use App\Core\Hooks\ProvidesSettings;
+use App\Core\Hooks\ProvidesWidgets;
+use App\Core\Hooks\Schedules;
 use App\Core\Jobs\Background;
 use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
@@ -18,7 +26,7 @@ use Illuminate\Support\Facades\Event as Events;
  * Bülten (isteğe bağlı araç `newsletter`; docs/done-bulten-raporu.md): sitede Bülten bloğu ve sayfası (çift onaylı
  * abonelik, abonelikten çıkma), panelde aboneler ve bültenler (yaz, dene, gönder; saatlik sınırla parça parça).
  */
-final class NewsletterModule extends Module
+final class NewsletterModule extends Module implements Boots, ProvidesBackup, ProvidesCapabilities, ProvidesEvents, ProvidesHealth, ProvidesSettings, ProvidesWidgets, Schedules
 {
     public const MANAGE = 'km_manage_newsletter';
 

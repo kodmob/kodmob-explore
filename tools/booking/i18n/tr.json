@@ -1,0 +1,111 @@
+{
+  "shop": {
+    "booking": {
+      "meta": {
+        "title": "Turlar ve etkinlikler",
+        "description": "Tarih seçin, kişi sayısını girin, birkaç adımda rezervasyon yapın."
+      },
+      "hero": {
+        "eyebrow": "Rezervasyon",
+        "title": "Turlar ve etkinlikler",
+        "titleAccent": "",
+        "lead": "Tarih seçin, kişi sayısını girin, birkaç adımda yerinizi ayırtın."
+      },
+      "empty": "Şu anda rezerve edilebilecek tur yok.",
+      "perPerson": "kişi başı",
+      "from": "başlayan fiyatlarla",
+      "date": "Tarih",
+      "adults": "Yetişkin",
+      "children": "Çocuk (2–12)",
+      "infants": "Bebek (0–2)",
+      "total": "Toplam",
+      "book": "Rezervasyon yap",
+      "duration": "Süre",
+      "includes": "Dahil olanlar",
+      "meeting": "Buluşma noktası",
+      "back": "Turlara dön",
+      "soldOut": "Bu tarihte yer kalmadı",
+      "left": "yer kaldı",
+      "startingAt": "Başlayan fiyat",
+      "perDay": "günlük",
+      "perBooking": "rezervasyon başı",
+      "packages": "Paket",
+      "pickup": "Alış tarihi",
+      "return": "Teslim tarihi",
+      "quantity": "Adet",
+      "persons": "Kişi sayısı",
+      "maxPersons": "En çok {max} kişi",
+      "groupTitle": "Grup indirimi",
+      "listPrice": "Liste fiyatı",
+      "saving": "Kazancınız",
+      "close": "Kapat",
+      "increase": "Artır",
+      "decrease": "Azalt",
+      "highlights": "Öne çıkanlar",
+      "itinerary": "Program",
+      "excludes": "Dahil olmayanlar",
+      "faq": "Sık sorulanlar",
+      "guideLanguages": "Rehberlik dilleri",
+      "details": "Bilgiler",
+      "checkIn": "Giriş",
+      "checkOut": "Çıkış",
+      "perNight": "gecelik",
+      "roomsTitle": "Oda ve pansiyon",
+      "amenities": "Olanaklar",
+      "checkInTime": "Giriş saati",
+      "checkOutTime": "Çıkış saati",
+      "location": "Konum"
+    }
+  },
+  "client": {
+    "shop": {
+      "booking": {
+        "group": "Grup indirimi",
+        "season": "Sezon farkı",
+        "early": "Erken rezervasyon indirimi",
+        "left": "yer kaldı",
+        "groupTier": "{min}+ kişi",
+        "days": "{n} gün",
+        "persons": "Kişi",
+        "adults": "Yetişkin",
+        "adultsHint": "12 yaş ve üstü",
+        "children": "Çocuk",
+        "childrenHint": "2–12 yaş",
+        "infants": "Bebek",
+        "infantsHint": "0–2 yaş",
+        "quantity": "Adet",
+        "maxPersons": "En çok {max} kişi",
+        "perPerson": "kişi başı",
+        "perDay": "günlük",
+        "perBooking": "rezervasyon başı",
+        "rooms": "Oda",
+        "roomsHint": "Kaç oda",
+        "perNight": "gecelik",
+        "nights": "{n} gece",
+        "roomFor": "{n} kişilik",
+        "childrenStayHint": "12 yaş altı",
+        "boards": {
+          "ro": "Sadece oda",
+          "bb": "Oda kahvaltı",
+          "hb": "Yarım pansiyon",
+          "fb": "Tam pansiyon",
+          "ai": "Her şey dahil"
+        }
+      },
+      "error": "İşlem yapılamadı; lütfen tekrar deneyin."
+    }
+  },
+  "blocks": {
+    "tours": {
+      "eyebrow": "Turlar",
+      "title": "Öne çıkan turlar",
+      "cta": "Tüm turlar"
+    }
+  },
+  "common": {
+    "breadcrumb": "Konum"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı"
+  }
+}

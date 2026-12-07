@@ -1,0 +1,11 @@
+{
+  "order": 10,
+  "groups": {
+    "contact": {
+      "tr": "İletişim",
+      "en": "Contact",
+      "de": "Kontakt",
+      "ar": "الاتصال"
+    }
+  }
+}

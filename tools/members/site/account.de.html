@@ -91,7 +91,8 @@
         x-text="phoneSent ? 'Weiter' : 'Code senden'">Code senden</button>
       <p class="flex flex-wrap justify-between gap-2 text-sm">
         <button type="button" class="text-primary hover:underline" x-show="phoneSent" x-cloak @click="phoneReset()">Nummer ändern</button>
-        <button type="button" class="text-primary hover:underline" @click="show('login')">Mit E-Mail anmelden</button>
+        <button type="button" class="text-primary hover:underline" x-show="phoneSent" x-cloak :disabled="busy" @click="phoneCode(true)" data-testid="account-phone-resend">Neuen Code senden</button>
+        <button type="button" class="text-primary hover:underline" @click="show('login')" data-testid="account-to-password">Mit E-Mail anmelden</button>
       </p>
     </form>
   </template>

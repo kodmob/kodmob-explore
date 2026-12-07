@@ -1,0 +1,111 @@
+{
+  "shop": {
+    "booking": {
+      "meta": {
+        "title": "الجولات والأنشطة",
+        "description": "اختر التاريخ، أدخل عدد الأشخاص واحجز في خطوات قليلة."
+      },
+      "hero": {
+        "eyebrow": "الحجز",
+        "title": "الجولات والأنشطة",
+        "titleAccent": "",
+        "lead": "اختر التاريخ، أدخل عدد الأشخاص واحجز مكانك في خطوات قليلة."
+      },
+      "empty": "لا توجد جولات متاحة للحجز حاليًا.",
+      "perPerson": "للشخص",
+      "from": "ابتداءً من",
+      "date": "التاريخ",
+      "adults": "البالغون",
+      "children": "الأطفال (2–12)",
+      "infants": "الرضّع (0–2)",
+      "total": "الإجمالي",
+      "book": "احجز الآن",
+      "duration": "المدة",
+      "includes": "يشمل",
+      "meeting": "نقطة الالتقاء",
+      "back": "العودة إلى الجولات",
+      "soldOut": "لا توجد أماكن متبقية في هذا التاريخ",
+      "left": "أماكن متبقية",
+      "startingAt": "ابتداءً من",
+      "perDay": "لليوم",
+      "perBooking": "للحجز",
+      "packages": "الباقة",
+      "pickup": "تاريخ الاستلام",
+      "return": "تاريخ الإرجاع",
+      "quantity": "الكمية",
+      "persons": "الأشخاص",
+      "maxPersons": "حتى {max} أشخاص",
+      "groupTitle": "خصم المجموعات",
+      "listPrice": "السعر الأصلي",
+      "saving": "توفيرك",
+      "close": "إغلاق",
+      "increase": "زيادة",
+      "decrease": "إنقاص",
+      "highlights": "أبرز النقاط",
+      "itinerary": "البرنامج",
+      "excludes": "لا يشمل",
+      "faq": "الأسئلة الشائعة",
+      "guideLanguages": "لغات المرشد",
+      "details": "التفاصيل",
+      "checkIn": "تسجيل الوصول",
+      "checkOut": "تسجيل المغادرة",
+      "perNight": "لليلة",
+      "roomsTitle": "الغرفة ونوع الإقامة",
+      "amenities": "المرافق",
+      "checkInTime": "وقت تسجيل الوصول",
+      "checkOutTime": "وقت تسجيل المغادرة",
+      "location": "الموقع"
+    }
+  },
+  "client": {
+    "shop": {
+      "booking": {
+        "group": "خصم المجموعات",
+        "season": "فرق الموسم",
+        "early": "خصم الحجز المبكر",
+        "left": "أماكن متبقية",
+        "groupTier": "{min}+ أشخاص",
+        "days": "عدد الأيام: {n}",
+        "persons": "الأشخاص",
+        "adults": "البالغون",
+        "adultsHint": "12 سنة فأكثر",
+        "children": "الأطفال",
+        "childrenHint": "من 2 إلى 12 سنة",
+        "infants": "الرضّع",
+        "infantsHint": "من 0 إلى 2 سنة",
+        "quantity": "الكمية",
+        "maxPersons": "حتى {max} أشخاص",
+        "perPerson": "للشخص",
+        "perDay": "لليوم",
+        "perBooking": "للحجز",
+        "rooms": "الغرف",
+        "roomsHint": "عدد الغرف",
+        "perNight": "لليلة",
+        "nights": "عدد الليالي: {n}",
+        "roomFor": "لـ {n}",
+        "childrenStayHint": "أقل من 12 سنة",
+        "boards": {
+          "ro": "غرفة فقط",
+          "bb": "مبيت وإفطار",
+          "hb": "نصف إقامة",
+          "fb": "إقامة كاملة",
+          "ai": "شامل كليًا"
+        }
+      },
+      "error": "حدث خطأ ما؛ يرجى المحاولة مرة أخرى."
+    }
+  },
+  "blocks": {
+    "tours": {
+      "eyebrow": "الجولات",
+      "title": "جولات مميزة",
+      "cta": "كل الجولات"
+    }
+  },
+  "common": {
+    "breadcrumb": "مسار التنقل"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة"
+  }
+}

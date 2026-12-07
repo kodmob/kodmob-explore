@@ -194,7 +194,9 @@
             "orgRemoveConfirm": "{name} kurumdan çıkarılsın mı?",
             "orgRemoved": "Kişi kurumdan çıkarıldı.",
             "phoneNew": "Bu numarayla üyelik yok: adınızı yazıp onaylayın, üyeliğiniz açılsın.",
-            "phoneWelcome": "Hoş geldiniz!"
+            "phoneWelcome": "Hoş geldiniz!",
+            "codeResent": "Yeni kod gönderildi; 10 dakika geçerli.",
+            "smsFailed": "SMS gönderilemedi. E-posta ve şifrenizle girin ya da biraz sonra telefonla yeniden deneyin."
         }
     }
 }

@@ -1,0 +1,28 @@
+{
+  "shop": {
+    "hotels": {
+      "meta": {
+        "title": "Hotels",
+        "description": "Choose your dates, pick your room and board, and book in a few steps."
+      },
+      "hero": {
+        "eyebrow": "Stays",
+        "title": "Hotels and guesthouses",
+        "titleAccent": "",
+        "lead": "Choose your dates, pick your room and board; see the price instantly."
+      },
+      "empty": "There are no hotels available to book right now.",
+      "back": "Back to hotels"
+    },
+    "booking": {
+      "startingAt": "From",
+      "perNight": "per night"
+    }
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb"
+  },
+  "notFound": {
+    "title": "Page not found"
+  }
+}

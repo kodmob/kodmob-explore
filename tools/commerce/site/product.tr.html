@@ -1,0 +1,56 @@
+<template x-if="$store.km.notFound">
+  <section class="container-site grid min-h-[50vh] place-items-center py-20">
+    <div class="card w-full max-w-md p-8 text-center">
+      <h1 class="h2">Sayfa bulunamadı</h1>
+      <a href="km://route/shop" class="btn btn-primary mt-6">Mağazaya dön</a>
+    </div>
+  </section>
+</template>
+
+<template x-if="$store.km.entry" data-km-ssr>
+<div x-data="{ p: $store.km.entry }">
+<article class="container-site grid gap-10 py-10 lg:grid-cols-2 lg:py-16">
+  <div class="flex flex-col gap-3">
+    <div class="overflow-hidden rounded-card">
+      <template x-if="p.cover?.src"><img :src="p.cover.src" :srcset="p.cover.srcset || false" sizes="(min-width: 1024px) 560px, 100vw" :width="p.cover.width" :height="p.cover.height" :alt="p.cover.alt || (p.title)" class="aspect-square w-full object-cover" decoding="async" fetchpriority="high"></template>
+<template x-if="!p.cover?.src"><div class="media-ph aspect-square w-full object-cover"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+
+    </div>
+    <div class="grid grid-cols-4 gap-3" x-show="p.gallery?.length">
+      <template x-for="(g, i) in p.gallery" :key="i">
+        <div class="overflow-hidden rounded-control"><template x-if="g?.src"><img :src="g.src" :srcset="g.srcset || false" sizes="140px" :width="g.width" :height="g.height" :alt="g.alt || (p.title)" class="aspect-square w-full object-cover" decoding="async" loading="lazy"></template>
+<template x-if="!g?.src"><div class="media-ph aspect-square w-full object-cover"><svg class="icon h-10 w-10" aria-hidden="true"><use href="#i-image"/></svg></div></template>
+</div>
+      </template>
+    </div>
+  </div>
+
+  <div>
+    <nav class="breadcrumb mb-6" aria-label="Konum">
+      <a href="km://route/shop">Mağaza</a><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      <span aria-current="page" x-text="p.title"><!--km:e:title--></span>
+    </nav>
+    <span class="category" x-show="p.category" x-text="p.category"></span>
+    <h1 class="display mt-3 text-[2rem] sm:text-[2.5rem]" x-text="p.title"><!--km:e:title--></h1>
+    <p class="mt-5 flex flex-wrap items-baseline gap-3">
+      <strong class="text-3xl text-ink" x-text="p.priceText" data-testid="product-price"><!--km:e:priceText--></strong>
+      <s class="text-lg text-muted" x-show="p.comparePrice" x-text="p.comparePriceText"></s>
+    </p>
+    <p class="mt-1 text-sm text-muted">KDV dahil<span x-show="p.digital"> · Dijital ürün</span></p>
+    <p class="lead mt-6" x-text="p.summary"><!--km:e:summary--></p>
+
+    <form class="mt-8 flex flex-wrap items-end gap-3" x-data="shopAdd(p.id)" @submit.prevent="add()" x-show="p.inStock">
+      <div class="field w-28">
+        <label class="field-label" for="shop-qty">Adet</label>
+        <input id="shop-qty" class="input" type="number" min="1" max="999" x-model.number="quantity">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" disabled :disabled="busy" data-testid="add-to-cart"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cart"/></svg> Sepete ekle</button>
+      <a href="km://route/cart" class="btn btn-outline btn-lg">Sepete git</a>
+    </form>
+    <p class="badge badge-neutral mt-8" x-show="!p.inStock">Tükendi</p>
+
+    <div class="prose mt-10" x-html="p.body"><!--km:h:body--></div>
+  </div>
+</article>
+</div>
+</template>

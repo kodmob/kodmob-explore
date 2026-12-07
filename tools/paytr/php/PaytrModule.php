@@ -2,9 +2,11 @@
 
 namespace KodmobTools\Paytr;
 
+use App\Core\Hooks\Boots;
+use App\Core\Hooks\ProvidesSettings;
 use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
-use App\Modules\Commerce\Payments\Payments;
+use Kodmob\Commerce\Payments\Payments;
 
 /**
  * PayTR ile kartla ödeme (topluluk paketi `paytr`, Mağaza'ya takılı: `requires: ['commerce']`). Müşteri
@@ -14,7 +16,7 @@ use App\Modules\Commerce\Payments\Payments;
  * Tümleştirme PayTR'nin herkese açık iFrame API belgelerine göre yazıldı (örnek kod kopyalanmadı). "PayTR",
  * sahibinin ticari markasıdır; Kodmob PayTR ile bağlantılı değildir.
  */
-final class PaytrModule extends Module
+final class PaytrModule extends Module implements Boots, ProvidesSettings
 {
     public const MERCHANT_ID = 'paytr.merchant_id';
 
