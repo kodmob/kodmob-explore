@@ -1,0 +1,60 @@
+{
+    "key": "orgs",
+    "label": "Kurumlar",
+    "description": "Kişiler kurumlara (oda, hastane, okul, ekip) sahip, yönetici ya da üye olarak bağlanır; davet e-postayla ya da telefonla. Kişi app'te Kurumlarım'dan katılır, kurumunu yönetir; site yönetimi Gelenler › Kurumlar'dan bütün kurumları görür. Araçlar kurumun kaydını kendi tablolarında tutar.",
+    "version": "1.0.0",
+    "kodmob": ">=6.0 <7",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Orgs",
+    "module": "OrgsModule",
+    "kind": "tool",
+    "icon": "briefcase",
+    "public": {
+        "GET v1/orgs": "Kurumlarım: oturum gerekir; yalnızca kişinin kurumları ve doğrulanmış e-postasına / telefonuna gelen davetler",
+        "POST v1/orgs": "Kurum açma: oturum, doğrulanmış e-posta, ayar orgs.mode = members; kişi başına en çok 20",
+        "POST v1/orgs/accept": "Davete katılma: oturum, doğrulanmış e-posta ya da telefon davetinkiyle aynı; anahtar tek kullanımlık, 7 gün",
+        "POST v1/orgs/decline": "Daveti reddetme: yalnızca kişinin kendi e-postasına ya da telefonuna gelen",
+        "PUT v1/orgs/{id}": "Kurumun adı: oturum, kurumun yöneticisi ya da sahibi",
+        "DELETE v1/orgs/{id}": "Kurumu silme: oturum, kurumun sahibi",
+        "POST v1/orgs/{id}/leave": "Kurumdan ayrılma: oturum, kurumun üyesi; son sahip önce sahipliği verir",
+        "GET v1/orgs/{id}/members": "Kurumun kişileri ve davetleri: oturum, kurumun yöneticisi ya da sahibi",
+        "POST v1/orgs/{id}/invites": "Davet: oturum, yönetici (yönetici daveti sahipten); kurumda en çok 100 bekleyen",
+        "DELETE v1/orgs/{id}/invites/{invite}": "Daveti geri alma: oturum, kurumun yöneticisi ya da sahibi",
+        "PUT v1/orgs/{id}/members/{user}": "Rol ve unvan: oturum; rolü sahip, üyenin unvanını yönetici değiştirir; en az bir sahip kalır",
+        "DELETE v1/orgs/{id}/members/{user}": "Kurumdan çıkarma: oturum; yönetici yalnızca üyeleri, sahip herkesi; en az bir sahip kalır"
+    },
+    "panel": [
+        {
+            "key": "orgs",
+            "path": "kurumlar",
+            "en": "organizations",
+            "label": "Kurumlar",
+            "icon": "briefcase",
+            "section": "inbox",
+            "can": "km_view_users",
+            "guide": "Kurumlar: sitedeki bütün kurumlar (oda, hastane, okul, ekip). Kurum açın, kapatın ya da silin; kurumun kişilerini, rollerini (sahip, yönetici, üye) ve davetlerini yönetin. Kurumun yöneticisi aynı işleri app'te Kurumlarım'dan yapar.",
+            "hint": "Kurumlar: açma, kapatma, kişiler ve roller, davet.",
+            "script": "panel/orgs.js",
+            "template": "panel/orgs.html"
+        }
+    ],
+    "app": [
+        {
+            "key": "orgs",
+            "path": {
+                "tr": "kurumlarim",
+                "en": "organizations"
+            },
+            "label": {
+                "tr": "Kurumlarım",
+                "en": "Organizations"
+            },
+            "icon": "briefcase",
+            "order": 20,
+            "script": "app/orgs.js",
+            "template": "app/orgs.{lang}.html"
+        }
+    ]
+}

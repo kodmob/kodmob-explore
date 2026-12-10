@@ -5,6 +5,7 @@ namespace Kodmob\Commerce\Tests;
 use App\Core\Mail\SiteMail;
 use App\Core\Modules;
 use App\Core\Security\Capability;
+use App\Core\Security\Roles;
 use App\Core\Settings\SettingsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -133,7 +134,7 @@ class CommerceTest extends TestCase
         $this->assertArrayNotHasKey('customer_email', $placed['order'], 'müşteri görünümünde iç alan yok');
         $this->assertSame(1, (int) DB::table('commerce_coupons')->value('used'), 'kupon sipariş verilince sayılır');
         // Genel bakış kartları: bu ayın siparişi ve ödeme bekleyen; son siparişlerde numarası.
-        $widgets = array_column($this->getJson('/v1/admin/dashboard', $h)->assertOk()->json('widgets'), null, 'key');
+        $widgets = array_column($this->getJson('/v1/admin/dashboard?surface=app', $h)->assertOk()->json('widgets'), null, 'key');
         $this->assertSame([1, 1], [$widgets['sales']['data']['items'][0]['value'], $widgets['sales']['data']['items'][2]['value']]);
         $this->assertStringStartsWith($number.' · Ayşe Yılmaz', $widgets['orders']['data']['items'][0]['title']);
         $this->assertSame(['Ödeme bekliyor', 'warning'], $widgets['orders']['data']['items'][0]['badge']);
@@ -182,5 +183,37 @@ class CommerceTest extends TestCase
     private function stock(int $id): int
     {
         return (int) json_decode((string) DB::table('contents')->where('id', $id)->value('data'), true)['stock'];
+    }
+
+    public function test_my_orders_in_app_by_verified_email(): void
+    {
+        // Kodmob 6.0 (K84): app › Siparişlerim. Sipariş kişiye bağlı değil: doğrulanmış e-postayla eşleşir.
+        Mail::fake();
+        $kupa = $this->product($this->admin(), 'Seramik Kupa', '149,90');
+        $add = $this->postJson('/v1/shop/cart/items', ['product' => $kupa, 'quantity' => 1])->assertOk();
+        $this->withUnencryptedCookie('km_cart', $add->getCookie('km_cart', false)->getValue());
+        $number = $this->checkout()->assertCreated()->json('order.number');
+
+        $ayse = $this->as('member', 'ayse');
+        DB::table('users')->where('username', 'ayse')->update(['email' => 'ayse@ornek.test', 'email_verified_at' => null]);
+        $this->getJson('/v1/shop/my-orders', $ayse)->assertOk()->assertJsonPath('verified', false)->assertJsonCount(0, 'items');
+        DB::table('users')->where('username', 'ayse')->update(['email_verified_at' => now()]);
+        $this->getJson('/v1/shop/my-orders', $ayse)->assertOk()->assertJsonPath('verified', true)
+            ->assertJsonPath('items.0.number', $number)->assertJsonPath('items.0.total', '199,90 ₺');
+        $mehmet = $this->as('member', 'mehmet');
+        DB::table('users')->where('username', 'mehmet')->update(['email_verified_at' => now()]);
+        $this->getJson('/v1/shop/my-orders', $mehmet)->assertOk()->assertJsonCount(0, 'items');
+        $this->getJson('/v1/shop/my-orders')->assertUnauthorized();
+        $this->assertContains('my-orders', array_column($this->getJson('/v1/extensions')->json('app'), 'key'));
+    }
+
+    public function test_app_work_page_needs_no_panel_access(): void
+    {
+        // Kodmob 6.0 (K81–K83): Siparişler app'te de açılır; uçlar yönetime giriş yetkisi istemez.
+        DB::table('roles')->insert(['slug' => 'siparis-masasi', 'label' => 'siparis-masasi', 'caps' => json_encode(['km_view_orders']), 'created_at' => now()]);
+        Roles::forget();
+        $this->getJson('/v1/admin/commerce/orders', $this->as('siparis-masasi', 'siparis-masasi'))->assertOk();
+        $pages = collect($this->getJson('/v1/extensions')->json('pages'))->where('tool', 'commerce')->where('surface', 'app');
+        $this->assertNotEmpty($pages->all());
     }
 }

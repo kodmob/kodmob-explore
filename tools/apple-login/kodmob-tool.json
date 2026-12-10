@@ -1,0 +1,18 @@
+{
+    "key": "apple-login",
+    "label": "Apple ile giriş",
+    "description": "Giriş ve kayıt sayfasında \"Apple ile devam et\" (Sign in with Apple); kişi Hesabım › Giriş yöntemleri'nden Apple hesabını bağlar ya da kaldırır. Sistem Ayarları › Üyelik'te Services ID, Team ID, Key ID ve özel anahtar girilince görünür (https gerekir).",
+    "version": "1.0.0",
+    "kodmob": ">=6.0 <7",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\AppleLogin",
+    "module": "AppleLoginModule",
+    "kind": "tool",
+    "icon": "apple",
+    "public": {
+        "GET v1/auth/apple": "Apple ile giriş başlangıcı: durum çerezde (SameSite=None) ve önbellekte (Account\\ExternalLogin); ayar yoksa giriş sayfasına döner",
+        "POST v1/auth/apple/callback": "Apple dönüşü (form_post): durum eşleşmesi, kimlik jetonunun kitlesi, vereni ve e-postanın doğrulanmışlığı; giriş sayfasına tek kullanımlık anahtarla"
+    }
+}

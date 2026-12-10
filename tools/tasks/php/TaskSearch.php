@@ -5,7 +5,7 @@ namespace Kodmob\Tasks;
 use App\Core\Search\SearchHit;
 use App\Core\Search\SearchProvider;
 use App\Core\Search\SearchQuery;
-use App\Core\Support\PanelUrl;
+use App\Modules\Account\AppUrl;
 use App\Modules\Auth\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -45,7 +45,7 @@ final class TaskSearch implements SearchProvider
             (int) $r->id,
             (string) $r->title,
             $r->due_at ? 'Teslim '.substr((string) $r->due_at, 0, 10) : '',
-            PanelUrl::to('tasks', ['id' => (int) $r->id]),
+            AppUrl::to('tasks', id: (int) $r->id),
             $r->status === 'done' ? '' : (Tasks::STATUSES[$r->status] ?? ''),
         ))->all();
     }

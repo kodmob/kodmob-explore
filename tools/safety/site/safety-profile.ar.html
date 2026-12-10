@@ -1,0 +1,20 @@
+<div class="contents" x-data="safetyProfile" data-login="km://route/authLogin" x-show="$store.km.profile">
+  <button type="button" class="btn btn-ghost btn-sm" @click="toggleBlock()" :aria-pressed="blocked ? 'true' : 'false'" :disabled="busy" data-testid="profile-block">
+    <span x-show="!blocked">حظر</span><span x-show="blocked" x-cloak>إلغاء الحظر</span>
+  </button>
+  <button type="button" class="btn btn-ghost btn-sm" @click="startReport()" :disabled="busy" data-testid="profile-report">إبلاغ</button>
+  <template x-if="report">
+    <form class="card card-body flex basis-full flex-col gap-2" @submit.prevent="sendReport()" data-testid="profile-report-form">
+      <p class="text-sm font-medium text-ink">لماذا تبلغ عن هذا؟</p>
+      <select class="input" x-model="report.reason">
+        <option value="spam">رسائل مزعجة / إعلان</option>
+        <option value="abuse">إساءة أو تحرش</option>
+        <option value="inappropriate">محتوى غير لائق</option>
+        <option value="other">أخرى</option>
+      </select>
+      <textarea class="input" rows="2" maxlength="500" x-model="report.note" placeholder="ملاحظة اختيارية"></textarea>
+      <div class="flex gap-2"><button type="submit" class="btn btn-secondary btn-sm" :disabled="busy">إرسال البلاغ</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="report = null">إلغاء</button></div>
+    </form>
+  </template>
+</div>

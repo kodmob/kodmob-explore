@@ -15,6 +15,7 @@ use Kodmob\Booking\BookingsController;
 Route::get('shop/bookings/{tour}/availability', [BookingsController::class, 'availability'])->whereNumber('tour')->middleware('throttle:60,1');
 Route::post('shop/bookings/quote', [BookingsController::class, 'quote'])->middleware('throttle:60,1');
 
-Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel', 'cap:'.BookingModule::VIEW_BOOKINGS])->group(function () {
+// Kodmob 6.0 (K81–K83): sayfa app'te de açılır; yönetime giriş yetkisi aranmaz, her uç kendi yetkisini ister.
+Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:'.BookingModule::VIEW_BOOKINGS])->group(function () {
     Route::get('admin/commerce/bookings', [BookingsController::class, 'index']);
 });

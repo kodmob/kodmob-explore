@@ -23,7 +23,7 @@ use App\Core\Records\RecordKinds;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Settings\SettingsService;
 use App\Core\Support\Clock;
-use App\Core\Support\PanelUrl;
+use App\Modules\Account\AppUrl;
 use App\Modules\Notifications\NotificationService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -80,7 +80,7 @@ final class BriefsModule extends Module implements Boots, ProvidesAiOverview, Pr
                 'brief.received',
                 'Yeni talep: '.($p['name'] ?? 'Ziyaretçi'),
                 trim(($p['company'] ?? '').($services ? ' · '.$services : ''), ' ·'),
-                PanelUrl::to('briefs', ['id' => $event->subjectId]),
+                AppUrl::to('briefs', id: $event->subjectId),
                 'success',
                 ['brief_id' => $event->subjectId]
             );
@@ -131,7 +131,7 @@ final class BriefsModule extends Module implements Boots, ProvidesAiOverview, Pr
     public function widgets(): array
     {
         return [
-            ['key' => 'briefs', 'label' => 'Talepler', 'icon' => 'inbox', 'type' => 'list', 'size' => 'md', 'order' => 30, 'can' => self::VIEW,
+            ['key' => 'briefs', 'surface' => 'app', 'label' => 'Talepler', 'icon' => 'inbox', 'type' => 'list', 'size' => 'md', 'order' => 30, 'can' => self::VIEW,
                 'link' => ['route' => 'briefs', 'label' => 'Tümü'], 'description' => 'Son gelen talepler ve okunmayı bekleyenler.',
                 'data' => static function () {
                     $repo = new BriefRepository;

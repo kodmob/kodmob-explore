@@ -1,0 +1,58 @@
+{
+    "key": "safety",
+    "label": "Engelleme ve şikâyet",
+    "description": "Kişi istemediği kişiyi engeller, uygunsuz içeriği ya da profili şikâyet eder; site yönetimi Gelenler › Şikâyetler'den karar verir (gerek yok, içeriği kaldır, kişiyi kapat). Mesajlar ve Sosyal gibi araçlar engeli ve şikâyeti buradan kullanır.",
+    "version": "1.0.0",
+    "kodmob": ">=6.0 <7",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\Safety",
+    "module": "SafetyModule",
+    "kind": "tool",
+    "icon": "shield-check",
+    "public": {
+        "GET v1/blocks": "Engellediklerim: oturum gerekir; yalnızca kişinin kendi engelledikleri",
+        "POST v1/blocks": "Engelleme: oturum; kullanıcı adıyla, kendini engelleyemez",
+        "DELETE v1/blocks/{username}": "Engeli kaldırma: oturum; yalnızca kişinin kendi engeli",
+        "POST v1/reports": "Şikâyet: oturum; konuyu görebildiği içerik, kişi başına günde en çok 20, aynı konuya tek açık şikâyet"
+    },
+    "panel": [
+        {
+            "key": "safety",
+            "path": "sikayetler",
+            "en": "reports",
+            "label": "Şikâyetler",
+            "icon": "alert",
+            "section": "inbox",
+            "can": "km_moderate_reports",
+            "guide": "Kişilerin şikâyet ettiği profiller ve içerikler (araçlar açıkken mesaj, gönderi, yorum). Yalnızca şikâyet edilen metni, şikâyet anındaki haliyle görürsünüz; içeriği kaldırın, gerek yoksa kapatın ya da kişiyi kapatın.",
+            "hint": "Şikâyetler: profil, mesaj, gönderi; içeriği kaldırma, kişiyi kapatma.",
+            "script": "panel/safety.js",
+            "template": "panel/safety.html"
+        }
+    ],
+    "site": {
+        "slots": {
+            "profile.actions": "safety-profile"
+        }
+    },
+    "app": [
+        {
+            "key": "safety",
+            "path": {
+                "tr": "hesabim/engellediklerim",
+                "en": "account/blocked"
+            },
+            "label": {
+                "tr": "Engellediklerim",
+                "en": "Blocked"
+            },
+            "icon": "ban",
+            "section": "account",
+            "order": 60,
+            "script": "app/safety.js",
+            "template": "app/safety.{lang}.html"
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "km_m_1ba48aa3": "Apple Team ID",
+    "km_m_3377674c": "Sign in with Apple",
+    "km_m_5584c3fe": "For Sign in with Apple (Apple Developer › Identifiers › Services IDs; e.g. com.example.signin). Return address: <site>/api/v1/auth/apple/callback (https). Shown on the sign-in page when all four fields are filled.",
+    "km_m_6cffd5f6": "Apple private key (.p8)",
+    "km_m_7c5320f5": "Contents of the downloaded .p8 file (PEM: starts with the \"BEGIN PRIVATE KEY\" line); stored sealed and never shown again.",
+    "km_m_7fa4d5c9": "Apple Key ID",
+    "km_m_9d7b1e42": "ID of the key authorised for \"Sign in with Apple\" (Keys).",
+    "km_m_a1bf0f6e": "The 10-character team ID of your Apple Developer account.",
+    "km_m_b4d93719": "\"Continue with Apple\" (Sign in with Apple) on the sign-in and sign-up page; people link or remove their Apple account in My account › Sign-in methods. Shown once Services ID, Team ID, Key ID and private key are entered in System settings › Membership (https required).",
+    "km_m_d55929f3": "Apple Services ID",
+    "km_m_dd9553a5": "Membership"
+}

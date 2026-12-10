@@ -1,0 +1,20 @@
+<div class="pn-page" x-data="kmMyOrders" data-testid="app-my-orders">
+  <section class="card pn-group-card">
+    <h3 class="pn-group-title">Siparişlerim</h3>
+    <p class="text-sm text-warning" x-show="!loading && !verified" x-cloak>Siparişlerinizi görmek için önce e-posta adresinizi doğrulayın (Hesabım).</p>
+    <p class="text-sm text-muted" x-show="loading">Yükleniyor…</p>
+    <p class="text-sm text-muted" x-show="!loading && verified && !items.length" x-cloak data-testid="my-orders-empty">Bu e-posta adresiyle verilmiş sipariş yok.</p>
+    <ul class="divide-y divide-line" x-show="items.length" x-cloak>
+      <template x-for="o in items" :key="o.number">
+        <li class="flex flex-wrap items-center gap-3 py-2" data-testid="my-order">
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-ink" x-text="o.number"></p>
+            <p class="text-xs text-muted" x-text="o.date"></p>
+          </div>
+          <span class="badge badge-neutral" x-text="o.statusLabel"></span>
+          <span class="text-sm font-semibold text-ink" x-text="o.total"></span>
+        </li>
+      </template>
+    </ul>
+  </section>
+</div>

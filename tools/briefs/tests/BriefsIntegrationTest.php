@@ -3,9 +3,11 @@
 namespace Kodmob\Briefs\Tests;
 
 use App\Core\Mail\SiteMail;
+use App\Core\Security\Roles;
 use App\Core\Support\Clock;
 use App\Core\Support\PanelUrl;
 use App\Core\Support\SiteManifest;
+use App\Modules\Account\AppUrl;
 use App\Modules\Auth\Models\User;
 use App\Modules\Jarvis\Skills\SkillRegistry;
 use App\Modules\Notifications\NotificationService;
@@ -55,10 +57,10 @@ class BriefsIntegrationTest extends TestCase
     {
         $admin = $this->admin();
         (new NotificationService)->create($this->userId('yonetici'), 'brief.received', 'Yeni talep: Ayşe');
-        $this->assertContains('briefs', array_column($this->getJson('/v1/admin/dashboard', $admin)->assertOk()->json('widgets'), 'key'));
+        $this->assertContains('briefs', array_column($this->getJson('/v1/admin/dashboard?surface=app', $admin)->assertOk()->json('widgets'), 'key'));
         // Yazar talepleri görmez: kart da yok (kişisel veri).
-        $this->assertNotContains('briefs', array_column($this->getJson('/v1/admin/dashboard', $this->as('author'))->json('widgets') ?? [], 'key'));
-        $this->putJson('/v1/me/dashboard', ['items' => [['key' => 'briefs', 'size' => 'lg']]], $admin)->assertOk()->assertJsonPath('layout.0.key', 'briefs');
+        $this->assertNotContains('briefs', array_column($this->getJson('/v1/admin/dashboard?surface=app', $this->as('author'))->json('widgets') ?? [], 'key'));
+        $this->putJson('/v1/me/dashboard?surface=app', ['items' => [['key' => 'briefs', 'size' => 'lg']]], $admin)->assertOk()->assertJsonPath('layout.0.key', 'briefs');
     }
 
     public function test_brief_mails_use_the_site_template(): void
@@ -77,7 +79,9 @@ class BriefsIntegrationTest extends TestCase
     public function test_panel_url_and_role_menu(): void
     {
         PanelUrl::flush();
-        $this->assertSame('https://kodmob.test/panel/talepler/12', PanelUrl::absolute('briefs', ['id' => 12]));
+        $this->assertSame('https://kodmob.test/yonetim/talepler/12', PanelUrl::absolute('briefs', ['id' => 12]));
+        // 6.0 (5a): bağlantılar app'in Talepler sayfasına.
+        $this->assertSame('https://kodmob.test/app/talepler/12', AppUrl::absolute('briefs', id: 12));
         $this->putJson('/v1/roles/sales/menu', ['groups' => [['label' => 'Satış', 'items' => ['#/briefs', 'domains', 'briefs']]]], $this->admin())
             ->assertOk()->assertJsonPath('menu.0.items', ['briefs', 'domains']);
     }
@@ -91,6 +95,23 @@ class BriefsIntegrationTest extends TestCase
         $this->postJson('/v1/records/hide', ['type' => 'brief', 'id' => $id], $admin)->assertOk()->assertJsonPath('permanent', true);
         $this->assertSame(0, DB::table('briefs')->count());
         $this->postJson('/v1/records/restore', ['type' => 'brief', 'id' => $id], $admin)->assertStatus(409);
+    }
+
+    public function test_app_work_page_needs_no_panel_access(): void
+    {
+        // Kodmob 6.0 (K81–K83): sayfa app'te de açılır; uçlar yönetime giriş yetkisi istemez, her biri kendi yetkisini.
+        $id = $this->submit();
+        DB::table('roles')->insert(['slug' => 'talep-masasi', 'label' => 'Talep masası', 'caps' => json_encode(['km_view_briefs', 'km_manage_briefs', 'km_delete_briefs']), 'created_at' => Clock::now()]);
+        Roles::forget();
+        $desk = $this->as('talep-masasi', 'masa');
+        $this->getJson('/v1/admin/overview', $desk)->assertForbidden();
+        $this->getJson('/v1/briefs', $desk)->assertOk()->assertJsonPath('items.0.id', $id);
+        $this->getJson("/v1/admin/briefs/$id", $desk)->assertOk();
+        $this->postJson("/v1/admin/briefs/$id/status", ['status' => 'read'], $desk)->assertOk();
+        $this->getJson("/v1/records/plan?type=brief&id=$id", $desk)->assertOk();
+        $this->postJson('/v1/records/hide', ['type' => 'brief', 'id' => $id], $desk)->assertOk();
+        $page = collect($this->getJson('/v1/extensions')->json('pages'))->firstWhere('key', 'briefs');
+        $this->assertSame('app', $page['surface']);
     }
 
     public function test_briefs_are_found_by_permission(): void

@@ -1,0 +1,24 @@
+{
+    "profile": {
+        "block": "Engelle",
+        "unblock": "Engeli kaldır",
+        "report": "Şikâyet et",
+        "reportTitle": "Neden şikâyet ediyorsunuz?",
+        "reasons": {
+            "spam": "İstenmeyen / reklam",
+            "abuse": "Hakaret ya da taciz",
+            "inappropriate": "Uygunsuz içerik",
+            "other": "Diğer"
+        },
+        "reportNote": "İsteğe bağlı açıklama",
+        "reportSend": "Şikâyet gönder",
+        "cancel": "Vazgeç"
+    },
+    "client": {
+        "safety": {
+            "blocked": "Engellendi: size yazamaz, gönderileriniz ona görünmez.",
+            "unblocked": "Engel kaldırıldı.",
+            "reported": "Şikâyetiniz iletildi; teşekkürler."
+        }
+    }
+}

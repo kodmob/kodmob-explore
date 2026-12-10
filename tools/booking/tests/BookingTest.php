@@ -3,6 +3,7 @@
 namespace Kodmob\Booking\Tests;
 
 use App\Core\Modules;
+use App\Core\Security\Roles;
 use App\Core\Settings\SettingsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -111,5 +112,15 @@ class BookingTest extends TestCase
         $this->putJson('/v1/system/tools/commerce', ['enabled' => false], $h)->assertOk();
         $this->assertNotContains('booking', Modules::keys());
         $this->getJson('/v1/shop/bookings/1/availability')->assertNotFound();
+    }
+
+    public function test_app_work_page_needs_no_panel_access(): void
+    {
+        // Kodmob 6.0 (K81–K83): Rezervasyonlar app'te de açılır; uçlar yönetime giriş yetkisi istemez.
+        DB::table('roles')->insert(['slug' => 'rezervasyon-masasi', 'label' => 'rezervasyon-masasi', 'caps' => json_encode(['km_view_bookings']), 'created_at' => now()]);
+        Roles::forget();
+        $this->getJson('/v1/admin/commerce/bookings', $this->as('rezervasyon-masasi', 'rezervasyon-masasi'))->assertOk();
+        $pages = collect($this->getJson('/v1/extensions')->json('pages'))->where('tool', 'booking')->where('surface', 'app');
+        $this->assertNotEmpty($pages->all());
     }
 }

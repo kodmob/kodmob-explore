@@ -1,0 +1,20 @@
+<div class="contents" x-data="safetyProfile" data-login="km://route/authLogin" x-show="$store.km.profile">
+  <button type="button" class="btn btn-ghost btn-sm" @click="toggleBlock()" :aria-pressed="blocked ? 'true' : 'false'" :disabled="busy" data-testid="profile-block">
+    <span x-show="!blocked">Blockieren</span><span x-show="blocked" x-cloak>Blockierung aufheben</span>
+  </button>
+  <button type="button" class="btn btn-ghost btn-sm" @click="startReport()" :disabled="busy" data-testid="profile-report">Melden</button>
+  <template x-if="report">
+    <form class="card card-body flex basis-full flex-col gap-2" @submit.prevent="sendReport()" data-testid="profile-report-form">
+      <p class="text-sm font-medium text-ink">Warum meldest du das?</p>
+      <select class="input" x-model="report.reason">
+        <option value="spam">Spam / Werbung</option>
+        <option value="abuse">Beleidigung oder Belästigung</option>
+        <option value="inappropriate">Unangemessener Inhalt</option>
+        <option value="other">Sonstiges</option>
+      </select>
+      <textarea class="input" rows="2" maxlength="500" x-model="report.note" placeholder="Optionale Anmerkung"></textarea>
+      <div class="flex gap-2"><button type="submit" class="btn btn-secondary btn-sm" :disabled="busy">Meldung senden</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="report = null">Abbrechen</button></div>
+    </form>
+  </template>
+</div>

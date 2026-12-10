@@ -1,0 +1,21 @@
+{
+    "key": "sms-login",
+    "label": "SMS ile giriş",
+    "description": "Giriş sayfasında \"Telefonla gir\": numaraya gelen 6 haneli kodla giriş; kayıt açıksa telefonla hesap açılır (ad ve onay; e-posta ve şifre sonra Hesabım'dan). SMS aracına ve ayarlı bir sağlayıcıya bağlı.",
+    "version": "1.0.0",
+    "kodmob": ">=6.0 <7",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\SmsLogin",
+    "module": "SmsLoginModule",
+    "kind": "tool",
+    "icon": "smartphone",
+    "requires": [
+        "sms"
+    ],
+    "public": {
+        "POST v1/auth/sms/start": "Telefonla giriş kodu: numaranın kayıtlı olup olmadığı söylenmez; numara başına saatte 3, ağ başına saatte 30 kod (SmsLogin)",
+        "POST v1/auth/sms/enter": "SMS koduyla giriş ya da kayıt: kod numaraya bağlı, 10 dakika, numara başına 5 deneme; yeni kişide ad ve onay, kayıt ayarına göre (SmsLogin)"
+    }
+}

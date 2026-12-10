@@ -10,6 +10,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Kodmob\Commerce\CommerceModule;
+use Kodmob\Commerce\Http\MyOrdersController;
 use Kodmob\Commerce\Http\OrdersController;
 use Kodmob\Commerce\Http\ShopController;
 
@@ -25,7 +26,11 @@ Route::prefix('shop')->group(function () {
     Route::post('orders/{number}/pay', [ShopController::class, 'pay'])->where('number', '[A-Z0-9-]{3,30}')->middleware('throttle:10,1');
 });
 
-Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel'])->prefix('admin/commerce')->group(function () {
+// App › Siparişlerim (Kodmob 6.0, K84): oturumu olan kişinin doğrulanmış e-postasıyla verilmiş siparişleri.
+Route::middleware(['auth.jwt', 'two_factor', 'activity'])->get('shop/my-orders', [MyOrdersController::class, 'index'])->middleware('throttle:60,1');
+
+// Kodmob 6.0 (K81–K83): sayfa app'te de açılır; yönetime giriş yetkisi aranmaz, her uç kendi yetkisini ister.
+Route::middleware(['auth.jwt', 'two_factor', 'activity'])->prefix('admin/commerce')->group(function () {
     Route::get('orders', [OrdersController::class, 'index'])->middleware('cap:'.CommerceModule::VIEW_ORDERS);
     Route::get('orders/{id}', [OrdersController::class, 'show'])->whereNumber('id')->middleware('cap:'.CommerceModule::VIEW_ORDERS);
     Route::post('orders/{id}/status', [OrdersController::class, 'status'])->whereNumber('id')->middleware('cap:'.CommerceModule::MANAGE_ORDERS)->name('commerce.order_status');

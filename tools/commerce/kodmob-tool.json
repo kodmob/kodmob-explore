@@ -2,8 +2,8 @@
   "key": "commerce",
   "label": "Mağaza",
   "description": "Ürünler, sepet, ödeme adımı, siparişler ve kuponlar; havale ve kapıda ödeme. Online ödeme (Stripe, PayTR) ve Rezervasyon ona takılan paketler.",
-  "version": "1.0.0",
-  "kodmob": ">=5.0 <6",
+  "version": "2.0.0",
+  "kodmob": ">=6.0 <7",
   "author": "Kodmob",
   "license": "MIT",
   "homepage": "https://kodmob.com",
@@ -19,7 +19,8 @@
     "POST v1/shop/cart/coupon": "kupon (throttle)",
     "POST v1/shop/checkout": "sipariş verme; fiyat ve stok sunucuda (throttle)",
     "GET v1/shop/orders/{number}": "müşterinin siparişi; numara + bağlantı anahtarı (throttle)",
-    "POST v1/shop/orders/{number}/pay": "online ödemeyi yeniden başlatma; numara + bağlantı anahtarı (throttle)"
+    "POST v1/shop/orders/{number}/pay": "online ödemeyi yeniden başlatma; numara + bağlantı anahtarı (throttle)",
+    "GET v1/shop/my-orders": "app › Siparişlerim: oturumu olan kişinin doğrulanmış e-postasıyla verilmiş siparişleri"
   },
   "types": {
     "products": {
@@ -144,14 +145,28 @@
       }
     ]
   },
+  "app": [
+    {
+      "key": "my-orders",
+      "path": { "tr": "siparislerim", "en": "my-orders" },
+      "label": { "tr": "Siparişlerim", "en": "My orders" },
+      "icon": "cart",
+      "order": 30,
+      "can": "verified",
+      "script": "app/my-orders.js",
+      "template": "app/my-orders.{lang}.html"
+    }
+  ],
   "panel": [
     {
       "key": "commerce-orders",
       "path": "siparisler/:id?",
+      "en": "orders/:id?",
       "label": "Siparişler",
       "icon": "cart",
       "section": "inbox",
       "can": "km_view_orders",
+      "surface": "app",
       "guide": "Mağazanın siparişleri: ödeme bekleyen, hazırlanan, kargodaki. Siparişi açınca müşteri, adres ve ürünler; durumu değiştirince müşteriye e-posta gider.",
       "hint": "Gelen siparişler: ödeme bekleyen, hazırlanan, kargodaki; durum değiştirme.",
       "script": "panel/commerce-orders.js",

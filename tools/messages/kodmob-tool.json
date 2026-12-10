@@ -1,9 +1,9 @@
 {
     "key": "messages",
     "label": "Mesajlar",
-    "description": "Üyeler birbirine mesaj yazar: Hesabım › Mesajlar, profilde \"Mesaj gönder\"; okundu, sohbeti silme, engelleme ve şikâyet (panelde Gelenler › Şikâyetler). Site üyeliği'ne takılı.",
-    "version": "2.0.0",
-    "kodmob": ">=5.0 <6",
+    "description": "Kişiler birbirine mesaj yazar: app'te Mesajlar; okundu, sohbeti silme. Engelleme ve şikâyet paketi kuruluysa engel ve mesaj şikâyeti (yönetimde Gelenler › Şikâyetler).",
+    "version": "3.0.0",
+    "kodmob": ">=6.0 <7",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
     "homepage": "https://kodmob.com",
@@ -11,35 +11,35 @@
     "module": "MessagesModule",
     "kind": "tool",
     "icon": "message",
-    "requires": [
-        "members"
-    ],
     "public": {
-        "GET v1/members/messages": "Konuşmalarım: oturum gerekir; yalnızca üyenin olduğu konuşmalar (messages aracı)",
-        "GET v1/members/messages/unread": "Okunmamış konuşma sayısı: oturum gerekir",
-        "POST v1/members/messages": "Yeni konuşma: oturum, doğrulanmış e-posta, engel yok; saatte 30 mesaj, günde 10 yeni konuşma",
-        "GET v1/members/messages/{id}": "Konuşmanın mesajları: oturum gerekir; üye konuşmada değilse 404",
-        "POST v1/members/messages/{id}": "Konuşmaya yazma: oturum, doğrulanmış e-posta, engel yok; saatte 30 mesaj",
-        "DELETE v1/members/messages/{id}": "Sohbeti silme: oturum gerekir; yalnızca kendi görünümü"
+        "GET v1/messages": "Konuşmalarım: oturum gerekir; yalnızca kişinin olduğu konuşmalar (messages aracı)",
+        "GET v1/messages/unread": "Okunmamış konuşma sayısı: oturum gerekir",
+        "POST v1/messages": "Yeni konuşma: oturum, doğrulanmış e-posta ya da telefon, engel yok; saatte 30 mesaj, günde 10 yeni konuşma",
+        "GET v1/messages/{id}": "Konuşmanın mesajları: oturum gerekir; kişi konuşmada değilse 404",
+        "POST v1/messages/{id}": "Konuşmaya yazma: oturum, doğrulanmış e-posta ya da telefon, engel yok; saatte 30 mesaj",
+        "DELETE v1/messages/{id}": "Sohbeti silme: oturum gerekir; yalnızca kendi görünümü"
     },
     "site": {
         "routes": [],
         "slots": {
-            "member.actions": "messages-member"
+            "profile.actions": "messages-profile"
         }
     },
-    "account": [
+    "app": [
         {
             "key": "messages",
-            "page": "messages-account",
+            "path": {
+                "tr": "mesajlar",
+                "en": "messages"
+            },
             "label": {
                 "tr": "Mesajlar",
-                "en": "Messages",
-                "de": "Nachrichten"
+                "en": "Messages"
             },
-            "icon": "chat",
-            "can": "member",
-            "order": 25
+            "icon": "message",
+            "order": 30,
+            "script": "app/messages.js",
+            "template": "app/messages.{lang}.html"
         }
     ]
 }

@@ -283,8 +283,8 @@ class NewsletterTest extends TestCase
     /** Modülün sözleşmesi: panel sayfasının adresi (sekmesiyle), sitedeki sayfası (genel kabukta) ve bloğu tanımdan. */
     public function test_panel_page_site_page_and_block_come_from_the_module(): void
     {
-        $this->assertSame('/panel/bulten/aboneler', PanelUrl::to('newsletter', ['tab' => 'subscribers']));
-        $this->assertSame('/panel/bulten', PanelUrl::to('newsletter'));
+        $this->assertSame('/yonetim/bulten/aboneler', PanelUrl::to('newsletter', ['tab' => 'subscribers']));
+        $this->assertSame('/yonetim/bulten', PanelUrl::to('newsletter'));
         $block = BlockLibrary::block('newsletter');
         $this->assertSame(['newsletter', 'Bülten'], [$block['module'], $block['defaults']['i18n']['tr']['eyebrow']]);
 

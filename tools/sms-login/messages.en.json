@@ -1,0 +1,15 @@
+{
+    "km_m_0282b0d3": "Enter your name.",
+    "km_m_17c3a4da": "There is no account with this number: to create one, type your name and confirm.",
+    "km_m_3a5d3416": "\"Sign in with phone\" on the sign-in page: sign in with the 6-digit code sent to the number; if sign-up is open, an account is created by phone (name and consent; email and password later in My account). Needs the SMS tool and a configured provider.",
+    "km_m_5bfdd05e": "Sign-in by SMS is off on this site.",
+    "km_m_712552be": "Enter the code sent to your number.",
+    "km_m_7ec13b46": "The code is wrong or has expired. Request a new code.",
+    "km_m_93d5caff": "Codes were requested too often. Try again in an hour.",
+    "km_m_a1790119": "Tick the box to sign up.",
+    "km_m_a4adc58e": "There is no account with this number and sign-up is closed on this site.",
+    "km_m_ac6c5a2f": "Enter the phone number with the country code, e.g. +90 532 000 00 00.",
+    "km_m_acc4b48e": "Sign in by SMS",
+    "km_m_eb026215": "Code sent. Enter the 6-digit code sent to your number.",
+    "km_m_fdc200bd": "{site} verification code: {code}. Valid for {count} minutes. Do not share it."
+}

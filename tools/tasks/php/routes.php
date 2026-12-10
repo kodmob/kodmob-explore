@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 use Kodmob\Tasks\TasksController;
 use Kodmob\Tasks\TasksModule;
 
-Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel', 'cap:'.TasksModule::USE])->prefix('admin/tasks')->group(function () {
+// Kodmob 6.0 (K81–K83): sayfa app'te de açılır; yönetime giriş yetkisi aranmaz, her uç kendi yetkisini ister.
+Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:'.TasksModule::USE])->prefix('admin/tasks')->group(function () {
     Route::get('/', [TasksController::class, 'index']);
     Route::get('options', [TasksController::class, 'options']);
     Route::get('map', [TasksController::class, 'map']);

@@ -1,0 +1,27 @@
+<div class="pn-page" x-data="kmBlocked" data-testid="app-blocked">
+  <section class="card pn-group-card">
+    <h3 class="pn-group-title">Engellediklerim</h3>
+    <p class="text-sm text-ink-2">Engellediğiniz kişi size mesaj yazamaz, gönderilerinize yorum yapamaz; siz de ona yazamazsınız. Kendisine haber verilmez.</p>
+    <template x-if="!loaded"><div class="space-y-2"><span class="skeleton block h-5 w-64"></span><span class="skeleton block h-5 w-48"></span></div></template>
+    <p class="text-sm text-muted" x-show="loaded && !items.length" x-cloak>Kimseyi engellemediniz.</p>
+    <ul class="divide-y divide-line" x-show="items.length" data-testid="blocked-list">
+      <template x-for="p in items" :key="p.username">
+        <li class="flex items-center gap-3 py-2" :data-person="p.username">
+          <template x-if="p.avatar"><img :src="p.avatar" alt="" class="size-9 rounded-full object-cover"></template>
+          <template x-if="!p.avatar"><span class="flex size-9 items-center justify-center rounded-full bg-surface-subtle text-sm font-semibold text-ink-2" x-text="p.name.slice(0, 2).toUpperCase()"></span></template>
+          <span class="min-w-0 flex-1"><span class="block truncate font-medium text-ink" x-text="p.name"></span><span class="block truncate text-xs text-muted" x-text="'@' + p.username"></span></span>
+          <button type="button" class="btn btn-secondary btn-sm" @click="unblock(p)" :disabled="busy" data-testid="blocked-unblock">Engeli kaldır</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  <form class="card pn-group-card" @submit.prevent="block()" data-testid="blocked-form">
+    <h3 class="pn-group-title">Kişi engelle</h3>
+    <label class="field"><span class="field-label">Kullanıcı adı</span>
+      <input class="input" x-model="username" maxlength="41" placeholder="@kullaniciadi" autocomplete="off" required :aria-invalid="!!errors.username" data-testid="blocked-username">
+      <span class="field-help">Profilinde ya da mesajlarda görünen @ ile başlayan ad.</span>
+      <span class="field-error" x-show="errors.username" x-text="errors.username"></span></label>
+    <div><button type="submit" class="btn btn-primary btn-sm" :disabled="busy">Engelle</button></div>
+  </form>
+</div>

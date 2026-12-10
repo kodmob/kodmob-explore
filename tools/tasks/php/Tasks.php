@@ -7,9 +7,9 @@ use App\Core\Exceptions\NotFoundException;
 use App\Core\Exceptions\ValidationException;
 use App\Core\Storage\Attachments;
 use App\Core\Support\Clock;
-use App\Core\Support\PanelUrl;
 use App\Core\Support\Text;
 use App\Core\Support\UserNames;
+use App\Modules\Account\AppUrl;
 use App\Modules\Auth\Models\User;
 use App\Modules\Notifications\NotificationService;
 use Illuminate\Database\Query\Builder;
@@ -381,7 +381,7 @@ final class Tasks
         $to = $task['assignee_id'] ?? $task['created_by'];
         if ($to && $to !== (int) $this->user->id) {
             (new NotificationService)->create($to, $approve ? 'task.approved' : 'task.rejected',
-                ($approve ? 'Görev onaylandı: ' : 'Görev geri gönderildi: ').$task['title'], $note, PanelUrl::to('tasks', ['id' => $id]), $approve ? 'success' : 'warning', ['task_id' => $id]);
+                ($approve ? 'Görev onaylandı: ' : 'Görev geri gönderildi: ').$task['title'], $note, AppUrl::to('tasks', id: $id), $approve ? 'success' : 'warning', ['task_id' => $id]);
         }
 
         return $this->get($id);
@@ -424,7 +424,7 @@ final class Tasks
         // Görevin diğer tarafına (atanan / açan) bildirim.
         foreach (array_unique(array_filter([$task['assignee_id'], $task['created_by']])) as $to) {
             if ($to !== (int) $this->user->id) {
-                (new NotificationService)->create($to, 'task.commented', 'Göreve yorum: '.$task['title'], mb_substr($body, 0, 140), PanelUrl::to('tasks', ['id' => $id]), 'primary', ['task_id' => $id]);
+                (new NotificationService)->create($to, 'task.commented', 'Göreve yorum: '.$task['title'], mb_substr($body, 0, 140), AppUrl::to('tasks', id: $id), 'primary', ['task_id' => $id]);
             }
         }
 
@@ -466,7 +466,7 @@ final class Tasks
             return;
         }
         $due = $task['due_at'] ? ' · teslim '.substr((string) $task['due_at'], 0, 10) : '';
-        (new NotificationService)->create($to, 'task.assigned', 'Size görev atandı: '.$task['title'], ($this->user->display_name ?: $this->user->username).$due, PanelUrl::to('tasks', ['id' => $id]), 'primary', ['task_id' => $id]);
+        (new NotificationService)->create($to, 'task.assigned', 'Size görev atandı: '.$task['title'], ($this->user->display_name ?: $this->user->username).$due, AppUrl::to('tasks', id: $id), 'primary', ['task_id' => $id]);
     }
 
     /** Onay isteği: onaylayan seçiliyse ona, değilse onay yetkisi olanlara. */
@@ -475,7 +475,7 @@ final class Tasks
         $task = $this->get($id);
         $title = 'Onay bekliyor: '.$task['title'];
         $by = $this->user->display_name ?: $this->user->username;
-        $url = PanelUrl::to('tasks-approvals');
+        $url = AppUrl::to('tasks-approvals');
         if ($task['approver_id'] !== null) {
             if ($task['approver_id'] !== (int) $this->user->id) {
                 (new NotificationService)->create($task['approver_id'], 'task.review', $title, $by, $url, 'warning', ['task_id' => $id]);

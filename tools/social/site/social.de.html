@@ -1,4 +1,4 @@
-<section class="container-site max-w-2xl py-10 lg:py-16" x-data="socialFeed" data-account="km://route/account" data-testid="social-feed">
+<section class="container-site max-w-2xl py-10 lg:py-16" x-data="socialFeed" data-login="km://route/authLogin" data-testid="social-feed">
   <h1 class="h2 mb-6">
     <span x-show="!only">Feed</span>
     <span x-show="only" x-cloak x-text="'@' + only"></span>
@@ -8,7 +8,7 @@
 
   
   <form class="card card-body mb-6 flex flex-col gap-3" x-show="member && !only" x-cloak @submit.prevent="post()" data-testid="social-compose">
-    <p class="text-sm text-ink-2" x-show="!verified">Bestätigen Sie zuerst Ihre E-Mail-Adresse, um zu teilen (Konto).</p>
+    <p class="text-sm text-ink-2" x-show="!verified">Bestätigen Sie zuerst Ihre E-Mail-Adresse oder Telefonnummer, um zu teilen (Konto).</p>
     <textarea class="input" rows="3" maxlength="2000" x-model="body" placeholder="Was möchten Sie teilen?" :disabled="!verified || posting"></textarea>
     <div class="flex flex-wrap gap-2" x-show="images.length">
       <template x-for="(image, i) in images" :key="image.id">
@@ -27,7 +27,7 @@
     </div>
   </form>
   <p class="card card-body mb-6 text-sm text-ink-2" x-show="!member && !loading" x-cloak>
-    Melden Sie sich an, um zu teilen, zu liken und zu kommentieren. <a class="link" href="km://route/account">Anmelden</a>
+    Melden Sie sich an, um zu teilen, zu liken und zu kommentieren. <a class="link" href="km://route/authLogin" @click.prevent="toLogin()" data-testid="social-login">Anmelden</a>
   </p>
 
   
@@ -62,7 +62,7 @@
             <time class="text-xs text-muted" :datetime="p.at" x-text="time(p.at)"></time>
           </span>
           <button type="button" class="btn btn-ghost btn-sm text-danger" x-show="p.mine" @click="remove(p)">Löschen</button>
-          <button type="button" class="link text-xs" x-show="!p.mine" @click="startReport('post', p.id)" data-testid="social-report">Melden</button>
+          <button type="button" class="link text-xs" x-show="safety && !p.mine" @click="startReport('post', p.id)" data-testid="social-report">Melden</button>
         </header>
         <p class="whitespace-pre-line break-words text-ink" x-show="p.body" x-text="p.body"></p>
         <div class="grid gap-2" :class="p.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'" x-show="p.images.length">
@@ -87,7 +87,7 @@
                 <a class="shrink-0 font-semibold text-ink hover:text-primary" :href="c.author?.url || null" x-text="c.author?.name"></a>
                 <p class="min-w-0 flex-1 whitespace-pre-line break-words text-ink-2" x-text="c.body"></p>
                 <button type="button" class="link text-xs" x-show="c.removable" @click="removeComment(p, c)">Löschen</button>
-                <button type="button" class="link text-xs" x-show="!c.mine" @click="startReport('comment', c.id)">Melden</button>
+                <button type="button" class="link text-xs" x-show="safety && !c.mine" @click="startReport('comment', c.id)">Melden</button>
               </div>
             </template>
             <form class="flex gap-2" x-show="member && verified" @submit.prevent="comment(p)">

@@ -5,7 +5,7 @@
             "description": "Üyelerin paylaşımları."
         },
         "title": "Akış",
-        "verifyFirst": "Paylaşmak için önce e-posta adresinizi doğrulayın (Hesabım).",
+        "verifyFirst": "Paylaşmak için önce e-posta adresinizi ya da telefonunuzu doğrulayın (Hesabım).",
         "placeholder": "Ne paylaşmak istersiniz?",
         "removeImage": "Görseli kaldır",
         "addImage": "Görsel",

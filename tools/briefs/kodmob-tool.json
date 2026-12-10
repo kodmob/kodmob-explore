@@ -2,15 +2,29 @@
     "key": "briefs",
     "label": "Talepler",
     "description": "Siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları.",
-    "version": "2.0.0",
-    "kodmob": ">=5.0 <6",
+    "version": "3.0.0",
+    "kodmob": ">=6.0 <7",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
     "homepage": "https://kodmob.com",
     "namespace": "Kodmob\\Briefs",
     "module": "BriefsModule",
-    "kind": "base",
+    "kind": "tool",
     "icon": "mail",
+    "guides": [
+        {
+            "key": "talepler",
+            "surface": "app",
+            "title": { "tr": "Talepler: gelen formlar", "en": "Requests: incoming forms" },
+            "summary": { "tr": "Talepler nereden gelir, okundu, yanıt ve arşiv, kişi verisi.", "en": "Where requests come from, read, reply and archive, personal data." },
+            "audience": { "tr": "Satış, Editör, Yönetici", "en": "Sales, Editor, Administrator" },
+            "icon": "inbox",
+            "tone": "success",
+            "minutes": 4,
+            "can": "km_view_briefs",
+            "file": "guides/talepler.{lang}.html"
+        }
+    ],
     "public": {
         "POST v1/briefs": "sitedeki talep formu: spam koruması (tuzak alan, süre, IP özetinden sınır), throttle"
     },
@@ -18,10 +32,12 @@
         {
             "key": "briefs",
             "path": "talepler/:id?",
+            "en": "briefs/:id?",
             "label": "Talepler",
             "icon": "mail",
             "section": "inbox",
             "can": "km_view_briefs",
+            "surface": "app",
             "guide": "Siteden gelen talepler: proje brifi, teklif hesaplayıcı ve iletişim formu. Yeni, Okundu, Arşiv sekmeleri; talebi açınca okundu olur, Yanıtla e-posta programınızı açar.",
             "hint": "Yeni talepler, okundu ve arşiv; talep sahibine yanıt.",
             "script": "panel/briefs.js",

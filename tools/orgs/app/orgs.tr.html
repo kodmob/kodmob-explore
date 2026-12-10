@@ -1,0 +1,118 @@
+<div class="pn-page" x-data="kmMyOrgs" data-testid="app-orgs">
+  <template x-if="token">
+    <section class="card pn-group-card" data-testid="orgs-token">
+      <h3 class="pn-group-title">Kurum daveti</h3>
+      <p class="text-sm text-ink-2">Bir kurum sizi davet etti. Davet hangi e-postaya ya da telefona geldiyse onunla girmiş olmalısınız.</p>
+      <p class="text-sm text-warning" x-show="!verified">Önce e-posta adresinizi ya da telefonunuzu doğrulayın (Hesabım).</p>
+      <span class="field-error" x-show="errors.token" x-text="errors.token"></span>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary btn-sm" @click="acceptToken()" :disabled="busy || !verified" data-testid="orgs-token-accept">Katıl</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="dismissToken()">Vazgeç</button>
+      </div>
+    </section>
+  </template>
+
+  <section class="card pn-group-card" x-show="invites.length" x-cloak data-testid="orgs-invites">
+    <h3 class="pn-group-title">Davetler</h3>
+    <ul class="divide-y divide-line">
+      <template x-for="i in invites" :key="i.id">
+        <li class="flex flex-wrap items-center gap-3 py-2">
+          <span class="min-w-0 flex-1"><span class="block font-medium text-ink" x-text="i.org"></span><span class="block text-xs text-muted" x-text="roleLabel(i.role)"></span></span>
+          <button type="button" class="btn btn-primary btn-sm" @click="accept(i)" :disabled="busy" data-testid="orgs-accept">Katıl</button>
+          <button type="button" class="btn btn-ghost btn-sm" @click="decline(i)" :disabled="busy">Reddet</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  <section class="card pn-group-card" data-testid="orgs-list">
+    <h3 class="pn-group-title">Kurumlarım</h3>
+    <template x-if="!loaded"><div class="space-y-2"><span class="skeleton block h-5 w-64"></span><span class="skeleton block h-5 w-48"></span></div></template>
+    <p class="text-sm text-ink-2" x-show="loaded && !orgs.length" x-cloak>Henüz bir kuruma bağlı değilsiniz. Kurumunuz sizi e-postayla ya da telefonla davet eder.</p>
+    <ul class="divide-y divide-line" x-show="orgs.length">
+      <template x-for="o in orgs" :key="o.id">
+        <li class="flex flex-wrap items-center gap-3 py-3" :data-org="o.slug">
+          <template x-if="editing !== o.id">
+            <span class="min-w-0 flex-1">
+              <span class="block font-medium text-ink" x-text="o.name"></span>
+              <span class="block text-xs text-muted" x-text="roleLabel(o.role) + (o.title ? ' · ' + o.title : '')"></span>
+            </span>
+          </template>
+          <template x-if="editing === o.id">
+            <form class="flex min-w-0 flex-1 flex-wrap items-center gap-2" @submit.prevent="rename(o)">
+              <input class="input min-w-0 flex-1" x-model="editName" maxlength="120" aria-label="Kurumun adı" :aria-invalid="!!errors.name">
+              <button type="submit" class="btn btn-secondary btn-sm" :disabled="busy">Kaydet</button>
+              <button type="button" class="btn btn-ghost btn-sm" @click="editing = 0">Vazgeç</button>
+              <span class="field-error w-full" x-show="errors.name" x-text="errors.name"></span>
+            </form>
+          </template>
+          <button type="button" class="btn btn-secondary btn-sm" x-show="o.role !== 'member'" @click="openOrg(o)" data-testid="orgs-people">Kişiler</button>
+          <button type="button" class="text-sm text-primary hover:underline" x-show="o.role !== 'member' && editing !== o.id" @click="startRename(o)">Adı değiştir</button>
+          <button type="button" class="text-sm text-primary hover:underline" @click="leave(o)" data-testid="orgs-leave">Ayrıl</button>
+          <button type="button" class="text-sm text-danger hover:underline" x-show="o.role === 'owner'" @click="remove(o)" data-testid="orgs-delete">Kurumu sil</button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  <template x-if="open">
+    <section class="card pn-group-card" data-testid="orgs-detail">
+      <div class="flex items-center gap-2">
+        <h3 class="pn-group-title min-w-0 flex-1"><span>Kişiler</span> <span class="font-normal text-muted" x-text="'· ' + open.org.name"></span></h3>
+        <button type="button" class="btn-icon" @click="closeOrg()" aria-label="Kapat"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <ul class="divide-y divide-line">
+        <template x-for="p in open.members" :key="p.user_id">
+          <li class="flex flex-wrap items-center gap-2 py-2" :data-person="p.email || p.phone">
+            <span class="min-w-0 flex-1"><span class="block font-medium text-ink" x-text="p.name"></span><span class="block truncate text-xs text-muted" x-text="p.email || p.phone"></span></span>
+            <input class="input w-40" :value="p.title" placeholder="Unvan (isteğe bağlı)" maxlength="80" @change="update(p, { title: $event.target.value })" :disabled="!canEdit(p)" aria-label="Unvan">
+            <select class="input w-36" @change="update(p, { role: $event.target.value })" :disabled="open.role !== 'owner'" aria-label="Rol" data-testid="orgs-role">
+              <template x-for="r in ['owner', 'manager', 'member']" :key="r"><option :value="r" x-text="roleLabel(r)" :selected="p.role === r"></option></template>
+            </select>
+            <button type="button" class="text-sm text-danger hover:underline" x-show="canRemove(p)" @click="removePerson(p)">Çıkar</button>
+          </li>
+        </template>
+      </ul>
+
+      <div class="flex flex-col gap-2 border-t border-line pt-3" x-show="open.invites.length" x-cloak data-testid="orgs-pending">
+        <span class="field-label">Bekleyen davetler</span>
+        <ul class="divide-y divide-line">
+          <template x-for="i in open.invites" :key="i.id">
+            <li class="flex flex-wrap items-center gap-3 py-2">
+              <span class="min-w-0 flex-1"><span class="block text-ink" x-text="i.contact"></span><span class="block text-xs text-muted" x-text="roleLabel(i.role) + ' · ' + (i.expires_at || '').slice(0, 10)"></span></span>
+              <button type="button" class="text-sm text-primary hover:underline" @click="cancelInvite(i)">Daveti geri al</button>
+            </li>
+          </template>
+        </ul>
+      </div>
+
+      <form class="flex flex-col gap-3 border-t border-line pt-3" @submit.prevent="invite()" data-testid="orgs-invite">
+        <span class="field-label">Kişi davet et</span>
+        <div class="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <label class="field"><span class="field-label">E-posta ya da telefon</span>
+            <input class="input" type="text" inputmode="email" x-model="form.email" autocomplete="off" required :aria-invalid="!!errors.email" data-testid="orgs-invite-contact">
+            <span class="field-help">Telefonla davet SMS ile gider; kişi o numarayla girince görür.</span>
+            <span class="field-error" x-show="errors.email" x-text="errors.email"></span></label>
+          <label class="field"><span class="field-label">Rol</span>
+            <select class="input" x-model="form.role">
+              <option value="member">Üye</option>
+              <option value="manager" x-show="open.role === 'owner'">Yönetici</option>
+            </select></label>
+        </div>
+        <label class="field"><span class="field-label">Unvan (isteğe bağlı)</span>
+          <input class="input" x-model="form.title" maxlength="80"></label>
+        <div><button type="submit" class="btn btn-primary btn-sm" :disabled="busy">Davet gönder</button></div>
+      </form>
+    </section>
+  </template>
+
+  <form class="card pn-group-card" x-show="mode === 'members'" x-cloak @submit.prevent="create()" data-testid="orgs-create">
+    <h3 class="pn-group-title">Kurum aç</h3>
+    <p class="text-sm text-ink-2">Kurumu açan sahibi olur; kişileri e-postayla ya da telefonla davet edersiniz.</p>
+    <label class="field"><span class="field-label">Kurumun adı</span>
+      <input class="input" x-model="name" maxlength="120" required :aria-invalid="!!errors.name" data-testid="orgs-create-name">
+      <span class="field-error" x-show="errors.name" x-text="errors.name"></span></label>
+    <div><button type="submit" class="btn btn-primary btn-sm" :disabled="busy || !me.email_verified">Kurum aç</button></div>
+    <p class="text-xs text-muted" x-show="!me.email_verified">Kurum açmak için önce e-posta adresinizi doğrulayın (Hesabım).</p>
+  </form>
+</div>

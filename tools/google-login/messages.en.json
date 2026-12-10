@@ -1,0 +1,9 @@
+{
+    "km_m_0ed8a1ba": "Google client secret",
+    "km_m_3a04d8b5": "Secret of the OAuth client; stored sealed and never shown again.",
+    "km_m_4fdf83b3": "Sign in with Google",
+    "km_m_6873b9cb": "\"Continue with Google\" on the sign-in and sign-up page; people link or remove their Google account in My account › Sign-in methods. Shown once the Google client ID and secret are entered in System settings › Membership.",
+    "km_m_72c70077": "Google client ID",
+    "km_m_c05c435e": "For Sign in with Google (Google Cloud Console › Credentials › OAuth client, Web application). Authorised redirect address: <site>/api/v1/auth/google/callback. If empty, it does not appear on the sign-in page.",
+    "km_m_dd9553a5": "Membership"
+}

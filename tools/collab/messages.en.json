@@ -1,0 +1,11 @@
+{
+    "km_m_4b3f42be": "Invalid tab ID.",
+    "km_m_5c5a77e5": "See who's on the page",
+    "km_m_64feb200": "Staff who open the same screen see each other: who is here in the top bar, who is in which field in the editor. When alone, almost no requests go to the server; intervals are in System settings.",
+    "km_m_ae98696e": "While someone else is on the same page, who is in which field (the cursor path in Drawing) is fetched at this interval; movement in between is played smoothly. A shorter interval is more lively but sends more requests.",
+    "km_m_bef6a95e": "Invalid room name.",
+    "km_m_d0e0938d": "Collaboration",
+    "km_m_dadcaacd": "Interval of the \"I'm here\" signal while alone on the page. When someone arrives the pulse file already tells you; no need to shorten it, lengthening it reduces server load.",
+    "km_m_efc17495": "s",
+    "km_m_f35eff11": "Interval for fetching others' movements"
+}

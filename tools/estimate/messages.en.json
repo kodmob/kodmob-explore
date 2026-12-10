@@ -1,0 +1,11 @@
+{
+    "km_m_306e9b0d": "At least one project type must be visible on the site.",
+    "km_m_4b82b9dd": "The calculator's prices on the site: minimum / maximum price and duration of project types, the amount and duration features add, design multipliers, rounding step; options hidden on the site. Option names are in the Page editor, in the calculator block.",
+    "km_m_5a48bdfc": "Prices, durations, hidden options.",
+    "km_m_5fae25b3": "Estimate calculator",
+    "km_m_786fee78": "The minimum cannot be greater than the maximum.",
+    "km_m_c47a8502": "Estimate prices changed",
+    "km_m_c92175ff": "Edit estimate calculator prices",
+    "km_m_c971a6da": "Site",
+    "km_m_d04043e3": "Project price calculator on the site: the visitor chooses the project type, design level and features, sees an approximate price range and duration and carries the result to the contact form. Prices and durations from the panel (TRY and EUR)."
+}

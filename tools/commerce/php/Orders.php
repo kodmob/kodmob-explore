@@ -13,9 +13,9 @@ use App\Core\Mail\SiteMail;
 use App\Core\Search\SearchQuery;
 use App\Core\Settings\SettingsService;
 use App\Core\Support\Clock;
-use App\Core\Support\PanelUrl;
 use App\Core\Support\SiteManifest;
 use App\Core\Support\Text;
+use App\Modules\Account\AppUrl;
 use Illuminate\Support\Facades\DB;
 use Kodmob\Commerce\Lines\CartLines;
 use Kodmob\Commerce\Payments\PaymentMethod;
@@ -423,7 +423,7 @@ final class Orders
                 '['.SiteManifest::siteName().'] Yeni sipariş: '.$order['number'].' · '.$order['totalText'],
                 ['Yeni sipariş: '.$order['customer_name'].' ('.$order['customer_email'].').'],
                 facts: ['Sipariş no' => $order['number'], 'Ürünler' => $facts[CommerceText::get('fact.items', $locale)], 'Toplam' => $order['totalText'], 'Ödeme' => Payments::get($order['payment_method'])?->label('tr') ?? ''],
-                action: ['label' => 'Panelde aç', 'url' => PanelUrl::absolute('commerce-orders', ['id' => $order['id']])],
+                action: ['label' => 'Siparişi aç', 'url' => AppUrl::absolute('commerce-orders', id: $order['id'])],
                 replyToAddress: $order['customer_email'],
                 replyToName: $order['customer_name'],
                 mailLocale: 'tr',

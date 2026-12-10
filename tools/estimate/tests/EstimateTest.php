@@ -48,13 +48,13 @@ class EstimateTest extends TestCase
     {
         $this->assertContains(EstimateModule::MANAGE, Capability::keys());
         $this->assertContains(EstimateModule::MANAGE, $this->getJson('/v1/me', $this->as('sales'))->json('capabilities'));
-        $this->assertSame('/panel/teklif-hesaplayici', PanelUrl::to('estimate'));
+        $this->assertSame('/yonetim/teklif-hesaplayici', PanelUrl::to('estimate'));
 
         $page = collect($this->getJson('/v1/extensions')->assertOk()->json('pages'))->firstWhere('key', 'estimate');
         $this->assertSame(['teklif-hesaplayici', 'content', EstimateModule::MANAGE], [$page['path'], $page['section'], $page['can']]);
 
         // Fiyat değişikliği İşlem Geçmişi'nde paketin sayfasına bağlanır.
-        $this->assertSame(['Teklif hesaplayıcı', '/panel/teklif-hesaplayici'], array_values(array_intersect_key(SubjectLinks::of('estimate', 0, ''), ['type_label' => 1, 'url' => 1])));
+        $this->assertSame(['Teklif hesaplayıcı', '/yonetim/teklif-hesaplayici'], array_values(array_intersect_key(SubjectLinks::of('estimate', 0, ''), ['type_label' => 1, 'url' => 1])));
     }
 
     public function test_site_page_and_block(): void

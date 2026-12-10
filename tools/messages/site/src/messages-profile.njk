@@ -1,0 +1,2 @@
+{# Profilde "Mesaj gönder" (Mesajlar paketi; yuva `profile.actions`, çekirdeğin herkese açık profili): app'te Mesajlar, o kişiye yeni mesaj; giriş yoksa app giriş ister. #}
+<a class="btn btn-primary btn-sm" x-show="$store.km.profile" :href="'{{ url('app') }}' + '{{ t('profile.messagePage') }}?yaz=' + encodeURIComponent($store.km.profile.username)" rel="nofollow" data-testid="profile-message">{{ t('profile.message') }}</a>

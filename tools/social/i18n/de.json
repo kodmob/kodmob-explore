@@ -5,7 +5,7 @@
             "description": "Beiträge der Mitglieder."
         },
         "title": "Feed",
-        "verifyFirst": "Bestätigen Sie zuerst Ihre E-Mail-Adresse, um zu teilen (Konto).",
+        "verifyFirst": "Bestätigen Sie zuerst Ihre E-Mail-Adresse oder Telefonnummer, um zu teilen (Konto).",
         "placeholder": "Was möchten Sie teilen?",
         "removeImage": "Bild entfernen",
         "addImage": "Bild",

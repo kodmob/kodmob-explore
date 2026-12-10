@@ -20,9 +20,9 @@ use App\Core\Module;
 use App\Core\Settings\SettingDefinition;
 use App\Core\Settings\SettingsService;
 use App\Core\Support\Clock;
-use App\Core\Support\PanelUrl;
 use App\Core\Support\Paths;
 use App\Core\Support\Text;
+use App\Modules\Account\AppUrl;
 use App\Modules\Notifications\NotificationService;
 use App\Modules\Site\Render\Router;
 use Illuminate\Console\Scheduling\Schedule;
@@ -100,7 +100,7 @@ final class CommerceModule extends Module implements Boots, ProvidesBackup, Prov
     public function widgets(): array
     {
         return [
-            ['key' => 'sales', 'label' => 'Satış', 'icon' => 'cart', 'type' => 'stats', 'size' => 'md', 'order' => 25, 'can' => self::VIEW_ORDERS,
+            ['key' => 'sales', 'surface' => 'app', 'label' => 'Satış', 'icon' => 'cart', 'type' => 'stats', 'size' => 'md', 'order' => 25, 'can' => self::VIEW_ORDERS,
                 'link' => ['route' => 'commerce-orders', 'label' => 'Siparişler'], 'description' => 'Bu ayın siparişleri ve ödenen tutar; bekleyenler.',
                 'data' => static function () {
                     $month = Clock::moment()->startOfMonth()->format('Y-m-d H:i:s');
@@ -114,7 +114,7 @@ final class CommerceModule extends Module implements Boots, ProvidesBackup, Prov
                         ['label' => 'Hazırlanacak', 'value' => (clone $orders)->whereIn('status', ['paid', 'processing'])->count(), 'route' => 'commerce-orders'],
                     ]];
                 }],
-            ['key' => 'orders', 'label' => 'Son siparişler', 'icon' => 'cart', 'type' => 'list', 'size' => 'md', 'order' => 26, 'can' => self::VIEW_ORDERS,
+            ['key' => 'orders', 'surface' => 'app', 'label' => 'Son siparişler', 'icon' => 'cart', 'type' => 'list', 'size' => 'md', 'order' => 26, 'can' => self::VIEW_ORDERS,
                 'link' => ['route' => 'commerce-orders', 'label' => 'Tümü'],
                 'data' => static fn () => ['empty' => 'Henüz sipariş yok.', 'items' => DB::table('commerce_orders')->orderByDesc('id')->limit(5)->get()
                     ->map(static fn ($o) => [
@@ -180,7 +180,7 @@ final class CommerceModule extends Module implements Boots, ProvidesBackup, Prov
                 'commerce.order_placed',
                 'Yeni sipariş: '.($event->payload['number'] ?? ''),
                 trim(($event->payload['name'] ?? '').' · '.($event->payload['total'] ?? ''), ' ·'),
-                PanelUrl::to('commerce-orders', ['id' => $event->subjectId]),
+                AppUrl::to('commerce-orders', id: $event->subjectId),
                 'success',
                 ['order_id' => $event->subjectId]
             );

@@ -1,0 +1,18 @@
+{
+    "key": "google-login",
+    "label": "Google ile giriş",
+    "description": "Giriş ve kayıt sayfasında \"Google ile devam et\"; kişi Hesabım › Giriş yöntemleri'nden Google hesabını bağlar ya da kaldırır. Sistem Ayarları › Üyelik'te Google istemci kimliği ve sırrı girilince görünür.",
+    "version": "1.0.0",
+    "kodmob": ">=6.0 <7",
+    "author": "Kodmob",
+    "license": "AGPL-3.0-only",
+    "homepage": "https://kodmob.com",
+    "namespace": "Kodmob\\GoogleLogin",
+    "module": "GoogleLoginModule",
+    "kind": "tool",
+    "icon": "google",
+    "public": {
+        "GET v1/auth/google": "Google ile giriş başlangıcı: durum çerezde ve önbellekte (Account\\ExternalLogin); ayar yoksa giriş sayfasına döner",
+        "GET v1/auth/google/callback": "Google dönüşü: durum eşleşmesi, kimlik jetonunun kitlesi, vereni ve e-postanın doğrulanmışlığı; giriş sayfasına tek kullanımlık anahtarla"
+    }
+}

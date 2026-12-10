@@ -1,0 +1,24 @@
+{
+    "profile": {
+        "block": "Block",
+        "unblock": "Unblock",
+        "report": "Report",
+        "reportTitle": "Why are you reporting this?",
+        "reasons": {
+            "spam": "Spam / advertising",
+            "abuse": "Abuse or harassment",
+            "inappropriate": "Inappropriate content",
+            "other": "Other"
+        },
+        "reportNote": "Optional note",
+        "reportSend": "Send report",
+        "cancel": "Cancel"
+    },
+    "client": {
+        "safety": {
+            "blocked": "Blocked: they can no longer message you or see your posts.",
+            "unblocked": "Unblocked.",
+            "reported": "Thanks, your report has been sent."
+        }
+    }
+}

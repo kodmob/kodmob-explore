@@ -5,9 +5,9 @@ namespace Kodmob\Briefs\Service;
 use App\Core\Mail\SendMail;
 use App\Core\Mail\SiteMail;
 use App\Core\Settings\SettingsService;
-use App\Core\Support\PanelUrl;
 use App\Core\Support\SiteManifest;
 use App\Core\Support\Text;
+use App\Modules\Account\AppUrl;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Kodmob\Briefs\BriefsModule;
@@ -15,7 +15,7 @@ use Kodmob\Briefs\Domain\Brief;
 
 /**
  * Talep e-postaları (sitenin e-posta şablonuyla, SiteMail):
- * - Yöneticiye bildirim (Türkçe; yanıtla → ziyaretçi; "Panelde aç" düğmesi).
+ * - Yöneticiye bildirim (Türkçe; yanıtla → ziyaretçi; "Talebi aç" düğmesi app'in Talepler sayfasına).
  * - Ziyaretçiye otomatik yanıt (talebin dilinde). Metni ve hizmet adları sitenin sözlüğünden
  *   (kodmob-frontend/src/i18n → brief.reply, brief.services; SiteManifest).
  *
@@ -70,7 +70,7 @@ final class BriefMailer
             '['.SiteManifest::siteName().'] Yeni talep: '.$brief->name().($services !== '' ? ' · '.$services : ''),
             ['Yeni proje talebi (#'.$brief->id().'). Yanıtla ile doğrudan talep sahibine yazabilirsiniz.', $brief->message()],
             facts: $facts,
-            action: ['label' => 'Panelde aç', 'url' => PanelUrl::absolute('briefs', ['id' => $brief->id()])],
+            action: ['label' => 'Talebi aç', 'url' => AppUrl::absolute('briefs', id: $brief->id())],
             replyToAddress: $brief->email(),
             replyToName: $brief->name(),
             mailLocale: 'tr',

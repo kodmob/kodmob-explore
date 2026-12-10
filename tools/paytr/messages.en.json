@@ -1,0 +1,16 @@
+{
+    "km_m_056d160f": "PayTR merchant panel > Information: Merchant No (merchant_id).",
+    "km_m_0c1d5063": "PayTR merchant panel > Information: Merchant Secret Key (merchant_salt). Notification URL: https://<your-site>/api/v1/shop/payments/paytr",
+    "km_m_1458deab": "Could not get a PayTR payment token: ",
+    "km_m_1a9dc6bb": "Shop: PayTR",
+    "km_m_4f83d517": "While on, no money is taken from cards (try it with PayTR test cards). Turn it off when going live.",
+    "km_m_567c94b2": "Online card payment (instalments optional): PayTR's secure payment page and hash-checked notification. PayTR is a trademark of its owner; Kodmob is not affiliated with it.",
+    "km_m_7d3953e7": "PayTR",
+    "km_m_9bdcd0f8": "Merchant password",
+    "km_m_a028bf5a": "Merchant secret key",
+    "km_m_abbcc164": "PayTR merchant panel > Information: Merchant Password (merchant_key).",
+    "km_m_c9d4f66e": "Merchant no",
+    "km_m_d914467a": "When off, single payment only.",
+    "km_m_db48767f": "Instalments",
+    "km_m_f59b5c33": "Test mode"
+}

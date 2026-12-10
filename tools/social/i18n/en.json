@@ -5,7 +5,7 @@
             "description": "Posts from members."
         },
         "title": "Feed",
-        "verifyFirst": "Verify your e-mail address first to share (Account).",
+        "verifyFirst": "Verify your e-mail address or phone first to share (Account).",
         "placeholder": "What would you like to share?",
         "removeImage": "Remove image",
         "addImage": "Image",

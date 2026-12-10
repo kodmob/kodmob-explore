@@ -1,0 +1,10 @@
+{
+    "km_m_17c8c2ee": "Stripe dashboard > Webhooks: address https://<your-site>/api/v1/shop/payments/stripe, event checkout.session.completed; signing secret whsec_….",
+    "km_m_3c88f95d": "Online card payment: Stripe's checkout page and signed notification. Stripe is a trademark of its owner; Kodmob is not affiliated with it.",
+    "km_m_671f46bb": "Webhook signing secret",
+    "km_m_707b1ed8": "Secret key",
+    "km_m_80bad7fe": "Stripe dashboard > Developers > API keys: sk_live_… (sk_test_… for testing).",
+    "km_m_a35de96c": "Stripe",
+    "km_m_c1e75026": "Shop: Stripe",
+    "km_m_e2ca9e0a": "Could not open the Stripe checkout session: "
+}

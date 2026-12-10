@@ -108,7 +108,7 @@ final class TasksModule extends Module implements Boots, ProvidesBackup, Provide
         $link = static fn (string $route, string $label = 'Tümü') => ['route' => $route, 'label' => $label];
 
         return [
-            ['key' => 'tasks-active', 'label' => 'Aktif görevler', 'icon' => 'check-square', 'type' => 'kpi', 'size' => 'sm', 'order' => 2, 'can' => self::USE,
+            ['key' => 'tasks-active', 'surface' => 'app', 'label' => 'Aktif görevler', 'icon' => 'check-square', 'type' => 'kpi', 'size' => 'sm', 'order' => 2, 'can' => self::USE,
                 'link' => $link('tasks'), 'description' => 'Bitmemiş görevler ve bu hafta açılanlar.',
                 'data' => static function (array $ctx) use ($tasks) {
                     $c = $tasks($ctx)->counts();
@@ -116,17 +116,17 @@ final class TasksModule extends Module implements Boots, ProvidesBackup, Provide
                     return ['value' => $c['open'], 'delta' => $c['created_week'] ? ['text' => '+'.$c['created_week'].' bu hafta', 'tone' => 'up'] : null,
                         'sub' => $c['overdue'] ? $c['overdue'].' gecikmiş' : 'Gecikme yok'];
                 }],
-            ['key' => 'tasks-review', 'label' => 'Bekleyen onaylar', 'icon' => 'hourglass', 'type' => 'kpi', 'size' => 'sm', 'order' => 3, 'can' => self::APPROVE,
+            ['key' => 'tasks-review', 'surface' => 'app', 'label' => 'Bekleyen onaylar', 'icon' => 'hourglass', 'type' => 'kpi', 'size' => 'sm', 'order' => 3, 'can' => self::APPROVE,
                 'link' => $link('tasks-approvals'), 'description' => 'Onayınızı bekleyen görevler.',
                 'data' => static function (array $ctx) use ($tasks) {
                     $n = count($tasks($ctx)->approvals());
 
                     return ['value' => $n, 'delta' => $n ? ['text' => 'İnceleme', 'tone' => 'warn'] : null, 'sub' => $n ? 'Karar bekliyor' : 'Hepsi tamam'];
                 }],
-            ['key' => 'tasks-due', 'label' => 'Yaklaşan teslimler', 'icon' => 'calendar', 'type' => 'kpi', 'size' => 'sm', 'order' => 5, 'can' => self::USE,
+            ['key' => 'tasks-due', 'surface' => 'app', 'label' => 'Yaklaşan teslimler', 'icon' => 'calendar', 'type' => 'kpi', 'size' => 'sm', 'order' => 5, 'can' => self::USE,
                 'link' => $link('tasks-calendar', 'Takvim'), 'description' => 'Önümüzdeki 7 günde teslimi olan açık görevler.',
                 'data' => static fn (array $ctx) => ['value' => $tasks($ctx)->counts()['due_week'], 'sub' => 'Bu hafta']],
-            ['key' => 'tasks-progress', 'label' => 'Görev ilerlemesi', 'icon' => 'target', 'type' => 'kpi', 'size' => 'sm', 'order' => 6, 'can' => self::USE,
+            ['key' => 'tasks-progress', 'surface' => 'app', 'label' => 'Görev ilerlemesi', 'icon' => 'target', 'type' => 'kpi', 'size' => 'sm', 'order' => 6, 'can' => self::USE,
                 'link' => $link('tasks'), 'description' => 'Tamamlanan görevlerin oranı.',
                 'data' => static function (array $ctx) use ($tasks) {
                     $c = $tasks($ctx)->counts();
@@ -134,7 +134,7 @@ final class TasksModule extends Module implements Boots, ProvidesBackup, Provide
                     return ['value' => $c['total'] ? '%'.(int) round($c['done'] / $c['total'] * 100) : '—', 'progress' => ['value' => $c['done'], 'max' => max(1, $c['total'])],
                         'sub' => $c['done'].' / '.$c['total'].' görev tamamlandı'];
                 }],
-            ['key' => 'my-tasks', 'label' => 'Görevlerim', 'icon' => 'check-square', 'type' => 'checklist', 'size' => 'sm', 'order' => 33, 'can' => self::USE,
+            ['key' => 'my-tasks', 'surface' => 'app', 'label' => 'Görevlerim', 'icon' => 'check-square', 'type' => 'checklist', 'size' => 'sm', 'order' => 33, 'can' => self::USE,
                 'link' => $link('tasks'), 'description' => 'Size atanan görevler; işaretleyince tamamlanır.',
                 'data' => static function (array $ctx) use ($tasks) {
                     $t = $tasks($ctx);
@@ -150,7 +150,7 @@ final class TasksModule extends Module implements Boots, ProvidesBackup, Provide
                         'toggle' => $task['can']['status'] ? ['url' => '/admin/tasks/'.$task['id'].'/status', 'on' => ['status' => 'done'], 'off' => ['status' => 'doing']] : null,
                     ], $rows)];
                 }],
-            ['key' => 'task-deadlines', 'label' => 'Yaklaşan teslimler', 'icon' => 'calendar', 'type' => 'agenda', 'size' => 'sm', 'order' => 34, 'can' => self::USE,
+            ['key' => 'task-deadlines', 'surface' => 'app', 'label' => 'Yaklaşan teslimler', 'icon' => 'calendar', 'type' => 'agenda', 'size' => 'sm', 'order' => 34, 'can' => self::USE,
                 'link' => $link('tasks-calendar', 'Takvim'), 'description' => 'Teslim tarihi yaklaşan açık görevler.',
                 'data' => static function (array $ctx) use ($tasks) {
                     $rows = $tasks($ctx)->list(['open' => 1, 'from' => Clock::moment()->subDays(30)->toDateString()], 5);
@@ -160,7 +160,7 @@ final class TasksModule extends Module implements Boots, ProvidesBackup, Provide
                         'overdue' => $task['overdue'], 'route' => 'tasks', 'params' => ['id' => $task['id']],
                     ], $rows)];
                 }],
-            ['key' => 'task-approvals', 'label' => 'Onaylar', 'icon' => 'check-circle', 'type' => 'approvals', 'size' => 'sm', 'order' => 36, 'can' => self::APPROVE,
+            ['key' => 'task-approvals', 'surface' => 'app', 'label' => 'Onaylar', 'icon' => 'check-circle', 'type' => 'approvals', 'size' => 'sm', 'order' => 36, 'can' => self::APPROVE,
                 'link' => $link('tasks-approvals'), 'description' => 'Onayınızı bekleyen görevler: onayla ya da geri gönder.',
                 'data' => static function (array $ctx) use ($tasks) {
                     return ['empty' => 'Onay bekleyen görev yok.', 'items' => array_map(static fn ($task) => [

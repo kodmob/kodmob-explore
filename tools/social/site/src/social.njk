@@ -1,8 +1,8 @@
 {#
-  Akış (araç `social`; kodmob-core Modules\Social): üyelerin gönderileri, beğeni, yorum, şikâyet (pages/social/main.js).
+  Akış (Sosyal paketi; mantık social.js): kişilerin gönderileri, beğeni, yorum, şikâyet.
   Takip yok: herkes aynı akışı görür. Veri uçtan (kişiye göre beğeni durumu); sayfa kabuğu sabit, arama motoru dışı.
 #}
-<section class="container-site max-w-2xl py-10 lg:py-16" x-data="socialFeed" data-account="{{ url('account') }}" data-testid="social-feed">
+<section class="container-site max-w-2xl py-10 lg:py-16" x-data="socialFeed" data-login="{{ url('authLogin') }}" data-testid="social-feed">
   <h1 class="h2 mb-6">
     <span x-show="!only">{{ t('social.title') }}</span>
     <span x-show="only" x-cloak x-text="'@' + only"></span>
@@ -10,7 +10,7 @@
   <p class="mb-5 rounded-control bg-surface-subtle px-4 py-3 text-sm text-ink" role="status" x-show="notice" x-text="notice" x-cloak></p>
   <p class="field-error mb-4" role="alert" x-show="error" x-text="error" x-cloak></p>
 
-  {# Paylaş: giriş yapmış, e-postası doğrulanmış üye #}
+  {# Paylaş: giriş yapmış, e-postası ya da telefonu doğrulanmış kişi #}
   <form class="card card-body mb-6 flex flex-col gap-3" x-show="member && !only" x-cloak @submit.prevent="post()" data-testid="social-compose">
     <p class="text-sm text-ink-2" x-show="!verified">{{ t('social.verifyFirst') }}</p>
     <textarea class="input" rows="3" maxlength="2000" x-model="body" placeholder="{{ t('social.placeholder') }}" :disabled="!verified || posting"></textarea>
@@ -31,7 +31,7 @@
     </div>
   </form>
   <p class="card card-body mb-6 text-sm text-ink-2" x-show="!member && !loading" x-cloak>
-    {{ t('social.loginToShare') }} <a class="link" href="{{ url('account') }}">{{ t('social.login') }}</a>
+    {{ t('social.loginToShare') }} <a class="link" href="{{ url('authLogin') }}" @click.prevent="toLogin()" data-testid="social-login">{{ t('social.login') }}</a>
   </p>
 
   {# Şikâyet #}
@@ -66,7 +66,7 @@
             <time class="text-xs text-muted" :datetime="p.at" x-text="time(p.at)"></time>
           </span>
           <button type="button" class="btn btn-ghost btn-sm text-danger" x-show="p.mine" @click="remove(p)">{{ t('social.delete') }}</button>
-          <button type="button" class="link text-xs" x-show="!p.mine" @click="startReport('post', p.id)" data-testid="social-report">{{ t('report.report') }}</button>
+          <button type="button" class="link text-xs" x-show="safety && !p.mine" @click="startReport('post', p.id)" data-testid="social-report">{{ t('report.report') }}</button>
         </header>
         <p class="whitespace-pre-line break-words text-ink" x-show="p.body" x-text="p.body"></p>
         <div class="grid gap-2" :class="p.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'" x-show="p.images.length">
@@ -91,7 +91,7 @@
                 <a class="shrink-0 font-semibold text-ink hover:text-primary" :href="c.author?.url || null" x-text="c.author?.name"></a>
                 <p class="min-w-0 flex-1 whitespace-pre-line break-words text-ink-2" x-text="c.body"></p>
                 <button type="button" class="link text-xs" x-show="c.removable" @click="removeComment(p, c)">{{ t('social.delete') }}</button>
-                <button type="button" class="link text-xs" x-show="!c.mine" @click="startReport('comment', c.id)">{{ t('report.report') }}</button>
+                <button type="button" class="link text-xs" x-show="safety && !c.mine" @click="startReport('comment', c.id)">{{ t('report.report') }}</button>
               </div>
             </template>
             <form class="flex gap-2" x-show="member && verified" @submit.prevent="comment(p)">

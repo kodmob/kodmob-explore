@@ -3,6 +3,7 @@
 namespace Kodmob\Tasks\Tests;
 
 use App\Core\ModuleState;
+use App\Core\Security\Roles;
 use App\Core\Storage\Attachments;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,7 @@ class TasksTest extends TestCase
         $doneId = (int) DB::table('tasks')->where('title', 'Bitti')->value('id');
         $this->postJson("/v1/admin/tasks/{$doneId}/status", ['status' => 'done'], $admin)->assertOk();
 
-        $widgets = collect($this->getJson('/v1/admin/dashboard', $admin)->assertOk()->json('widgets'))->keyBy('key');
+        $widgets = collect($this->getJson('/v1/admin/dashboard?surface=app', $admin)->assertOk()->json('widgets'))->keyBy('key');
         $this->assertSame(1, $widgets['tasks-active']['data']['value']);
         $this->assertSame('%50', $widgets['tasks-progress']['data']['value']);
         $this->assertSame(1, $widgets['tasks-due']['data']['value']);
@@ -178,5 +179,25 @@ class TasksTest extends TestCase
         // Paket kuruluyken açıktır; bu projede kapatılır (ModuleState).
         ModuleState::set('tasks', false);
         $this->getJson('/v1/admin/tasks', $this->admin())->assertNotFound();
+    }
+
+    public function test_can_be_switched_off_and_on_from_tools(): void
+    {
+        // Temel yapı değil (6.0): Araç Pazarı'ndan kapatılır ve açılır.
+        $h = $this->admin();
+        $this->putJson('/v1/system/tools/tasks', ['enabled' => false], $h)->assertOk()->assertJsonPath('enabled', false);
+        $this->getJson('/v1/admin/tasks', $h)->assertNotFound();
+        $this->putJson('/v1/system/tools/tasks', ['enabled' => true], $h)->assertOk()->assertJsonPath('kind', 'tool');
+        $this->getJson('/v1/admin/tasks', $h)->assertOk();
+    }
+
+    public function test_app_work_page_needs_no_panel_access(): void
+    {
+        // Kodmob 6.0 (K81–K83): Görevler app'te de açılır; uçlar yönetime giriş yetkisi istemez.
+        DB::table('roles')->insert(['slug' => 'saha', 'label' => 'saha', 'caps' => json_encode(['km_use_tasks']), 'created_at' => now()]);
+        Roles::forget();
+        $this->getJson('/v1/admin/tasks', $this->as('saha', 'saha'))->assertOk();
+        $pages = collect($this->getJson('/v1/extensions')->json('pages'))->where('tool', 'tasks')->where('surface', 'app');
+        $this->assertNotEmpty($pages->all());
     }
 }

@@ -45,7 +45,7 @@ class DomainsTest extends TestCase
         $this->assertFalse(Schema::hasTable('jarvis_jobs') || Schema::hasTable('jarvis_domains'));
         $this->assertContains(DomainsModule::USE, Capability::keys());
         $this->assertContains(DomainsModule::USE, $this->getJson('/v1/me', $this->as('sales'))->json('capabilities'));
-        $this->assertSame('/panel/domain-arama/3', PanelUrl::to('domains', ['job' => 3]));
+        $this->assertSame('/yonetim/domain-arama/3', PanelUrl::to('domains', ['job' => 3]));
 
         $page = collect($this->getJson('/v1/extensions')->assertOk()->json('pages'))->firstWhere('key', 'domains');
         $this->assertSame(['domain-arama/:job?', 'inbox', DomainsModule::USE], [$page['path'], $page['section'], $page['can']]);

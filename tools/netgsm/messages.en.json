@@ -1,0 +1,21 @@
+{
+    "km_m_06b87c59": "The app name in the NetGSM developer account (appname); leave it empty if there is none.",
+    "km_m_45e6e714": "NetGSM: ",
+    "km_m_4e30186f": "App name (optional)",
+    "km_m_5145be46": "Message type (IYS)",
+    "km_m_56102390": "As approved in NetGSM (including upper and lower case and spaces). \"Test the connection\" fetches the approved sender names.",
+    "km_m_702b55a6": "Enter the NetGSM username (subscriber number or sub-user).",
+    "km_m_7383ba37": "COMPANYNAME",
+    "km_m_83e579d5": "Could not connect to NetGSM: ",
+    "km_m_87a236c0": "SMS with NetGSM (REST v2): subscriber number, API password, approved sender header, IYS filter. Plugs into Kodmob's SMS tool as a provider; this package's version replaces the NetGSM in the framework.",
+    "km_m_8fbfa763": "NetGSM SMS",
+    "km_m_96720226": "Enter the approved sender name.",
+    "km_m_a196c2a6": "Your subscriber number (or a sub-user with API permission), the API password and the sender name approved in NetGSM. If IP restriction is on in the NetGSM panel, add the site's server IP to the allowed list.",
+    "km_m_a96ff916": "Username",
+    "km_m_c5c07ddf": "850xxxxxxx",
+    "km_m_dd31adb6": "NetGSM",
+    "km_m_e5ea4ff1": "API password",
+    "km_m_e73c39f3": "Announcements and notifications to the team are informational. Commercial messages go only to recipients who have consented in IYS.",
+    "km_m_f3977983": "Sender name",
+    "km_m_f783d51f": "NetGSM gave an unexpected response (HTTP "
+}

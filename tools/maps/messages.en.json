@@ -1,0 +1,18 @@
+{
+    "km_m_014d02db": "Map",
+    "km_m_2aea5bc6": "Tile address ({z}/{x}/{y}); https only. Default is OpenStreetMap: for heavy use, enter your own tile provider.",
+    "km_m_3ee979e2": "Satellite base map attribution",
+    "km_m_4d068c7d": "Open survey files (NCN, CSV, TXT, KML, GPX, GeoJSON) on the map, convert coordinates between systems, measure length and area. The file is read on your computer and never goes to the server.",
+    "km_m_5b5fea5e": "Source credit shown in the map corner (the provider's terms).",
+    "km_m_68ebccc2": "Source credit of the satellite base map.",
+    "km_m_7dd7abf8": "Base map",
+    "km_m_81fb126f": "Satellite base map",
+    "km_m_a7495843": "Satellite",
+    "km_m_afbd5d10": "Work management",
+    "km_m_b8e7c20b": "Map tools",
+    "km_m_ddc62579": "Use map tools",
+    "km_m_f45ebb00": "Base map attribution",
+    "km_m_f5258a8a": "Optional satellite / orthophoto tile address ({z}/{x}/{y}; https). If empty, only the map base. Follow the provider's terms of use.",
+    "km_m_f7c2a6a8": "Open a file, convert coordinates, measure.",
+    "km_m_fe636de3": "Base map (map, satellite) and Map tools: open survey files (NCN, CSV, KML, GPX, GeoJSON), convert coordinates (TUREF/ITRF96 TM, UTM, ED50), measure length and area."
+}

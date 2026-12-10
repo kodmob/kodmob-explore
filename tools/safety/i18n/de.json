@@ -1,0 +1,24 @@
+{
+    "profile": {
+        "block": "Blockieren",
+        "unblock": "Blockierung aufheben",
+        "report": "Melden",
+        "reportTitle": "Warum meldest du das?",
+        "reasons": {
+            "spam": "Spam / Werbung",
+            "abuse": "Beleidigung oder Belästigung",
+            "inappropriate": "Unangemessener Inhalt",
+            "other": "Sonstiges"
+        },
+        "reportNote": "Optionale Anmerkung",
+        "reportSend": "Meldung senden",
+        "cancel": "Abbrechen"
+    },
+    "client": {
+        "safety": {
+            "blocked": "Blockiert: Diese Person kann dir nicht mehr schreiben und deine Beiträge nicht sehen.",
+            "unblocked": "Blockierung aufgehoben.",
+            "reported": "Danke, deine Meldung wurde gesendet."
+        }
+    }
+}

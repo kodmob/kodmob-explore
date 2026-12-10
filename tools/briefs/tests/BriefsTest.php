@@ -24,7 +24,7 @@ class BriefsTest extends TestCase
         $id = $this->postJson('/v1/briefs', $this->valid)->assertCreated()->assertJsonPath('received', true)->json('id');
 
         $notes = $this->getJson('/v1/notifications', $h)->assertOk();
-        $notes->assertJsonPath('unread', 1)->assertJsonPath('items.0.title', 'Yeni talep: Ayşe Deneme')->assertJsonPath('items.0.url', "/panel/talepler/$id");
+        $notes->assertJsonPath('unread', 1)->assertJsonPath('items.0.title', 'Yeni talep: Ayşe Deneme')->assertJsonPath('items.0.url', "/app/talepler/$id");
 
         $this->getJson('/v1/admin/briefs?status=new', $h)->assertJsonPath('total', 1)->assertJsonPath('facets.status.new', 1);
         $this->getJson("/v1/admin/briefs/$id", $h)->assertJsonPath('status', 'read')->assertJsonPath('locale', 'en');
@@ -87,5 +87,15 @@ class BriefsTest extends TestCase
         $this->assertSame(1, DB::table('briefs')->count());
         // Gönderilemeyen iki e-posta (bildirim, yanıt) kayıtta hatasıyla.
         $this->assertSame(['SMTP yok', 'SMTP yok'], DB::table('mail_log')->where('status', 'failed')->pluck('error')->all());
+    }
+
+    public function test_can_be_switched_off_and_on_from_tools(): void
+    {
+        // Temel yapı değil (6.0): Araç Pazarı'ndan kapatılır; kapalıyken iletişim formunun ucu da yok.
+        $h = $this->admin();
+        $this->putJson('/v1/system/tools/briefs', ['enabled' => false], $h)->assertOk()->assertJsonPath('enabled', false);
+        $this->postJson('/v1/briefs', $this->valid)->assertNotFound();
+        $this->putJson('/v1/system/tools/briefs', ['enabled' => true], $h)->assertOk()->assertJsonPath('kind', 'tool');
+        $this->postJson('/v1/briefs', $this->valid)->assertCreated();
     }
 }

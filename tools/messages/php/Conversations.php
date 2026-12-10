@@ -2,25 +2,30 @@
 
 namespace Kodmob\Messages;
 
+use App\Core\Content\MediaPayload;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\Translatable;
+use App\Core\Http\UiLanguage;
+use App\Core\Modules;
 use App\Core\Support\Clock;
+use App\Modules\Account\AppUrl;
+use App\Modules\Auth\Models\User;
+use App\Modules\Notifications\NotificationService;
 use Illuminate\Support\Facades\DB;
-use Kodmob\Members\MemberBlocks;
-use Kodmob\Members\MemberNotifications;
-use Kodmob\Members\MemberProfile;
-use Kodmob\Members\Members;
+use Kodmob\Safety\Blocks;
 
 /**
- * Üyeler arası mesajlaşma (araç `messages`): iki kişilik konuşma, düz metin, okundu, "sohbeti sil" (yalnızca kendi
- * görünümünden), engelleme ve şikâyet (Members\MemberBlocks, MemberReports).
+ * Kişiler arası mesajlaşma (araç `messages`, 6.0'dan kişiye): iki kişilik konuşma, düz metin, okundu, "sohbeti sil"
+ * (yalnızca kendi görünümünden). Engel ve şikâyet Engelleme ve şikâyet paketinden (`safety`), kuruluysa: engellenen
+ * (hangi yönde olursa) yazamaz; mesaj şikâyet edilebilir (MessagesModule::boot).
  *
- * - Yazmak için e-posta doğrulanmış olmalı; engellenen (hangi yönde olursa) yazamaz; kapalı ya da silinmiş üyeye yazılmaz.
- * - Sınırlar: üye başına saatte 30 mesaj, günde 10 yeni konuşma; mesaj en çok 2000 karakter, HTML yok.
- * - Gerçek zamanlıya yakın: site açık konuşmayı 15 sn, listeyi 60 sn'de bir sorar (`after` ile yalnızca yenileri);
- *   sorgular `conversation_members (member_id)` ve `messages (conversation_id, id)` indeksinde.
- * - Bildirim: alıcının o konuşmada okunmamışı yokken gelen ilk mesaj (sonrakiler okunana dek sessiz).
- * - Hesap silinince mesajları kalır, göndereni boşalır: karşı tarafta "silinmiş üye" (K9).
+ * - Yazmak için e-posta ya da telefon doğrulanmış olmalı; kapalı ya da silinmiş hesaba yazılmaz.
+ * - Sınırlar: kişi başına saatte 30 mesaj, günde 10 yeni konuşma; mesaj en çok 2000 karakter, HTML yok.
+ * - Gerçek zamanlıya yakın: app açık konuşmayı 15 sn, listeyi 60 sn'de bir sorar (`after` ile yalnızca yenileri);
+ *   sorgular `message_participants (user_id)` ve `message_entries (conversation_id, id)` indeksinde.
+ * - Bildirim (app'in zili): alıcının o konuşmada okunmamışı yokken gelen ilk mesaj (sonrakiler okunana dek sessiz).
+ * - Hesap silinince mesajları kalır, göndereni boşalır: karşı tarafta "silinmiş kişi" (K9).
  */
 final class Conversations
 {
@@ -33,15 +38,15 @@ final class Conversations
     public const PAGE = 50;
 
     /**
-     * Üyenin konuşmaları (son mesaja göre yeniden eskiye; sildiği ve yeni mesajı olmayanlar yok).
+     * Kişinin konuşmaları (son mesaja göre yeniden eskiye; sildiği ve yeni mesajı olmayanlar yok).
      *
      * @return list<array<string,mixed>>
      */
-    public static function list(int $memberId, int $limit = 100): array
+    public static function list(int $userId, int $limit = 100): array
     {
-        $rows = DB::table('conversation_members as me')
-            ->join('conversations as c', 'c.id', '=', 'me.conversation_id')
-            ->where('me.member_id', $memberId)
+        $rows = DB::table('message_participants as me')
+            ->join('message_conversations as c', 'c.id', '=', 'me.conversation_id')
+            ->where('me.user_id', $userId)
             ->whereColumn('c.last_message_id', '>', 'me.cleared_id')
             ->orderByDesc('c.last_message_id')
             ->limit($limit)
@@ -51,21 +56,21 @@ final class Conversations
         }
         $peers = [];
         foreach ($rows as $row) {
-            $peers[(int) $row->id] = self::peerOf((string) $row->pair, $memberId);
+            $peers[(int) $row->id] = self::peerOf((string) $row->pair, $userId);
         }
-        $cards = MemberProfile::cards(array_values($peers));
-        $last = DB::table('messages')->whereIn('id', $rows->pluck('last_message_id')->all())->get(['id', 'member_id', 'body', 'removed'])->keyBy('id');
+        $cards = self::cards(array_values($peers));
+        $last = DB::table('message_entries')->whereIn('id', $rows->pluck('last_message_id')->all())->get(['id', 'user_id', 'body', 'removed'])->keyBy('id');
         // Okunmamış: son okunandan sonraki, başkasının mesajları (konuşma başına).
-        $unread = DB::table('messages as m')
-            ->join('conversation_members as me', static fn ($j) => $j->on('me.conversation_id', '=', 'm.conversation_id')->where('me.member_id', '=', $memberId))
+        $unread = DB::table('message_entries as m')
+            ->join('message_participants as me', static fn ($j) => $j->on('me.conversation_id', '=', 'm.conversation_id')->where('me.user_id', '=', $userId))
             ->whereIn('m.conversation_id', $rows->pluck('id')->all())
             ->whereColumn('m.id', '>', 'me.last_read_id')
-            ->where(static fn ($q) => $q->whereNull('m.member_id')->orWhere('m.member_id', '!=', $memberId))
+            ->where(static fn ($q) => $q->whereNull('m.user_id')->orWhere('m.user_id', '!=', $userId))
             ->groupBy('m.conversation_id')
             ->selectRaw('m.conversation_id, count(*) as n')
             ->pluck('n', 'conversation_id');
 
-        return $rows->map(static function ($row) use ($memberId, $peers, $cards, $last, $unread) {
+        return $rows->map(static function ($row) use ($userId, $peers, $cards, $last, $unread) {
             $message = $last[(int) $row->last_message_id] ?? null;
 
             return [
@@ -74,24 +79,24 @@ final class Conversations
                 'last' => $message ? [
                     'body' => $message->removed ? '' : mb_substr((string) $message->body, 0, 120),
                     'removed' => (bool) $message->removed,
-                    'mine' => (int) $message->member_id === $memberId,
+                    'mine' => (int) $message->user_id === $userId,
                 ] : null,
                 'at' => Clock::atom((string) $row->last_message_at),
                 'unread' => (int) ($unread[(int) $row->id] ?? 0),
             ];
-        })->all();
+        })->values()->all();
     }
 
-    /** Okunmamış mesajı olan konuşma sayısı (başlıktaki rozet). */
-    public static function unreadCount(int $memberId): int
+    /** Okunmamış mesajı olan konuşma sayısı. */
+    public static function unreadCount(int $userId): int
     {
-        return DB::table('conversation_members as me')
-            ->join('conversations as c', 'c.id', '=', 'me.conversation_id')
-            ->where('me.member_id', $memberId)
+        return DB::table('message_participants as me')
+            ->join('message_conversations as c', 'c.id', '=', 'me.conversation_id')
+            ->where('me.user_id', $userId)
             ->whereColumn('c.last_message_id', '>', 'me.last_read_id')
             ->whereColumn('c.last_message_id', '>', 'me.cleared_id')
-            ->whereExists(static fn ($q) => $q->from('messages as m')->whereColumn('m.id', 'c.last_message_id')
-                ->where(static fn ($w) => $w->whereNull('m.member_id')->orWhere('m.member_id', '!=', $memberId)))
+            ->whereExists(static fn ($q) => $q->from('message_entries as m')->whereColumn('m.id', 'c.last_message_id')
+                ->where(static fn ($w) => $w->whereNull('m.user_id')->orWhere('m.user_id', '!=', $userId)))
             ->count();
     }
 
@@ -100,131 +105,143 @@ final class Conversations
      *
      * @return array{conversation:array<string,mixed>,messages:list<array<string,mixed>>,more:bool}
      */
-    public static function show(int $memberId, int $id, int $before = 0, int $after = 0): array
+    public static function show(int $userId, int $id, int $before = 0, int $after = 0): array
     {
-        $me = self::membership($memberId, $id);
-        $query = DB::table('messages')->where('conversation_id', $id)->where('id', '>', max((int) $me->cleared_id, $after));
+        $me = self::membership($userId, $id);
+        $query = DB::table('message_entries')->where('conversation_id', $id)->where('id', '>', max((int) $me->cleared_id, $after));
         if ($before > 0) {
             $query->where('id', '<', $before);
         }
-        $rows = $query->orderByDesc('id')->limit(self::PAGE + 1)->get(['id', 'member_id', 'body', 'removed', 'created_at']);
+        $rows = $query->orderByDesc('id')->limit(self::PAGE + 1)->get(['id', 'user_id', 'body', 'removed', 'created_at']);
         $more = $after === 0 && $rows->count() > self::PAGE;
         $rows = $rows->take(self::PAGE)->reverse()->values();
         $newest = (int) ($rows->last()->id ?? 0);
         if ($newest > (int) $me->last_read_id) {
-            DB::table('conversation_members')->where('conversation_id', $id)->where('member_id', $memberId)->update(['last_read_id' => $newest]);
+            DB::table('message_participants')->where('conversation_id', $id)->where('user_id', $userId)->update(['last_read_id' => $newest]);
         }
 
         return [
-            'conversation' => self::summary($memberId, $id),
-            'messages' => $rows->map(static fn ($m) => self::present($m, $memberId))->all(),
+            'conversation' => self::summary($userId, $id),
+            'messages' => $rows->map(static fn ($m) => self::present($m, $userId))->all(),
             'more' => $more,
         ];
     }
 
     /** Kullanıcı adına yazar: aralarında konuşma yoksa açılır. @return array{conversation:int,message:array<string,mixed>} */
-    public static function startWith(array $member, string $username, string $body): array
+    public static function startWith(User $user, string $username, string $body): array
     {
-        $memberId = (int) $member['id'];
-        $peer = (int) DB::table('members')->where('username', mb_strtolower(trim(ltrim($username, '@'))))->where('status', 'active')->value('id');
+        $userId = (int) $user->id;
+        $peer = (int) DB::table('users')->where('username', mb_strtolower(trim(ltrim(trim($username), '@'))))->where('status', User::ACTIVE)->value('id');
         if ($peer <= 0) {
-            throw new DomainException('km_member_not_found', 'Üye bulunamadı.', 404);
+            throw new DomainException('km_user_not_found', 'Kişi bulunamadı.', 404);
         }
-        if ($peer === $memberId) {
+        if ($peer === $userId) {
             throw ValidationException::field('to', 'Kendinize mesaj yazamazsınız.');
         }
-        $pair = min($memberId, $peer).':'.max($memberId, $peer);
-        $id = (int) DB::table('conversations')->where('pair', $pair)->value('id');
+        $pair = min($userId, $peer).':'.max($userId, $peer);
+        $id = (int) DB::table('message_conversations')->where('pair', $pair)->value('id');
         if ($id === 0) {
-            self::guard($member, $peer, $body);
-            if (DB::table('conversation_members as me')->join('conversations as c', 'c.id', '=', 'me.conversation_id')
-                ->where('me.member_id', $memberId)->where('c.created_at', '>=', Clock::later('-1 day'))
-                ->whereExists(static fn ($q) => $q->from('messages as m')->whereColumn('m.conversation_id', 'c.id')->where('m.member_id', $memberId))
+            self::guard($user, $peer, $body);
+            if (DB::table('message_participants as me')->join('message_conversations as c', 'c.id', '=', 'me.conversation_id')
+                ->where('me.user_id', $userId)->where('c.created_at', '>=', Clock::later('-1 day'))
+                ->whereExists(static fn ($q) => $q->from('message_entries as m')->whereColumn('m.conversation_id', 'c.id')->where('m.user_id', $userId))
                 ->count() >= self::NEW_DAILY) {
                 throw new DomainException('km_message_rate', 'Bugün çok yeni konuşma başlattınız; yarın yeniden deneyin.', 429);
             }
-            $id = DB::transaction(static function () use ($pair, $memberId, $peer) {
-                $id = (int) DB::table('conversations')->insertGetId(['pair' => $pair, 'last_message_id' => 0, 'created_at' => Clock::now()]);
-                DB::table('conversation_members')->insert([['conversation_id' => $id, 'member_id' => $memberId], ['conversation_id' => $id, 'member_id' => $peer]]);
+            $id = DB::transaction(static function () use ($pair, $userId, $peer) {
+                $id = (int) DB::table('message_conversations')->insertGetId(['pair' => $pair, 'last_message_id' => 0, 'created_at' => Clock::now()]);
+                DB::table('message_participants')->insert([['conversation_id' => $id, 'user_id' => $userId], ['conversation_id' => $id, 'user_id' => $peer]]);
 
                 return $id;
             });
         }
 
-        return ['conversation' => $id, 'message' => self::send($member, $id, $body)];
+        return ['conversation' => $id, 'message' => self::send($user, $id, $body)];
     }
 
     /** Konuşmaya yazar. @return array<string,mixed> mesaj */
-    public static function send(array $member, int $id, string $body): array
+    public static function send(User $user, int $id, string $body): array
     {
-        $memberId = (int) $member['id'];
-        self::membership($memberId, $id);
-        $pair = (string) DB::table('conversations')->where('id', $id)->value('pair');
-        $peer = self::peerOf($pair, $memberId);
-        $body = self::guard($member, $peer, $body);
+        $userId = (int) $user->id;
+        self::membership($userId, $id);
+        $pair = (string) DB::table('message_conversations')->where('id', $id)->value('pair');
+        $peer = self::peerOf($pair, $userId);
+        $body = self::guard($user, $peer, $body);
         $now = Clock::now();
-        $messageId = (int) DB::table('messages')->insertGetId(['conversation_id' => $id, 'member_id' => $memberId, 'body' => $body, 'removed' => false, 'created_at' => $now]);
-        DB::table('conversations')->where('id', $id)->update(['last_message_id' => $messageId, 'last_message_at' => $now]);
-        DB::table('conversation_members')->where('conversation_id', $id)->where('member_id', $memberId)->update(['last_read_id' => $messageId]);
+        $messageId = (int) DB::table('message_entries')->insertGetId(['conversation_id' => $id, 'user_id' => $userId, 'body' => $body, 'removed' => false, 'created_at' => $now]);
+        DB::table('message_conversations')->where('id', $id)->update(['last_message_id' => $messageId, 'last_message_at' => $now]);
+        DB::table('message_participants')->where('conversation_id', $id)->where('user_id', $userId)->update(['last_read_id' => $messageId]);
         // Karşı tarafın okunmamışı yoksa bildirim (sonrakiler okunana dek sessiz).
-        $peerRow = DB::table('conversation_members')->where('conversation_id', $id)->where('member_id', $peer)->first();
-        $previous = (int) DB::table('messages')->where('conversation_id', $id)->where('id', '<', $messageId)->where('member_id', $memberId)->max('id');
+        $peerRow = DB::table('message_participants')->where('conversation_id', $id)->where('user_id', $peer)->first();
+        $previous = (int) DB::table('message_entries')->where('conversation_id', $id)->where('id', '<', $messageId)->where('user_id', $userId)->max('id');
         if ($peerRow && (int) $peerRow->last_read_id >= $previous) {
-            $url = Members::pageUrl((string) DB::table('members')->where('id', $peer)->value('locale'), ['mesaj' => $id]);
-            MemberNotifications::notify($peer, 'messages.new', sprintf('%s size mesaj yazdı', $member['name']), mb_substr($body, 0, 120),
-                (string) parse_url($url, PHP_URL_PATH).'?'.(string) parse_url($url, PHP_URL_QUERY));
+            (new NotificationService)->create($peer, 'messages.new', Translatable::of('{name} size mesaj yazdı', ['name' => self::name($user)]),
+                mb_substr($body, 0, 120), AppUrl::to('messages', UiLanguage::of($peer), ['konusma' => $id]));
         }
 
-        return self::present((object) ['id' => $messageId, 'member_id' => $memberId, 'body' => $body, 'removed' => false, 'created_at' => $now], $memberId);
+        return self::present((object) ['id' => $messageId, 'user_id' => $userId, 'body' => $body, 'removed' => false, 'created_at' => $now], $userId);
     }
 
     /** "Sohbeti sil": yalnızca kendi görünümünden (karşı taraf görmeye devam eder); yeni mesaj gelince konuşma döner. */
-    public static function clear(int $memberId, int $id): void
+    public static function clear(int $userId, int $id): void
     {
-        self::membership($memberId, $id);
-        $last = (int) DB::table('conversations')->where('id', $id)->value('last_message_id');
-        DB::table('conversation_members')->where('conversation_id', $id)->where('member_id', $memberId)->update(['cleared_id' => $last, 'last_read_id' => $last]);
-        // İki taraf da sildiyse (ya da öteki hesabını sildiyse) konuşma tümden gider.
-        $left = DB::table('conversation_members')->where('conversation_id', $id)->where('cleared_id', '<', $last)->exists();
-        if (! $left) {
-            DB::table('conversations')->where('id', $id)->delete();
-        }
+        self::membership($userId, $id);
+        $last = (int) DB::table('message_conversations')->where('id', $id)->value('last_message_id');
+        DB::table('message_participants')->where('conversation_id', $id)->where('user_id', $userId)->update(['cleared_id' => $last, 'last_read_id' => $last]);
+        self::dropIfEmpty($id);
     }
 
-    /** Şikâyet için: üyenin görebildiği, başkasının mesajı. @return array{excerpt:string,target:?int}|null */
-    public static function reportable(int $messageId, int $memberId): ?array
+    /** Şikâyet için: kişinin görebildiği, başkasının mesajı. @return array{excerpt:string,target:?int}|null */
+    public static function reportable(int $messageId, int $userId): ?array
     {
-        $message = DB::table('messages as m')
-            ->join('conversation_members as me', static fn ($j) => $j->on('me.conversation_id', '=', 'm.conversation_id')->where('me.member_id', '=', $memberId))
-            ->where('m.id', $messageId)->first(['m.member_id', 'm.body', 'm.removed']);
+        $message = DB::table('message_entries as m')
+            ->join('message_participants as me', static fn ($j) => $j->on('me.conversation_id', '=', 'm.conversation_id')->where('me.user_id', '=', $userId))
+            ->where('m.id', $messageId)->first(['m.user_id', 'm.body', 'm.removed']);
         if (! $message || $message->removed) {
             return null;
         }
 
-        return ['excerpt' => (string) $message->body, 'target' => $message->member_id !== null ? (int) $message->member_id : null];
+        return ['excerpt' => (string) $message->body, 'target' => $message->user_id !== null ? (int) $message->user_id : null];
     }
 
     /** Moderatör içeriği kaldırınca: mesaj "kaldırıldı" olur (yazışmanın sırası bozulmaz). */
     public static function remove(int $messageId): void
     {
-        DB::table('messages')->where('id', $messageId)->update(['body' => '', 'removed' => true]);
+        DB::table('message_entries')->where('id', $messageId)->update(['body' => '', 'removed' => true]);
+    }
+
+    /** Hesap silinirken: mesajları kalır, göndereni boşalır (K9); konuşmalardaki yeri gider. */
+    public static function erase(int $userId): void
+    {
+        DB::table('message_entries')->where('user_id', $userId)->update(['user_id' => null]);
+        $ids = DB::table('message_participants')->where('user_id', $userId)->pluck('conversation_id')->all();
+        DB::table('message_participants')->where('user_id', $userId)->delete();
+        foreach ($ids as $id) {
+            self::dropIfEmpty((int) $id);
+        }
+    }
+
+    /** Engelleme ve şikâyet paketi kurulu ve açık mı (engel düğmesi, şikâyet). */
+    public static function safety(): bool
+    {
+        return class_exists(Blocks::class) && Modules::enabled('safety');
     }
 
     // ------------------------------------------------------------ yardımcılar
 
-    /** Yazma kuralları: doğrulanmış e-posta, engel, karşı tarafın hesabı, saatlik sınır, metin. */
-    private static function guard(array $member, int $peer, string $body): string
+    /** Yazma kuralları: doğrulanmış e-posta ya da telefon, karşı tarafın hesabı, engel, saatlik sınır, metin. */
+    private static function guard(User $user, int $peer, string $body): string
     {
-        if (empty($member['verified'])) {
-            throw new DomainException('km_message_unverified', 'Mesaj yazmak için önce e-posta adresinizi doğrulayın.', 403);
+        if ($user->email_verified_at === null && $user->phone_verified_at === null) {
+            throw new DomainException('km_message_unverified', 'Mesaj yazmak için önce e-posta adresinizi ya da telefonunuzu doğrulayın.', 403);
         }
-        if ($peer <= 0 || ! DB::table('members')->where('id', $peer)->where('status', 'active')->exists()) {
-            throw new DomainException('km_message_closed', 'Bu üyeye artık mesaj yazılamıyor.', 422);
+        if ($peer <= 0 || ! DB::table('users')->where('id', $peer)->where('status', User::ACTIVE)->exists()) {
+            throw new DomainException('km_message_closed', 'Bu kişiye artık mesaj yazılamıyor.', 422);
         }
-        if (MemberBlocks::between((int) $member['id'], $peer)) {
-            throw new DomainException('km_message_blocked', 'Bu üyeye mesaj yazamıyorsunuz.', 422);
+        if (self::safety() && Blocks::between((int) $user->id, $peer)) {
+            throw new DomainException('km_message_blocked', 'Bu kişiye mesaj yazamıyorsunuz.', 422);
         }
-        if (DB::table('messages')->where('member_id', $member['id'])->where('created_at', '>=', Clock::later('-1 hour'))->count() >= self::HOURLY) {
+        if (DB::table('message_entries')->where('user_id', $user->id)->where('created_at', '>=', Clock::later('-1 hour'))->count() >= self::HOURLY) {
             throw new DomainException('km_message_rate', 'Kısa sürede çok mesaj gönderdiniz; biraz sonra yeniden deneyin.', 429);
         }
         $body = trim(preg_replace("/[^\\P{C}\n]+/u", '', str_replace("\r\n", "\n", $body)) ?? '');
@@ -239,44 +256,83 @@ final class Conversations
         return $body;
     }
 
-    private static function membership(int $memberId, int $id): object
+    private static function membership(int $userId, int $id): object
     {
-        return DB::table('conversation_members')->where('conversation_id', $id)->where('member_id', $memberId)->first()
+        return DB::table('message_participants')->where('conversation_id', $id)->where('user_id', $userId)->first()
             ?? throw new DomainException('km_conversation_not_found', 'Konuşma bulunamadı.', 404);
     }
 
-    /** Konuşmanın başı: karşı taraf (silinmişse null), engel durumu. @return array<string,mixed> */
-    private static function summary(int $memberId, int $id): array
+    /** İki taraf da sildiyse (ya da öteki hesabını sildiyse) konuşma tümden gider. */
+    private static function dropIfEmpty(int $id): void
     {
-        $peer = self::peerOf((string) DB::table('conversations')->where('id', $id)->value('pair'), $memberId);
-        $card = MemberProfile::cards([$peer])[$peer] ?? null;
+        $last = (int) DB::table('message_conversations')->where('id', $id)->value('last_message_id');
+        if (! DB::table('message_participants')->where('conversation_id', $id)->where('cleared_id', '<', $last)->exists()) {
+            DB::table('message_conversations')->where('id', $id)->delete();
+        }
+    }
+
+    /** Konuşmanın başı: karşı taraf (silinmişse null), engel durumu. @return array<string,mixed> */
+    private static function summary(int $userId, int $id): array
+    {
+        $peer = self::peerOf((string) DB::table('message_conversations')->where('id', $id)->value('pair'), $userId);
+        $card = self::cards([$peer])[$peer] ?? null;
+        $safety = self::safety();
 
         return [
             'id' => $id,
             'peer' => $card,
-            'blocked' => $card !== null && MemberBlocks::blocked($memberId, $peer),
-            // Yazılabilir mi: karşı taraf var ve aralarında engel yok (engellenen nedenini görmez).
-            'writable' => $card !== null && ! MemberBlocks::between($memberId, $peer),
+            'blocked' => $card !== null && $safety && Blocks::blocked($userId, $peer),
+            // Yazılabilir mi: karşı taraf var, hesabı açık ve aralarında engel yok (engellenen nedenini görmez).
+            'writable' => $card !== null && $card['active'] && ! ($safety && Blocks::between($userId, $peer)),
         ];
     }
 
-    private static function peerOf(string $pair, int $memberId): int
+    /**
+     * Karşı tarafın kısa kartı: kullanıcı adı, görünen adı, fotoğrafı (e-posta ve telefon yok). Silinmiş hesap yok.
+     *
+     * @param  list<int>  $ids
+     * @return array<int,array{id:int,username:string,name:string,avatar:?string,active:bool}>
+     */
+    private static function cards(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter($ids, static fn ($id) => $id > 0)));
+        $cards = [];
+        foreach ($ids === [] ? [] : DB::table('users')->whereIn('id', $ids)->get(['id', 'username', 'display_name', 'avatar_id', 'status']) as $row) {
+            $cards[(int) $row->id] = [
+                'id' => (int) $row->id,
+                'username' => (string) $row->username,
+                'name' => (string) ($row->display_name ?: $row->username),
+                'avatar' => $row->avatar_id ? (MediaPayload::image((int) $row->avatar_id, 'thumbnail')['src'] ?? null) : null,
+                'active' => (string) $row->status === User::ACTIVE,
+            ];
+        }
+
+        return $cards;
+    }
+
+    private static function name(User $user): string
+    {
+        return (string) ($user->display_name ?: $user->username);
+    }
+
+    /** Karşı taraf; kopyalanmış konuşmada taşınmamış taraf `x<eski konuşma>`: 0 (silinmiş kişi). */
+    private static function peerOf(string $pair, int $userId): int
     {
         [$a, $b] = array_map('intval', explode(':', $pair) + [0, 0]);
 
-        return $a === $memberId ? $b : $a;
+        return $a === $userId ? $b : $a;
     }
 
     /** @return array<string,mixed> */
-    private static function present(object $m, int $memberId): array
+    private static function present(object $m, int $userId): array
     {
         return [
             'id' => (int) $m->id,
             'body' => $m->removed ? '' : (string) $m->body,
             'removed' => (bool) $m->removed,
-            'mine' => $m->member_id !== null && (int) $m->member_id === $memberId,
-            // Göndereni silinmiş (K9): "silinmiş üye".
-            'deleted' => $m->member_id === null,
+            'mine' => $m->user_id !== null && (int) $m->user_id === $userId,
+            // Göndereni silinmiş (K9): "silinmiş kişi".
+            'deleted' => $m->user_id === null,
             'at' => Clock::atom((string) $m->created_at),
         ];
     }

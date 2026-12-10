@@ -1,0 +1,24 @@
+{#
+  Profilde "Engelle" ve "Şikâyet et" (Engelleme ve şikâyet paketi; yuva `profile.actions`, çekirdeğin herkese açık
+  profili). Oturum yoksa sitenin giriş sayfasına, girişten sonra profile döner. Mantık safety-profile.js.
+#}
+<div class="contents" x-data="safetyProfile" data-login="{{ url('authLogin') }}" x-show="$store.km.profile">
+  <button type="button" class="btn btn-ghost btn-sm" @click="toggleBlock()" :aria-pressed="blocked ? 'true' : 'false'" :disabled="busy" data-testid="profile-block">
+    <span x-show="!blocked">{{ t('profile.block') }}</span><span x-show="blocked" x-cloak>{{ t('profile.unblock') }}</span>
+  </button>
+  <button type="button" class="btn btn-ghost btn-sm" @click="startReport()" :disabled="busy" data-testid="profile-report">{{ t('profile.report') }}</button>
+  <template x-if="report">
+    <form class="card card-body flex basis-full flex-col gap-2" @submit.prevent="sendReport()" data-testid="profile-report-form">
+      <p class="text-sm font-medium text-ink">{{ t('profile.reportTitle') }}</p>
+      <select class="input" x-model="report.reason">
+        <option value="spam">{{ t('profile.reasons.spam') }}</option>
+        <option value="abuse">{{ t('profile.reasons.abuse') }}</option>
+        <option value="inappropriate">{{ t('profile.reasons.inappropriate') }}</option>
+        <option value="other">{{ t('profile.reasons.other') }}</option>
+      </select>
+      <textarea class="input" rows="2" maxlength="500" x-model="report.note" placeholder="{{ t('profile.reportNote') }}"></textarea>
+      <div class="flex gap-2"><button type="submit" class="btn btn-secondary btn-sm" :disabled="busy">{{ t('profile.reportSend') }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="report = null">{{ t('profile.cancel') }}</button></div>
+    </form>
+  </template>
+</div>
