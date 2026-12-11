@@ -7,11 +7,9 @@ use App\Core\Support\Clock;
 use App\Modules\Account\AccountErasure;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\TokenService;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Kodmob\Social\Posts;
 use Tests\TestCase;
 
@@ -146,66 +144,5 @@ class SocialTest extends TestCase
         $this->assertSame('publish', DB::table('social_feed_posts')->where('id', $post)->value('status'));
         $this->assertTrue(DB::table('events')->where('event_type', 'social.post_updated')->exists());
         $this->getJson('/v1/admin/social/posts', $m)->assertForbidden();
-    }
-
-    public function test_copy_from_site_membership(): void
-    {
-        if (! Schema::hasTable('member_moves')) {
-            $this->markTestSkipped('Kişiye taşıma tablosu yok');
-        }
-        [$ayse] = $this->person('ayse');
-        [$ali] = $this->person('ali');
-        Schema::create('social_posts', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('member_id');
-            $table->text('body');
-            $table->text('images')->nullable();
-            $table->unsignedInteger('likes')->default(0);
-            $table->unsignedInteger('comments')->default(0);
-            $table->string('status', 12)->default('publish');
-            $table->dateTime('created_at');
-            $table->dateTime('updated_at');
-        });
-        Schema::create('social_likes', function (Blueprint $table) {
-            $table->unsignedBigInteger('post_id');
-            $table->unsignedBigInteger('member_id');
-            $table->dateTime('created_at');
-        });
-        Schema::create('social_comments', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('post_id');
-            $table->unsignedBigInteger('member_id');
-            $table->text('body');
-            $table->string('status', 12)->default('publish');
-            $table->dateTime('created_at');
-        });
-        $now = Clock::now();
-        DB::table('member_moves')->insert([
-            ['member_id' => 11, 'user_id' => $ayse->id, 'how' => 'merged', 'created_at' => $now],
-            ['member_id' => 12, 'user_id' => $ali->id, 'how' => 'created', 'created_at' => $now],
-        ]);
-        $post = ['body' => 'metin', 'images' => null, 'likes' => 9, 'comments' => 9, 'status' => 'publish', 'created_at' => $now, 'updated_at' => $now];
-        DB::table('social_posts')->insert([['id' => 7, 'member_id' => 11] + $post, ['id' => 8, 'member_id' => 13] + $post, ['id' => 9, 'member_id' => 12, 'status' => 'removed'] + $post]);
-        DB::table('social_likes')->insert([
-            ['post_id' => 7, 'member_id' => 12, 'created_at' => $now], ['post_id' => 7, 'member_id' => 13, 'created_at' => $now], ['post_id' => 8, 'member_id' => 11, 'created_at' => $now],
-        ]);
-        DB::table('social_comments')->insert([
-            ['id' => 31, 'post_id' => 7, 'member_id' => 12, 'body' => 'Ali yorumu', 'status' => 'publish', 'created_at' => $now],
-            ['id' => 32, 'post_id' => 7, 'member_id' => 13, 'body' => 'Taşınmamış', 'status' => 'publish', 'created_at' => $now],
-            ['id' => 33, 'post_id' => 7, 'member_id' => 11, 'body' => 'Kaldırılmış', 'status' => 'removed', 'created_at' => $now],
-        ]);
-        $migration = require dirname(__DIR__).'/database/migrations/2026_12_10_000700_create_social_feed_tables.php';
-        $migration->down();
-        $migration->up();
-
-        // Kimlikler korunur; taşınmamış üyenin gönderisi, yorumu ve beğenisi kopyalanmaz; sayılar kopyalananlarla.
-        $this->assertSame([7 => $ayse->id, 9 => $ali->id], DB::table('social_feed_posts')->orderBy('id')->pluck('user_id', 'id')->map(static fn ($id) => (int) $id)->all());
-        $this->assertSame([1, 1, 'removed'], [(int) DB::table('social_feed_posts')->where('id', 7)->value('likes'), (int) DB::table('social_feed_posts')->where('id', 7)->value('comments'),
-            DB::table('social_feed_posts')->where('id', 9)->value('status')]);
-        $this->assertSame([31, 33], DB::table('social_feed_comments')->orderBy('id')->pluck('id')->map(static fn ($id) => (int) $id)->all());
-        $this->assertGreaterThan(9, (int) DB::table('social_feed_posts')->insertGetId(['user_id' => $ali->id, 'body' => 'yeni', 'status' => 'publish', 'created_at' => $now, 'updated_at' => $now]));
-        Schema::drop('social_comments');
-        Schema::drop('social_likes');
-        Schema::drop('social_posts');
     }
 }

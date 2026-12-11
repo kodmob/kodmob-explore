@@ -2,7 +2,7 @@
     "key": "social",
     "label": "Sosyal",
     "description": "Kişiler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Yönetimde İçerik › Gönderiler. Engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti.",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "kodmob": ">=6.0 <7",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

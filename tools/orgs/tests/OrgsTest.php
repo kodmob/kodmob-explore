@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Kodmob\Orgs\Orgs;
-use Tests\Support\LegacyMembers;
 use Tests\TestCase;
 
 /**
@@ -171,7 +170,7 @@ class OrgsTest extends TestCase
         $this->assertSame('member', Orgs::role($org, $this->userIdOf('telefonsuz')));
     }
 
-    public function test_app_page_and_copy_from_site_membership(): void
+    public function test_app_page(): void
     {
         // App sayfası (K63): adres ve ad iki dilde, şablon dil başına; e-postadaki adres de aynı tablodan.
         $page = collect($this->getJson('/v1/extensions')->assertOk()->json('app'))->firstWhere('key', 'orgs');
@@ -181,35 +180,6 @@ class OrgsTest extends TestCase
         $this->get('/v1/extensions/orgs/app/orgs.js')->assertOk();
         // Derlemesiz test sitesinde app yalnızca Türkçe (adresin dili sitenin dillerinden; SiteManifest::pageIn).
         $this->assertSame('/app/kurumlarim?davet=ab', AppUrl::to('orgs', 'tr', ['davet' => 'ab']));
-
-        // Site üyeliğinin (5.x) tabloları: paket kalktı, güncellenen sitede yerinde durur (K43).
-        LegacyMembers::create();
-        // Eski kurum: taşınmış üye kişiye, taşınmamış atlanır; süresi dolmuş davet kopyalanmaz; ayar taşınır.
-        [$ayse] = $this->person('ayse');
-        $migration = require dirname(__DIR__).'/database/migrations/2026_12_10_000400_create_orgs_tables.php';
-        $migration->down();
-        $now = Clock::now();
-        $old = DB::table('member_orgs')->insertGetId(['name' => 'Eski Oda', 'slug' => 'eski-oda', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
-        foreach (['eski-ayse', 'tasinmamis'] as $i => $name) {
-            $member = DB::table('members')->insertGetId(['name' => $name, 'email' => "{$name}@ornek.test", 'created_at' => $now, 'updated_at' => $now]);
-            if ($i === 0) {
-                DB::table('member_moves')->insert(['member_id' => $member, 'user_id' => $ayse->id, 'how' => 'merged', 'created_at' => $now]);
-            }
-            DB::table('member_org_members')->insert(['org_id' => $old, 'member_id' => $member, 'role' => $i === 0 ? 'owner' : 'member', 'title' => '', 'created_at' => $now]);
-        }
-        foreach (['+1 day' => 'a', '-1 day' => 'b'] as $when => $hash) {
-            DB::table('member_org_invites')->insert(['org_id' => $old, 'email' => "{$hash}@ornek.test", 'role' => 'member', 'title' => '', 'token_hash' => str_repeat($hash, 64), 'created_at' => $now, 'expires_at' => Clock::later($when)]);
-        }
-        DB::table('settings')->where('setting_key', Orgs::SETTING)->delete();
-        DB::table('settings')->insert(['setting_key' => 'members.orgs', 'scope' => 'global', 'value' => 'members', 'updated_at' => $now]);
-        $migration->up();
-        SettingsService::instance()->flush();
-
-        $org = (int) DB::table('orgs')->where('slug', 'eski-oda')->value('id');
-        $this->assertSame('owner', Orgs::role($org, (int) $ayse->id));
-        $this->assertSame(1, DB::table('org_members')->where('org_id', $org)->count());
-        $this->assertSame(['a@ornek.test'], DB::table('org_invites')->pluck('email')->all());
-        $this->assertSame('members', Orgs::mode());
     }
 
     private function userIdOf(string $username): int

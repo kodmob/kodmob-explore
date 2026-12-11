@@ -8,10 +8,8 @@ use App\Modules\Account\AccountErasure;
 use App\Modules\Account\AppUrl;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\TokenService;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Kodmob\Messages\Conversations;
 use Tests\TestCase;
 
@@ -149,79 +147,11 @@ class MessagesTest extends TestCase
         $this->postJson("/v1/messages/{$id}", ['body' => 'Alo'], $a)->assertStatus(422)->assertJsonPath('code', 'km_message_closed');
     }
 
-    public function test_app_page_and_copy_from_site_membership(): void
+    public function test_app_page(): void
     {
         $page = collect($this->getJson('/v1/extensions')->assertOk()->json('app'))->firstWhere('key', 'messages');
         $this->assertSame(['tr' => 'mesajlar', 'en' => 'messages'], $page['path']);
         $this->get('/v1/extensions/messages/app/messages.js')->assertOk();
         $this->assertSame('/app/mesajlar?yaz=ali', AppUrl::to('messages', 'tr', ['yaz' => 'ali']));
-
-        if (! Schema::hasTable('member_moves')) {
-            $this->markTestSkipped('Kişiye taşıma tablosu yok');
-        }
-        // Mesajlar 2.x'in tabloları (üye kimliğiyle): ayşe ↔ ali, ayşe ↔ taşınmamış üye, iki taşınmamış üye.
-        [$ayse] = $this->person('ayse');
-        [$ali] = $this->person('ali');
-        Schema::create('conversations', function (Blueprint $table) {
-            $table->id();
-            $table->string('pair', 41)->unique();
-            $table->unsignedBigInteger('last_message_id')->default(0);
-            $table->dateTime('last_message_at')->nullable();
-            $table->dateTime('created_at');
-        });
-        Schema::create('conversation_members', function (Blueprint $table) {
-            $table->unsignedBigInteger('conversation_id');
-            $table->unsignedBigInteger('member_id');
-            $table->unsignedBigInteger('last_read_id')->default(0);
-            $table->unsignedBigInteger('cleared_id')->default(0);
-        });
-        Schema::create('messages', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('conversation_id');
-            $table->unsignedBigInteger('member_id')->nullable();
-            $table->text('body');
-            $table->boolean('removed')->default(false);
-            $table->dateTime('created_at');
-        });
-        $now = Clock::now();
-        DB::table('member_moves')->insert([
-            ['member_id' => 11, 'user_id' => $ayse->id, 'how' => 'merged', 'created_at' => $now],
-            ['member_id' => 12, 'user_id' => $ali->id, 'how' => 'created', 'created_at' => $now],
-        ]);
-        DB::table('conversations')->insert([
-            ['id' => 5, 'pair' => '11:12', 'last_message_id' => 42, 'last_message_at' => $now, 'created_at' => $now],
-            ['id' => 6, 'pair' => '11:13', 'last_message_id' => 44, 'last_message_at' => $now, 'created_at' => $now],
-            ['id' => 7, 'pair' => '13:14', 'last_message_id' => 45, 'last_message_at' => $now, 'created_at' => $now],
-        ]);
-        DB::table('conversation_members')->insert([
-            ['conversation_id' => 5, 'member_id' => 11, 'last_read_id' => 42, 'cleared_id' => 0],
-            ['conversation_id' => 5, 'member_id' => 12, 'last_read_id' => 41, 'cleared_id' => 0],
-            ['conversation_id' => 6, 'member_id' => 11, 'last_read_id' => 44, 'cleared_id' => 0],
-        ]);
-        DB::table('messages')->insert([
-            ['id' => 41, 'conversation_id' => 5, 'member_id' => 11, 'body' => 'Merhaba Ali', 'removed' => false, 'created_at' => $now],
-            ['id' => 42, 'conversation_id' => 5, 'member_id' => 11, 'body' => 'Orada mısın?', 'removed' => false, 'created_at' => $now],
-            ['id' => 43, 'conversation_id' => 6, 'member_id' => 11, 'body' => 'Silinen üyeye', 'removed' => false, 'created_at' => $now],
-            ['id' => 44, 'conversation_id' => 6, 'member_id' => null, 'body' => 'Silinen üyeden', 'removed' => false, 'created_at' => $now],
-            ['id' => 45, 'conversation_id' => 7, 'member_id' => 13, 'body' => 'Kimse taşınmadı', 'removed' => false, 'created_at' => $now],
-        ]);
-        $migration = require dirname(__DIR__).'/database/migrations/2026_12_10_000600_create_message_tables.php';
-        $migration->down();
-        $migration->up();
-
-        // Kimlikler korunur; taşınmamış karşı taraf "silinmiş hesap"; iki tarafı da taşınmamış konuşma kopyalanmaz.
-        $this->assertSame([5 => $ayse->id.':'.$ali->id, 6 => $ayse->id.':x6'], DB::table('message_conversations')->orderBy('id')->pluck('pair', 'id')->all());
-        $this->assertSame([41, 42, 43, 44], DB::table('message_entries')->orderBy('id')->pluck('id')->map(static fn ($id) => (int) $id)->all());
-        $this->assertSame(42, (int) DB::table('message_conversations')->where('id', 5)->value('last_message_id'));
-        $list = Conversations::list((int) $ayse->id);
-        $this->assertSame([6, 5], array_column($list, 'id'));
-        $this->assertNull($list[0]['peer']);
-        $this->assertSame(['ali', 0], [$list[1]['peer']['username'], $list[1]['unread']]);
-        $this->assertSame(1, Conversations::unreadCount((int) $ali->id));
-        // Yeni konuşma eski kimliklerin üstünden sürer.
-        $this->assertGreaterThan(44, (int) DB::table('message_entries')->insertGetId(['conversation_id' => 5, 'user_id' => $ali->id, 'body' => 'yeni', 'removed' => false, 'created_at' => $now]));
-        Schema::drop('messages');
-        Schema::drop('conversation_members');
-        Schema::drop('conversations');
     }
 }

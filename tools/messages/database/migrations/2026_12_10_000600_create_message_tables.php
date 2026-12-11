@@ -1,9 +1,7 @@
 <?php
 
-use App\Core\Database\Sql;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
@@ -14,8 +12,8 @@ use Illuminate\Support\Facades\Schema;
  * Hesap silinince (K9) mesajları kalır, göndereni boşalır ("silinmiş kişi"); konuşmadaki yeri gider. Yedeğe girmez
  * (özel yazışma).
  *
- * Mesajlar 2.x kuruluysa üye kimliğiyle yazışmalar kopyalanır (`member_moves`: üye → kişi). Konuşma ve mesaj kimlikleri
- * korunur: kopyalanan mesaj şikâyetleri (Engelleme ve şikâyet) aynı mesajı gösterir. Eski tablolar salt okunur kalır.
+ * Mesajlar 2.x'in yazışmaları 6.0.x'te buraya kopyalanıyordu (`member_moves`: üye → kişi); 6.1'de kopya ve eski
+ * tablolar kalktı (2026_12_11_000200).
  */
 return new class extends Migration
 {
@@ -48,8 +46,6 @@ return new class extends Migration
             $table->index(['conversation_id', 'id']);
             $table->index(['user_id', 'created_at']);
         });
-
-        $this->copyFromMembers();
     }
 
     public function down(): void
@@ -57,57 +53,5 @@ return new class extends Migration
         Schema::dropIfExists('message_entries');
         Schema::dropIfExists('message_participants');
         Schema::dropIfExists('message_conversations');
-    }
-
-    /**
-     * Mesajlar 2.x'in yazışmaları kişilere. Karşı tarafı taşınmamış (ya da hesabını silmiş) konuşma kalır, karşı taraf
-     * "silinmiş kişi" olur (`pair`'de yeri `x<eski konuşma>`); iki tarafı da taşınmamış konuşma kopyalanmaz. Aynı ikiliye
-     * düşen iki eski konuşma (iki üye aynı kişiye taşındıysa) birleşir.
-     */
-    private function copyFromMembers(): void
-    {
-        if (! Schema::hasTable('conversation_members') || ! Schema::hasTable('member_moves')) {
-            return;
-        }
-        $map = DB::table('member_moves')->pluck('user_id', 'member_id')->map(static fn ($id) => (int) $id)->all();
-        $user = static fn ($memberId) => $memberId === null ? null : ($map[(int) $memberId] ?? null);
-        $into = [];
-        foreach (DB::table('conversations')->orderBy('id')->get() as $conversation) {
-            [$a, $b] = array_map('intval', explode(':', (string) $conversation->pair) + [0, 0]);
-            $people = array_values(array_filter([$user($a), $user($b)]));
-            if ($people === [] || (count($people) === 2 && $people[0] === $people[1])) {
-                continue;
-            }
-            $pair = count($people) === 2 ? min($people).':'.max($people) : $people[0].':x'.$conversation->id;
-            $target = (int) DB::table('message_conversations')->where('pair', $pair)->value('id');
-            if ($target === 0) {
-                $target = (int) $conversation->id;
-                DB::table('message_conversations')->insert(['id' => $target, 'pair' => $pair, 'last_message_id' => 0, 'created_at' => $conversation->created_at]);
-            }
-            $into[(int) $conversation->id] = $target;
-            foreach (DB::table('conversation_members')->where('conversation_id', $conversation->id)->get() as $row) {
-                $person = $user($row->member_id);
-                if ($person !== null && ! DB::table('message_participants')->where('conversation_id', $target)->where('user_id', $person)->exists()) {
-                    DB::table('message_participants')->insert(['conversation_id' => $target, 'user_id' => $person, 'last_read_id' => $row->last_read_id, 'cleared_id' => $row->cleared_id]);
-                }
-            }
-        }
-        if ($into === []) {
-            return;
-        }
-        foreach (array_chunk(array_keys($into), 200) as $ids) {
-            foreach (DB::table('messages')->whereIn('conversation_id', $ids)->orderBy('id')->get() as $message) {
-                DB::table('message_entries')->insert([
-                    'id' => $message->id, 'conversation_id' => $into[(int) $message->conversation_id], 'user_id' => $user($message->member_id),
-                    'body' => $message->body, 'removed' => (bool) $message->removed, 'created_at' => $message->created_at,
-                ]);
-            }
-        }
-        foreach (array_unique($into) as $id) {
-            $last = DB::table('message_entries')->where('conversation_id', $id)->orderByDesc('id')->first(['id', 'created_at']);
-            DB::table('message_conversations')->where('id', $id)->update(['last_message_id' => (int) ($last->id ?? 0), 'last_message_at' => $last->created_at ?? null]);
-        }
-        Sql::resetSequence('message_conversations');
-        Sql::resetSequence('message_entries');
     }
 };

@@ -3,7 +3,6 @@
 namespace Kodmob\Safety\Tests;
 
 use App\Core\Security\Roles;
-use App\Core\Support\Clock;
 use App\Modules\Account\AccountErasure;
 use App\Modules\Account\AppUrl;
 use App\Modules\Auth\Models\User;
@@ -12,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Kodmob\Safety\Blocks;
 use Kodmob\Safety\Reports;
-use Tests\Support\LegacyMembers;
 use Tests\TestCase;
 
 /**
@@ -128,7 +126,7 @@ class SafetyTest extends TestCase
         $this->assertStringContainsString('@ali', (string) DB::table('safety_reports')->where('id', $profile)->value('excerpt'));
     }
 
-    public function test_app_page_and_copy_from_site_membership(): void
+    public function test_app_page(): void
     {
         // App sayfası Hesabım'ın sekmesi (section: account).
         $page = collect($this->getJson('/v1/extensions')->assertOk()->json('app'))->firstWhere('key', 'safety');
@@ -136,41 +134,5 @@ class SafetyTest extends TestCase
         $this->assertSame('account', $page['section']);
         $this->get('/v1/extensions/safety/app/safety.js')->assertOk();
         $this->assertSame('/app/hesabim/engellediklerim', AppUrl::to('safety', 'tr'));
-
-        // Site üyeliğinin (5.x) tabloları: paket kalktı, güncellenen sitede yerinde durur (K43).
-        LegacyMembers::create();
-        // Eski engel ve şikâyet: taşınmış üye kişiye; taşınmamışın engeli atlanır, şikâyette bağı boş; profil şikâyeti
-        // kişinin profiline, mesaj şikâyeti kimliğiyle.
-        [$ayse] = $this->person('ayse');
-        [$ali] = $this->person('ali');
-        $migration = require dirname(__DIR__).'/database/migrations/2026_12_10_000500_create_safety_tables.php';
-        $migration->down();
-        $now = Clock::now();
-        $member = [];
-        foreach (['ayse' => $ayse->id, 'ali' => $ali->id, 'tasinmamis' => null] as $name => $userId) {
-            $member[$name] = DB::table('members')->insertGetId(['name' => $name, 'email' => "eski-{$name}@ornek.test", 'created_at' => $now, 'updated_at' => $now]);
-            if ($userId !== null) {
-                DB::table('member_moves')->insert(['member_id' => $member[$name], 'user_id' => $userId, 'how' => 'merged', 'created_at' => $now]);
-            }
-        }
-        DB::table('member_blocks')->insert([
-            ['member_id' => $member['ayse'], 'blocked_id' => $member['ali'], 'created_at' => $now],
-            ['member_id' => $member['ayse'], 'blocked_id' => $member['tasinmamis'], 'created_at' => $now],
-        ]);
-        $report = ['reason' => 'abuse', 'note' => '', 'excerpt' => 'metin', 'status' => 'open', 'action' => '', 'created_at' => $now];
-        DB::table('member_reports')->insert([
-            ['reporter_id' => $member['ayse'], 'target_id' => $member['ali'], 'subject_type' => 'member', 'subject_id' => $member['ali']] + $report,
-            ['reporter_id' => $member['tasinmamis'], 'target_id' => $member['ali'], 'subject_type' => 'message', 'subject_id' => 42] + $report,
-            ['reporter_id' => $member['ayse'], 'target_id' => $member['tasinmamis'], 'subject_type' => 'member', 'subject_id' => $member['tasinmamis']] + $report,
-        ]);
-        // Projede şikâyetlere bakan rol yeni yetkiyi de alır.
-        DB::table('roles')->insert(['slug' => 'moderator', 'label' => 'Moderatör', 'caps' => json_encode(['km_access_panel', 'km_moderate_members']), 'created_at' => $now]);
-        $migration->up();
-        $this->assertContains('km_moderate_reports', json_decode((string) DB::table('roles')->where('slug', 'moderator')->value('caps'), true));
-
-        $this->assertTrue(Blocks::blocked((int) $ayse->id, (int) $ali->id));
-        $this->assertSame(1, DB::table('safety_blocks')->count());
-        $this->assertSame([['user', (int) $ali->id, (int) $ayse->id], ['message', 42, null]],
-            DB::table('safety_reports')->orderBy('id')->get()->map(static fn ($r) => [$r->subject_type, (int) $r->subject_id, $r->reporter_id === null ? null : (int) $r->reporter_id])->all());
     }
 }

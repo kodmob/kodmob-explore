@@ -2,7 +2,7 @@
     "key": "orgs",
     "label": "Kurumlar",
     "description": "Kişiler kurumlara (oda, hastane, okul, ekip) sahip, yönetici ya da üye olarak bağlanır; davet e-postayla ya da telefonla. Kişi app'te Kurumlarım'dan katılır, kurumunu yönetir; site yönetimi Gelenler › Kurumlar'dan bütün kurumları görür. Araçlar kurumun kaydını kendi tablolarında tutar.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kodmob": ">=6.0 <7",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
