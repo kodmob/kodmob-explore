@@ -7,12 +7,15 @@
  *   ?yaz=<kullanıcı adı>   o kişiye yeni mesaj (profildeki "Mesaj gönder")
  *
  * Gerçek zamanlıya yakın, seyrek yoklama: açık konuşma 15 sn (`after` ile yalnızca yeniler), liste 60 sn; sekme
- * gizliyken sorulmaz, görünür olunca hemen sorulur.
+ * gizliyken sorulmaz, görünür olunca hemen sorulur. Konuşma listesi imleçle (6.3): "Daha fazla göster" `next` ile;
+ * yoklama gösterilen kadarını baştan ister.
  */
 import { confirmAction, http, toast } from '/panel/sdk.js';
 
 const THREAD_POLL = 15000;
 const LIST_POLL = 60000;
+const LIST_SLICE = 30;
+const LIST_MAX = 100;
 
 const LANG = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'tr';
 
@@ -39,6 +42,8 @@ const T = LANG === 'en'
 export function kmMessages() {
     return {
         items: [],
+        next: null,
+        loadingMore: false,
         unread: 0,
         safety: false,
         loaded: false,
@@ -97,11 +102,28 @@ export function kmMessages() {
         },
 
         async loadList() {
-            const res = await http.get('/messages');
+            const res = await http.get('/messages', { limit: Math.min(LIST_MAX, Math.max(LIST_SLICE, this.items.length)) });
             this.items = res.items || [];
+            this.next = res.next || null;
             this.unread = res.unread || 0;
             this.safety = !!res.safety;
             this.loaded = true;
+        },
+
+        /** "Daha fazla göster": sonraki konuşmalar (sunucunun imleci). */
+        async moreList() {
+            if (this.loadingMore || !this.next) return;
+            this.loadingMore = true;
+            try {
+                const res = await http.get('/messages', { limit: LIST_SLICE, cursor: this.next });
+                const seen = new Set(this.items.map((i) => i.id));
+                this.items = [...this.items, ...(res.items || []).filter((i) => !seen.has(i.id))];
+                this.next = res.next || null;
+            } catch (error) {
+                toast.error(error);
+            } finally {
+                this.loadingMore = false;
+            }
         },
 
         async openConversation(id) {

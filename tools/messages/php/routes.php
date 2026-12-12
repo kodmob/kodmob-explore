@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Kodmob\Messages\MessagesController;
 
 Route::middleware(['auth.jwt', 'two_factor', 'activity'])->prefix('messages')->group(function () {
-    Route::get('/', [MessagesController::class, 'index'])->middleware(['throttle:60,1', 'cursor']);
+    Route::get('/', [MessagesController::class, 'index'])->middleware(['throttle:60,1', 'cursor:30']);
     Route::get('unread', [MessagesController::class, 'unread'])->middleware('throttle:120,1');
     Route::post('/', [MessagesController::class, 'start'])->middleware('throttle:20,1')->defaults('activity', false);
     Route::get('{id}', [MessagesController::class, 'show'])->whereNumber('id')->middleware('throttle:120,1');

@@ -18,7 +18,8 @@
         "comments": "yorum",
         "commentPlaceholder": "Yorum yazın…",
         "send": "Gönder",
-        "more": "Daha fazla"
+        "more": "Daha fazla",
+        "olderComments": "Önceki yorumlar"
     },
     "report": {
         "report": "Şikâyet et",

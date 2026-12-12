@@ -5,6 +5,7 @@ namespace Kodmob\Social;
 use App\Core\Content\Locales;
 use App\Core\Exceptions\DomainException;
 use App\Core\Http\Controller;
+use App\Core\Http\CursorQuery;
 use App\Core\Http\Field;
 use App\Core\Http\Schema;
 use App\Modules\Auth\Models\User;
@@ -17,12 +18,12 @@ use Illuminate\Http\UploadedFile;
  * Sosyal uçları (araç `social`; oturumu olan herkes, Üye de). Okumak herkese açık; oturum jetonu gelirse "beğendim" ve
  * "benim" işaretlenir, yanıtta okuyan (`viewer`). Yanıtlar saklanmaz (no-store).
  *
- *   GET    /social/posts?before=&user=&locale=   akış { items, more, viewer, safety }
+ *   GET    /social/posts?cursor=&user=&locale=   akış { items, next, viewer, safety } (imleçle; "Daha fazla" `next`)
  *   POST   /social/posts        { body, images[] }  paylaş → { post }
  *   POST   /social/images       file               gönderinin görseli → { image }
  *   DELETE /social/posts/{id}                       kendi gönderisini sil
  *   POST   /social/posts/{id}/like                  beğen / geri al → { liked, likes }
- *   GET    /social/posts/{id}/comments              { items }
+ *   GET    /social/posts/{id}/comments              { items, next } (en yeni 50, `next` öncekiler; dilim eskiden yeniye)
  *   POST   /social/posts/{id}/comments  { body }    yorum → { comment, comments }
  *   DELETE /social/comments/{id}                    yorumu sil (yazan ya da gönderinin sahibi)
  *
@@ -33,7 +34,7 @@ final class SocialController extends Controller
     public function index(Request $request): JsonResponse
     {
         $viewer = $this->viewer($request);
-        $feed = Posts::feed($viewer ? (int) $viewer->id : null, max(0, (int) $request->query('before', 0)), (string) $request->query('user', ''),
+        $feed = Posts::feed($viewer ? (int) $viewer->id : null, CursorQuery::fromRequest($request, Posts::PAGE), (string) $request->query('user', ''),
             Locales::normalize((string) $request->query('locale', '')));
 
         return $this->noStore($feed + [
@@ -84,7 +85,7 @@ final class SocialController extends Controller
     {
         $viewer = $this->viewer($request);
 
-        return $this->noStore(['items' => Posts::comments($viewer ? (int) $viewer->id : null, $id)]);
+        return $this->noStore(Posts::comments($viewer ? (int) $viewer->id : null, $id, CursorQuery::fromRequest($request, 50)));
     }
 
     public function comment(Request $request, int $id): JsonResponse

@@ -5,6 +5,8 @@ namespace Kodmob\Messages;
 use App\Core\Content\MediaPayload;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\CursorQuery;
+use App\Core\Http\CursorResult;
 use App\Core\Http\Translatable;
 use App\Core\Http\UiLanguage;
 use App\Core\Modules;
@@ -38,21 +40,21 @@ final class Conversations
     public const PAGE = 50;
 
     /**
-     * Kişinin konuşmaları (son mesaja göre yeniden eskiye; sildiği ve yeni mesajı olmayanlar yok).
+     * Kişinin konuşmaları: son mesaja göre yeniden eskiye, imleçle (CursorResult; sildiği ve yeni mesajı olmayanlar yok).
      *
-     * @return list<array<string,mixed>>
+     * @return array{items:list<array<string,mixed>>,next:?string}
      */
-    public static function list(int $userId, int $limit = 100): array
+    public static function list(int $userId, ?CursorQuery $cursor = null): array
     {
-        $rows = DB::table('message_participants as me')
+        $query = DB::table('message_participants as me')
             ->join('message_conversations as c', 'c.id', '=', 'me.conversation_id')
             ->where('me.user_id', $userId)
             ->whereColumn('c.last_message_id', '>', 'me.cleared_id')
-            ->orderByDesc('c.last_message_id')
-            ->limit($limit)
-            ->get(['c.id', 'c.pair', 'c.last_message_id', 'c.last_message_at', 'me.last_read_id', 'me.cleared_id']);
+            ->select(['c.id', 'c.pair', 'c.last_message_id', 'c.last_message_at', 'me.last_read_id', 'me.cleared_id']);
+        $slice = CursorResult::fromQuery($query, $cursor ?? new CursorQuery(null, 30), ['c.last_message_id' => 'desc']);
+        $rows = collect($slice['items']);
         if ($rows->isEmpty()) {
-            return [];
+            return $slice;
         }
         $peers = [];
         foreach ($rows as $row) {
@@ -70,7 +72,7 @@ final class Conversations
             ->selectRaw('m.conversation_id, count(*) as n')
             ->pluck('n', 'conversation_id');
 
-        return $rows->map(static function ($row) use ($userId, $peers, $cards, $last, $unread) {
+        $items = $rows->map(static function ($row) use ($userId, $peers, $cards, $last, $unread) {
             $message = $last[(int) $row->last_message_id] ?? null;
 
             return [
@@ -85,6 +87,8 @@ final class Conversations
                 'unread' => (int) ($unread[(int) $row->id] ?? 0),
             ];
         })->values()->all();
+
+        return ['items' => $items, 'next' => $slice['next']];
     }
 
     /** Okunmamış mesajı olan konuşma sayısı. */

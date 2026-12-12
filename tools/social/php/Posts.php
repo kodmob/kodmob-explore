@@ -5,6 +5,8 @@ namespace Kodmob\Social;
 use App\Core\Content\MediaPayload;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\CursorQuery;
+use App\Core\Http\CursorResult;
 use App\Core\Http\ListQuery;
 use App\Core\Http\ListResult;
 use App\Core\Http\Translatable;
@@ -49,24 +51,20 @@ final class Posts
     public const PAGE = 20;
 
     /**
-     * Akış: yayındaki gönderiler (yeniden eskiye); `username` verilirse yalnızca o kişinin.
+     * Akış: yayındaki gönderiler, yeniden eskiye, imleçle (CursorResult); `username` verilirse yalnızca o kişinin.
      *
-     * @return array{items:list<array<string,mixed>>,more:bool}
+     * @return array{items:list<array<string,mixed>>,next:?string}
      */
-    public static function feed(?int $viewer, int $before = 0, string $username = '', ?string $locale = null): array
+    public static function feed(?int $viewer, ?CursorQuery $cursor = null, string $username = '', ?string $locale = null): array
     {
         $query = DB::table('social_feed_posts as p')->join('users as u', 'u.id', '=', 'p.user_id')
-            ->where('p.status', 'publish')->where('u.status', User::ACTIVE);
-        if ($before > 0) {
-            $query->where('p.id', '<', $before);
-        }
+            ->where('p.status', 'publish')->where('u.status', User::ACTIVE)->select('p.*');
         if ($username !== '') {
             $query->where('u.username', mb_strtolower(ltrim(trim($username), '@')));
         }
-        $rows = $query->orderByDesc('p.id')->limit(self::PAGE + 1)->get(['p.*']);
-        $more = $rows->count() > self::PAGE;
+        $slice = CursorResult::fromQuery($query, $cursor ?? new CursorQuery(null, self::PAGE), ['p.id' => 'desc']);
 
-        return ['items' => self::present($rows->take(self::PAGE)->all(), $viewer, $locale), 'more' => $more];
+        return ['items' => self::present($slice['items'], $viewer, $locale), 'next' => $slice['next']];
     }
 
     /**
@@ -162,16 +160,23 @@ final class Posts
         return ['liked' => ! $liked, 'likes' => $likes];
     }
 
-    /** @return list<array<string,mixed>> gönderinin yorumları (eskiden yeniye, en çok 200) */
-    public static function comments(?int $viewer, int $id): array
+    /**
+     * Gönderinin yorumları, imleçle: ilk dilim en yeniler, `next` daha eskileri getirir ("Önceki yorumlar"); dilimin
+     * içi eskiden yeniye.
+     *
+     * @return array{items:list<array<string,mixed>>,next:?string}
+     */
+    public static function comments(?int $viewer, int $id, ?CursorQuery $cursor = null): array
     {
         $post = self::visible($id);
-        $rows = DB::table('social_feed_comments as c')->join('users as u', 'u.id', '=', 'c.user_id')
+        $query = DB::table('social_feed_comments as c')->join('users as u', 'u.id', '=', 'c.user_id')
             ->where('c.post_id', $id)->where('c.status', 'publish')->where('u.status', User::ACTIVE)
-            ->orderBy('c.id')->limit(200)->get(['c.id', 'c.user_id', 'c.body', 'c.created_at']);
+            ->select(['c.id', 'c.user_id', 'c.body', 'c.created_at']);
+        $slice = CursorResult::fromQuery($query, $cursor ?? new CursorQuery(null, 50), ['c.id' => 'desc']);
+        $rows = collect(array_reverse($slice['items']));
         $cards = self::cards($rows->pluck('user_id')->all());
 
-        return $rows->map(static fn ($c) => [
+        return ['next' => $slice['next'], 'items' => $rows->map(static fn ($c) => [
             'id' => (int) $c->id,
             'author' => $cards[(int) $c->user_id] ?? null,
             'body' => (string) $c->body,
@@ -179,7 +184,7 @@ final class Posts
             // Yorumu yazan ya da gönderinin sahibi siler.
             'removable' => $viewer !== null && ($viewer === (int) $c->user_id || $viewer === (int) $post->user_id),
             'at' => Clock::atom((string) $c->created_at),
-        ])->values()->all();
+        ])->values()->all()];
     }
 
     /** @return array{comment:array<string,mixed>,comments:int} */

@@ -36,6 +36,7 @@
           </li>
         </template>
       </ul>
+      <button type="button" class="btn btn-ghost btn-sm mt-2 w-full" x-show="next" x-cloak @click="moreList()" :disabled="loadingMore" data-testid="messages-more">Show more</button>
     </div>
 
     <template x-if="open">

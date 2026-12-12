@@ -105,6 +105,19 @@ class SocialTest extends TestCase
 
         // Kişinin verisi; hesabı silinince gönderileri, yorumları, beğenileri ve görselleri gider, sayılar düzelir.
         $this->assertSame('İlk hasat', $this->getJson('/v1/me/export', $a)->assertOk()->json('modules.posts.0.body'));
+
+        // Akış ve yorumlar imleçle: ilk dilimden sonra next, son dilimde yok; yorum dilimi eskiden yeniye.
+        $feedPost = (int) $this->postJson('/v1/social/posts', ['body' => 'İkinci hasat'], $a)->assertCreated()->json('post.id');
+        $first = $this->getJson('/v1/social/posts?limit=1')->assertJsonPath('items.0.id', $feedPost);
+        $this->getJson('/v1/social/posts?limit=1&cursor='.$first->json('next'))->assertJsonPath('items.0.id', $post)->assertJsonPath('next', null);
+        foreach (['Bir', 'İki', 'Üç'] as $body) {
+            $this->postJson("/v1/social/posts/{$feedPost}/comments", ['body' => $body], $a)->assertCreated();
+        }
+        $latest = $this->getJson("/v1/social/posts/{$feedPost}/comments?limit=2")->assertOk();
+        $this->assertSame(['İki', 'Üç'], array_column($latest->json('items'), 'body'));
+        $earlier = $this->getJson("/v1/social/posts/{$feedPost}/comments?limit=2&cursor=".$latest->json('next'))->assertJsonPath('next', null);
+        $this->assertSame(['Bir'], array_column($earlier->json('items'), 'body'));
+
         $mehmetPost = (int) $this->postJson('/v1/social/posts', ['body' => 'Mehmet yazdı'], $m)->json('post.id');
         $this->postJson("/v1/social/posts/{$mehmetPost}/comments", ['body' => 'Ayşe yorumu'], $a)->assertCreated();
         $this->postJson("/v1/social/posts/{$mehmetPost}/like", [], $a)->assertOk();

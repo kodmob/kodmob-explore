@@ -86,6 +86,7 @@
         </footer>
         <template x-if="comments[p.id]">
           <div class="flex flex-col gap-2 border-t border-line pt-3" data-testid="social-comment-list">
+            <button type="button" class="link self-start text-xs" x-show="comments[p.id].next" @click="olderComments(p)" :disabled="comments[p.id].busy" data-testid="social-comments-older">{{ t('social.olderComments') }}</button>
             <template x-for="c in comments[p.id].items" :key="c.id">
               <div class="flex items-start gap-2 text-sm" :data-comment="c.id">
                 <a class="shrink-0 font-semibold text-ink hover:text-primary" :href="c.author?.url || null" x-text="c.author?.name"></a>
@@ -103,5 +104,5 @@
       </article>
     </template>
   </div>
-  <button type="button" class="btn btn-secondary mx-auto mt-6 flex" x-show="more" x-cloak @click="older()" :disabled="loading">{{ t('social.more') }}</button>
+  <button type="button" class="btn btn-secondary mx-auto mt-6 flex" x-show="next" x-cloak @click="older()" :disabled="loading">{{ t('social.more') }}</button>
 </section>

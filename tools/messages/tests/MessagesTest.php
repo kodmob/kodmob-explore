@@ -110,6 +110,11 @@ class MessagesTest extends TestCase
         $this->postJson("/v1/messages/{$id}", ['body' => 'Alo'], $a)->assertStatus(422)->assertJsonPath('code', 'km_message_closed');
         $this->assertSame(0, DB::table('message_participants')->where('user_id', $mehmet->id)->count());
         $this->assertSame(1, DB::table('message_conversations')->count());
+
+        // Konuşma listesi imleçle: son mesaja göre yeniden eskiye, son dilimde next yok.
+        $other = (int) $this->postJson('/v1/messages', ['to' => 'oteki', 'body' => 'Merhaba'], $a)->assertCreated()->json('conversation');
+        $slice = $this->getJson('/v1/messages?limit=1', $a)->assertJsonPath('items.0.id', $other);
+        $this->getJson('/v1/messages?limit=1&cursor='.$slice->json('next'), $a)->assertJsonPath('items.0.id', $id)->assertJsonPath('next', null);
         unset($ayse);
     }
 

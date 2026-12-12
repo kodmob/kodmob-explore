@@ -12,7 +12,7 @@ import { component, http, intlLocale, t } from 'kodmob';
 function socialFeed() {
     return {
         items: [],
-        more: false,
+        next: null,
         loading: true,
         member: null,
         verified: false,
@@ -33,13 +33,15 @@ function socialFeed() {
             await this.load();
         },
 
-        async load(before = 0) {
+        /** İlk dilim ya da (`cursor`: bir önceki yanıtın `next`'i) daha eskiler, sona. */
+        async load(cursor = null) {
             this.loading = true;
             try {
-                const query = new URLSearchParams({ ...(before ? { before } : {}), ...(this.only ? { user: this.only } : {}), locale: document.documentElement.lang });
+                const query = new URLSearchParams({ ...(cursor ? { cursor } : {}), ...(this.only ? { user: this.only } : {}), locale: document.documentElement.lang });
                 const res = await http.get(`/social/posts?${query}`);
-                this.items = before ? [...this.items, ...res.items] : res.items;
-                this.more = res.more;
+                const seen = new Set(cursor ? this.items.map((p) => p.id) : []);
+                this.items = cursor ? [...this.items, ...res.items.filter((p) => !seen.has(p.id))] : res.items;
+                this.next = res.next || null;
                 this.member = res.viewer || null;
                 this.verified = !!res.viewer?.verified;
                 this.safety = !!res.safety;
@@ -51,7 +53,7 @@ function socialFeed() {
         },
 
         older() {
-            return this.load(this.items[this.items.length - 1]?.id || 0);
+            return this.next ? this.load(this.next) : undefined;
         },
 
         /** Görsel: kişinin yüklemesi (POST /social/images), gönderiye kimliği yazılır. */
@@ -111,11 +113,30 @@ function socialFeed() {
                 delete this.comments[post.id];
                 return;
             }
-            this.comments[post.id] = { items: [], body: '', busy: true };
+            this.comments[post.id] = { items: [], next: null, body: '', busy: true };
             // Aynı nesne güncellenir: yüklenirken yazılmaya başlanan yorum silinmesin.
             const box = this.comments[post.id];
             try {
-                box.items = (await http.get(`/social/posts/${post.id}/comments`)).items;
+                const res = await http.get(`/social/posts/${post.id}/comments`);
+                box.items = res.items;
+                box.next = res.next || null;
+            } finally {
+                box.busy = false;
+            }
+        },
+
+        /** "Önceki yorumlar": daha eski dilim, listenin başına. */
+        async olderComments(post) {
+            const box = this.comments[post.id];
+            if (!box?.next || box.busy) return;
+            box.busy = true;
+            try {
+                const res = await http.get(`/social/posts/${post.id}/comments?${new URLSearchParams({ cursor: box.next })}`);
+                const seen = new Set(box.items.map((c) => c.id));
+                box.items = [...res.items.filter((c) => !seen.has(c.id)), ...box.items];
+                box.next = res.next || null;
+            } catch (error) {
+                this.error = error.message;
             } finally {
                 box.busy = false;
             }

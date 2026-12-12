@@ -27,7 +27,7 @@ Route::prefix('shop')->group(function () {
 });
 
 // App › Siparişlerim (Kodmob 6.0, K84): oturumu olan kişinin doğrulanmış e-postasıyla verilmiş siparişleri.
-Route::middleware(['auth.jwt', 'two_factor', 'activity'])->get('shop/my-orders', [MyOrdersController::class, 'index'])->middleware(['throttle:60,1', 'cursor']);
+Route::middleware(['auth.jwt', 'two_factor', 'activity'])->get('shop/my-orders', [MyOrdersController::class, 'index'])->middleware(['throttle:60,1', 'cursor:20']);
 
 // Kodmob 6.0 (K81–K83): sayfa app'te de açılır; yönetime giriş yetkisi aranmaz, her uç kendi yetkisini ister.
 Route::middleware(['auth.jwt', 'two_factor', 'activity'])->prefix('admin/commerce')->group(function () {

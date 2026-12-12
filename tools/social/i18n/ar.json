@@ -18,7 +18,8 @@
         "comments": "تعليقات",
         "commentPlaceholder": "اكتب تعليقًا…",
         "send": "إرسال",
-        "more": "تحميل المزيد"
+        "more": "تحميل المزيد",
+        "olderComments": "التعليقات السابقة"
     },
     "report": {
         "report": "إبلاغ",

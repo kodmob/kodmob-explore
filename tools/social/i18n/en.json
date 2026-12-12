@@ -18,7 +18,8 @@
         "comments": "comments",
         "commentPlaceholder": "Write a comment…",
         "send": "Send",
-        "more": "Load more"
+        "more": "Load more",
+        "olderComments": "Earlier comments"
     },
     "report": {
         "report": "Report",

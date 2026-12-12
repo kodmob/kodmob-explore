@@ -4,6 +4,7 @@ namespace Kodmob\Messages;
 
 use App\Core\Exceptions\DomainException;
 use App\Core\Http\Controller;
+use App\Core\Http\CursorQuery;
 use App\Core\Http\Field;
 use App\Core\Http\Schema;
 use App\Modules\Auth\Models\User;
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
 /**
  * Kişiler arası mesajlar (araç `messages`; oturumu olan herkes, Üye de). Yanıtlar saklanmaz (no-store).
  *
- *   GET    /messages                   konuşmalarım { items, unread, safety }
+ *   GET    /messages                   konuşmalarım { items, next, unread, safety } (imleçle; "Daha fazla" `?cursor=<next>`)
  *   GET    /messages/unread            { unread } okunmamışı olan konuşma sayısı
  *   POST   /messages        { to, body }   kullanıcı adına yaz (konuşma yoksa açılır) → { conversation, message }
  *   GET    /messages/{id}?before=&after=   { conversation, messages, more } (açık konuşma yoklaması `after` ile)
@@ -28,7 +29,7 @@ final class MessagesController extends Controller
     {
         $id = (int) $this->user($request)->id;
 
-        return $this->noStore(['items' => Conversations::list($id), 'unread' => Conversations::unreadCount($id), 'safety' => Conversations::safety()]);
+        return $this->noStore(Conversations::list($id, CursorQuery::fromRequest($request, 30)) + ['unread' => Conversations::unreadCount($id), 'safety' => Conversations::safety()]);
     }
 
     public function unread(Request $request): JsonResponse
