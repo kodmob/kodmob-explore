@@ -25,17 +25,22 @@ verified.json             incelenmiş sürümler ("anahtar@sürüm"; Keşfet'te 
 ## Araç eklemek
 
 ```bash
-# Kodmob deposunda iskelet:
+# Kodmob deposunda iskelet ve denetim:
 cd kodmob-core && php artisan kodmob:tool new stok-takibi --label="Stok takibi"
-php artisan kodmob:tool check stok-takibi      # tanım, testler
-# Klasörü bu deponun tools/ altına kopyalayın, çekme isteği açın.
+php artisan kodmob:tool check stok-takibi --strict   # tanım, uyum, tablo öneki, yedek
+php artisan test                                     # paket kuruluyken çatının testleri de geçmeli
+# Bu depoyu çatallayın, klasörü tools/stok-takibi/'ye kopyalayın ve CI'nin denetimini kendiniz çalıştırın:
+node scripts/build-catalog.mjs --check
+# Çekme isteği açın: şablondaki kontrol listesini işaretleyin.
 ```
 
 Paket biçimi, güvenlik kuralları ve kontrol listesi: Kodmob'un
-[docs/arac-paketi.md](https://github.com/kodmob/kodmob/blob/main/docs/arac-paketi.md) belgesi. Kısaca:
+[docs/arac-paketi.md](https://github.com/kodmob/kodmob/blob/main/docs/arac-paketi.md) belgesi (İngilizcesi
+[docs/en/packages.md](https://github.com/kodmob/kodmob/blob/main/docs/en/packages.md)). İnceleyen bakımcı paketi kurup
+testlerini çalıştırır; doğruladığı sürüm `verified.json`'a girer ("Doğrulanmış" rozeti). Kısaca:
 
 - Anahtar küçük harf, rakam ve tire; klasörün adı anahtarla aynı. Ad alanı kendi adınızla (`KodmobTools\…`).
-- `kodmob` alanı uyumlu çatı sürümü (ör. `">=5.0 <6"`); uyumsuz kurulumda Keşfet "Bu sürümle uyumsuz" der.
+- `kodmob` alanı uyumlu çatı sürümü (ör. `">=6.0 <7"`); uyumsuz kurulumda Keşfet "Bu sürümle uyumsuz" der.
 - Kişisel veri taşıyan tablo yedeğe `personal: true` ile girer; gizli değer `format: 'secret'` ayarla saklanır.
 - Her sürüm yükseltmesinde `version` artar: eski zip katalogdan kalkar.
 
