@@ -5,6 +5,9 @@ namespace Kodmob\Tasks;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\NotFoundException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
+use App\Core\Http\Middleware\Bounded;
 use App\Core\Storage\Attachments;
 use App\Core\Support\Clock;
 use App\Core\Support\Text;
@@ -71,21 +74,33 @@ final class Tasks
      *
      * @return list<array<string,mixed>>
      */
-    public function list(array $filters = [], int $limit = 500): array
+    /**
+     * Görevler listesi sayfa sayfa (`paged`): kapsam (`scope`), açık olanlar (`open`), teslim aralığı (`from`, `to`) ve
+     * arama (başlık, açıklama, projenin ek alanları) temel sorguda; durum, etiket ve atanan (`none`: atanmamış) süzgeç
+     * ve sayı. Sıra: teslim tarihi (tarihsiz sonda), başlık ya da açılış.
+     */
+    public function page(ListQuery $query): ListResult
     {
-        $query = $this->query();
-        $me = (int) $this->user->id;
-        match ((string) ($filters['scope'] ?? 'all')) {
-            'mine' => $query->where('assignee_id', $me),
-            'created' => $query->where('created_by', $me),
-            default => null,
-        };
+        $filters = array_intersect_key($query->filters, array_flip(['scope', 'open', 'from', 'to']));
+
+        return ListResult::fromQuery(
+            fn () => $this->scoped($filters),
+            $query,
+            sorts: ['due_at' => DB::raw("COALESCE(due_at, '9999-12-31 23:59:59')"), 'title' => 'title', 'created' => 'id'],
+            defaultSort: 'due_at',
+            search: ['title', 'description', 'data'],
+            facets: ['status' => 'status', 'label' => 'label', 'assignee' => "COALESCE(CAST(assignee_id AS CHAR), 'none')"],
+            defaultOrder: 'asc',
+        )->map(fn ($r) => $this->present([(array) $r])[0]);
+    }
+
+    /** Sınırlı liste (takvim, harita, onaylar): süzgeçler `page`'deki gibi, en çok `$limit` görev. */
+    public function list(array $filters = [], int $limit = Bounded::MAX): array
+    {
+        $query = $this->scoped($filters);
         $statuses = array_values(array_intersect(explode(',', (string) ($filters['status'] ?? '')), array_keys(self::STATUSES)));
         if ($statuses) {
             $query->whereIn('status', $statuses);
-        }
-        if (! empty($filters['open'])) {
-            $query->whereIn('status', self::OPEN);
         }
         if (isset($filters['assignee']) && $filters['assignee'] !== '') {
             (string) $filters['assignee'] === 'none' ? $query->whereNull('assignee_id') : $query->where('assignee_id', (int) $filters['assignee']);
@@ -98,6 +113,24 @@ final class Tasks
             $like = '%'.addcslashes($q, '%_\\').'%';
             $query->where(fn (Builder $w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like)->orWhere('data', 'like', $like));
         }
+        $rows = $query->orderByRaw('case when due_at is null then 1 else 0 end')->orderBy('due_at')->orderByDesc('id')->limit($limit)->get()->map(fn ($r) => (array) $r)->all();
+
+        return $this->present($rows);
+    }
+
+    /** Görebildiği görevler; kapsam, açık olanlar ve teslim aralığı uygulanmış. */
+    private function scoped(array $filters): Builder
+    {
+        $query = $this->query();
+        $me = (int) $this->user->id;
+        match ((string) ($filters['scope'] ?? 'all')) {
+            'mine' => $query->where('assignee_id', $me),
+            'created' => $query->where('created_by', $me),
+            default => null,
+        };
+        if (! empty($filters['open'])) {
+            $query->whereIn('status', self::OPEN);
+        }
         foreach (['from' => '>=', 'to' => '<'] as $key => $op) {
             $day = (string) ($filters[$key] ?? '');
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
@@ -105,9 +138,7 @@ final class Tasks
             }
         }
 
-        $rows = $query->orderByRaw('case when due_at is null then 1 else 0 end')->orderBy('due_at')->orderByDesc('id')->limit($limit)->get()->map(fn ($r) => (array) $r)->all();
-
-        return $this->present($rows);
+        return $query;
     }
 
     /** @return array<string,mixed> */
@@ -282,7 +313,7 @@ final class Tasks
             return [];
         }
         $out = [];
-        foreach ($this->list($filters, 2000) as $task) {
+        foreach ($this->list($filters) as $task) {
             $data = (array) $task['data'];
             foreach ($fields as $key) {
                 if ($point = self::point((string) ($data[$key] ?? ''))) {

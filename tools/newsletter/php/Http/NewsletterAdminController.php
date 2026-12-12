@@ -6,6 +6,7 @@ use App\Core\Activity\Activity;
 use App\Core\Content\Locales;
 use App\Core\Exceptions\DomainException;
 use App\Core\Http\Controller;
+use App\Core\Http\ListQuery;
 use App\Core\Jobs\Background;
 use App\Core\Mail\MailLog;
 use Illuminate\Http\Request;
@@ -28,9 +29,9 @@ use Throwable;
  */
 final class NewsletterAdminController extends Controller
 {
-    public function subscribers(): array
+    public function subscribers(Request $request): array
     {
-        return (new Subscribers)->list();
+        return (new Subscribers)->page(ListQuery::fromRequest($request))->toArray();
     }
 
     public function addSubscriber(Request $request): array
@@ -51,7 +52,7 @@ final class NewsletterAdminController extends Controller
         return ['deleted' => true];
     }
 
-    public function campaigns(): array
+    public function campaigns(Request $request): array
     {
         $campaigns = new Campaigns;
         $audience = ['' => $campaigns->audience(null)];
@@ -59,8 +60,7 @@ final class NewsletterAdminController extends Controller
             $audience[$code] = $campaigns->audience($code);
         }
 
-        return [
-            'items' => $campaigns->all(),
+        return $campaigns->page(ListQuery::fromRequest($request))->toArray() + [
             'audience' => $audience,
             'limit' => SendQuota::limit(),
             'available' => SendQuota::available(),

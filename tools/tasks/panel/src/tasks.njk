@@ -34,7 +34,7 @@
         @dragover.prevent="over = col.key" @dragleave.self="over = null" @drop.prevent="drop(col.key)" :aria-label="col.label">
         <header class="pn-board-head">
           <span class="badge" :class="'badge-' + col.tone" x-text="col.label"></span>
-          <span class="num text-sm text-muted" x-text="col.items.length"></span>
+          <span class="num text-sm text-muted" x-text="col.total"></span>
         </header>
         <div class="pn-board-list">
           <template x-for="t in col.items" :key="t.id">
@@ -57,6 +57,7 @@
             </article>
           </template>
           <p class="px-1 py-4 text-center text-xs text-muted" x-show="!col.items.length">Görev yok</p>
+          <p class="px-1 py-2 text-center text-xs text-muted" x-show="col.total > col.items.length" x-text="(col.total - col.items.length) + ' görev daha; Liste görünümünde süzün.'"></p>
         </div>
       </section>
     </template>

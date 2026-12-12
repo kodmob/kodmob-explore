@@ -1,9 +1,9 @@
 /**
  * Mağaza › Rezervasyonlar (/panel/rezervasyonlar; Kodmob paketi `booking`, sunucu php/BookingsController). Tarihe göre tablo (kmGrid,
- * bellek içi): rezerve edilen kayıt (tur, otel, kiralama, transfer…) ve paketi (otelde oda tipi), kişi / adet, müşteri, siparişin durumu; "Yaklaşan" / "Geçmiş" sekmeleri. Ödeme ve durum
+ * sunucuda sayfalı): rezerve edilen kayıt (tur, otel, kiralama, transfer…) ve paketi (otelde oda tipi), kişi / adet, müşteri, siparişin durumu; "Yaklaşan" / "Geçmiş" sekmeleri. Ödeme ve durum
  * değişikliği siparişin kendisinden (Siparişler'e gider).
  */
-import { defineStatus, hasRoute, href, http, localSource, navigate } from 'kodmob';
+import { defineStatus, hasRoute, href, navigate, serverSource } from 'kodmob';
 
 // Siparişin durumları (Mağaza paketinin sözlüğüyle aynı; bu sayfa Siparişler açılmadan da rozet gösterir).
 defineStatus('order', {
@@ -35,7 +35,7 @@ export function kmBookings() {
             this.grid = {
                 id: 'bookings',
                 syncUrl: true,
-                source: async (q) => localSource((await http.get('/admin/commerce/bookings')).items, { search: ['tour', 'number', 'customer_name', 'customer_email'], facets: ['upcoming', 'status'], sums: ['persons'] })(q),
+                source: serverSource('/admin/commerce/bookings'),
                 pageSize: 50,
                 sort: { key: 'date', order: 'asc' },
                 values: { upcoming: 'yes' },

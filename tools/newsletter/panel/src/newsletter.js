@@ -9,7 +9,7 @@
  *
  * Kaynak: derlenmiş hali panel/newsletter.js (npm run module:build); çatıya yalnızca panel SDK'sıyla bağlanır.
  */
-import { activeLocales, confirmAction, defineStatus, fmt, href, http, localeLabels, localSource, replaceUrl, status, toast } from 'kodmob';
+import { activeLocales, confirmAction, defineStatus, fmt, href, http, localeLabels, replaceUrl, serverSource, status, toast } from 'kodmob';
 
 defineStatus('newsletterSubscriber', {
     pending: { label: 'Onay bekliyor', tone: 'warning', icon: 'clock' },
@@ -24,10 +24,9 @@ defineStatus('newsletterCampaign', {
 });
 
 const api = {
-    subscribers: () => http.get('/admin/newsletter/subscribers'),
     addSubscriber: (body) => http.post('/admin/newsletter/subscribers', body),
     deleteSubscriber: (id) => http.delete(`/admin/newsletter/subscribers/${id}`),
-    campaigns: () => http.get('/admin/newsletter/campaigns'),
+    campaigns: (page = 1) => http.get('/admin/newsletter/campaigns', { page }),
     saveCampaign: (id, body) => (id ? http.put(`/admin/newsletter/campaigns/${id}`, body) : http.post('/admin/newsletter/campaigns', body)),
     deleteCampaign: (id) => http.delete(`/admin/newsletter/campaigns/${id}`),
     campaignAction: (id, action) => http.post(`/admin/newsletter/campaigns/${id}/${action}`),
@@ -54,11 +53,13 @@ export function kmNewsletter(route = {}) {
         tab: 'campaigns',
         loading: true,
         campaigns: [],
+        campaignPage: 1,
+        campaignPages: 1,
+        loadingMore: false,
         audience: {},
         limit: 0,
         available: 0,
         cron: true,
-        counts: { pending: 0, active: 0, unsubscribed: 0 },
         grid: null,
         // Pencereler: açık / kapalı ayrı (form nesnesi boşalmaz; kapanırken şablonun ifadeleri null okumasın).
         editing: false,
@@ -87,14 +88,36 @@ export function kmNewsletter(route = {}) {
             replaceUrl(href('newsletter', { tab: this.tab }));
         },
 
+        /**
+         * Bültenler sunucuda sayfalı (en yeni önce). İlk sayfa yenilenince sonraki sayfalardan yüklenmiş olanlar korunur
+         * (yoklama yalnızca ilk sayfayı okur; gönderilen bülten çoğu zaman oradadır).
+         */
         async load() {
             try {
                 const data = await api.campaigns();
-                Object.assign(this, { campaigns: data.items, audience: data.audience, limit: data.limit, available: data.available, cron: data.cron });
+                const first = new Set(data.items.map((c) => c.id));
+                const rest = this.campaignPage > 1 ? this.campaigns.filter((c) => !first.has(c.id)) : [];
+                Object.assign(this, { campaigns: [...data.items, ...rest], campaignPages: Math.max(this.campaignPage, data.pages), audience: data.audience, limit: data.limit, available: data.available, cron: data.cron });
             } catch (error) {
                 toast.error(error);
             } finally {
                 this.loading = false;
+            }
+        },
+
+        async loadMore() {
+            if (this.loadingMore || this.campaignPage >= this.campaignPages) return;
+            this.loadingMore = true;
+            try {
+                const data = await api.campaigns(this.campaignPage + 1);
+                const known = new Set(this.campaigns.map((c) => c.id));
+                this.campaigns = [...this.campaigns, ...data.items.filter((c) => !known.has(c.id))];
+                this.campaignPage += 1;
+                this.campaignPages = data.pages;
+            } catch (error) {
+                toast.error(error);
+            } finally {
+                this.loadingMore = false;
             }
         },
 
@@ -227,11 +250,7 @@ export function kmNewsletter(route = {}) {
         gridConfig() {
             return {
                 id: 'newsletter-subscribers',
-                source: async (q) => {
-                    const data = await api.subscribers();
-                    this.counts = data.counts;
-                    return localSource(data.items, { search: ['email', 'name'], facets: ['status', 'locale'] })(q);
-                },
+                source: serverSource('/admin/newsletter/subscribers'),
                 pageSize: 25,
                 sort: { key: 'created_at', order: 'desc' },
                 exportName: 'bulten-aboneleri',

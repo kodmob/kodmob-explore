@@ -8,6 +8,8 @@ use App\Core\Events\EventBus;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\NotFoundException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
 use App\Core\Mail\SendMail;
 use App\Core\Mail\SiteMail;
 use App\Core\Support\Clock;
@@ -134,16 +136,17 @@ final class Subscribers
         return ['status' => self::UNSUBSCRIBED];
     }
 
-    /** @return array{items:list<array<string,mixed>>,counts:array<string,int>} */
-    public function list(): array
+    /** Panel listesi sayfa sayfa (`paged`): e-posta ya da adla arama, durum ve dil süzgeci ve sayıları. */
+    public function page(ListQuery $query): ListResult
     {
-        $items = DB::table(self::TABLE)->orderByDesc('id')->get()->map(fn ($row) => $this->view($row))->all();
-        $counts = array_fill_keys([self::PENDING, self::ACTIVE, self::UNSUBSCRIBED], 0);
-        foreach (DB::table(self::TABLE)->selectRaw('status, count(*) as n')->groupBy('status')->get() as $row) {
-            $counts[$row->status] = (int) $row->n;
-        }
-
-        return ['items' => $items, 'counts' => $counts];
+        return ListResult::fromQuery(
+            static fn () => DB::table(self::TABLE),
+            $query,
+            sorts: ['created_at' => 'created_at', 'email' => 'email', 'confirmed_at' => 'confirmed_at'],
+            defaultSort: 'created_at',
+            search: ['email', 'name'],
+            facets: ['status' => 'status', 'locale' => 'locale'],
+        )->map(fn ($row) => $this->view($row));
     }
 
     public function find(int $id): array

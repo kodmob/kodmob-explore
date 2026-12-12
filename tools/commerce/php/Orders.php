@@ -8,9 +8,10 @@ use App\Core\Events\Event;
 use App\Core\Events\EventBus;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
 use App\Core\Mail\SendMail;
 use App\Core\Mail\SiteMail;
-use App\Core\Search\SearchQuery;
 use App\Core\Settings\SettingsService;
 use App\Core\Support\Clock;
 use App\Core\Support\SiteManifest;
@@ -223,23 +224,18 @@ final class Orders
         return $row;
     }
 
-    /**
-     * Panel listesi: durum ve arama (numara, ad, e-posta) süzgeciyle, yeniden eskiye.
-     *
-     * @return array{items:list<array<string,mixed>>,counts:array<string,int>}
-     */
-    public function list(string $status = '', string $search = '', int $limit = 300): array
+    /** Panel listesi sayfa sayfa (`paged`): durum ve ödeme yöntemi süzgeci ve sayıları, arama, tutar toplamı. */
+    public function page(ListQuery $query): ListResult
     {
-        $query = DB::table('commerce_orders')->orderByDesc('id')->limit(max(1, min(1000, $limit)));
-        if (in_array($status, self::STATUSES, true)) {
-            $query->where('status', $status);
-        }
-        if (trim($search) !== '') {
-            SearchQuery::anyLike($query, ['number', 'customer_name', 'customer_email'], trim($search));
-        }
-        $counts = DB::table('commerce_orders')->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')->map(static fn ($n) => (int) $n)->all();
-
-        return ['items' => $query->get()->map(fn ($row) => self::summary($row))->all(), 'counts' => $counts];
+        return ListResult::fromQuery(
+            static fn () => DB::table('commerce_orders'),
+            $query,
+            sorts: ['created_at' => 'created_at', 'number' => 'number', 'customer_name' => 'customer_name', 'total' => 'total'],
+            defaultSort: 'created_at',
+            search: ['number', 'customer_name', 'customer_email'],
+            facets: ['status' => 'status', 'payment_method' => 'payment_method'],
+            sums: ['total' => 'total'],
+        )->map(static fn ($row) => self::summary($row));
     }
 
     /** Panel ayrıntısı: sipariş, satırlar, ödemeler, gidebileceği durumlar. */

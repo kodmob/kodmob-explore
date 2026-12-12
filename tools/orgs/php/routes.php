@@ -26,7 +26,7 @@ Route::middleware(['auth.jwt', 'two_factor', 'activity'])->prefix('orgs')->group
 });
 
 Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel'])->prefix('admin/orgs')->group(function () {
-    Route::get('/', [AdminOrgsController::class, 'index'])->middleware('cap:km_view_users');
+    Route::get('/', [AdminOrgsController::class, 'index'])->middleware(['cap:km_view_users', 'paged:25']);
     Route::get('{id}', [AdminOrgsController::class, 'show'])->whereNumber('id')->middleware('cap:km_view_users');
     Route::post('/', [AdminOrgsController::class, 'store'])->middleware('cap:km_manage_users')->name('member_orgs.created');
     Route::put('{id}', [AdminOrgsController::class, 'update'])->whereNumber('id')->middleware('cap:km_manage_users')->name('member_orgs.updated');

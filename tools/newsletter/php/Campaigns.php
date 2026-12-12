@@ -8,6 +8,8 @@ use App\Core\Events\EventBus;
 use App\Core\Exceptions\ConflictException;
 use App\Core\Exceptions\NotFoundException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
 use App\Core\Mail\MailLog;
 use App\Core\Mail\MailSettings;
 use App\Core\Support\Clock;
@@ -43,10 +45,15 @@ final class Campaigns
 
     public function __construct(private readonly EventBus $events = new EventBus) {}
 
-    /** @return list<array<string,mixed>> */
-    public function all(): array
+    /** Panel listesi sayfa sayfa (`paged`), en yeni önce. */
+    public function page(ListQuery $query): ListResult
     {
-        return DB::table(self::TABLE)->orderByDesc('id')->get()->map(fn ($row) => $this->view($row))->all();
+        return ListResult::fromQuery(
+            static fn () => DB::table(self::TABLE),
+            $query,
+            sorts: ['created' => 'id'],
+            defaultSort: 'created',
+        )->map(fn ($row) => $this->view($row));
     }
 
     public function find(int $id): array

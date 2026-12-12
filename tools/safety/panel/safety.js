@@ -4,10 +4,12 @@
  * anındaki kopyasını görür. Karar: gerek yok, içeriği kaldır (aynı içeriğin öteki şikâyetleri de kapanır), kişiyi kapat
  * (yönetime girebilen kişi buradan kapatılmaz). Derlemesiz ES modülü (panel SDK'sı).
  */
-import { confirmAction, http, localSource, toast } from '/panel/sdk.js';
+import { confirmAction, http, serverSource, toast } from '/panel/sdk.js';
 
+let meta = null;
 const api = {
-    reports: () => http.get('/admin/reports'),
+    /** Tür ve neden adları (süzgeçlerin seçenekleri) liste yanıtından, bir kez. */
+    labels: () => (meta ||= http.get('/admin/reports', { per_page: 1 })),
     resolve: (id, action) => http.post(`/admin/reports/${id}`, { action }),
 };
 
@@ -18,6 +20,7 @@ const STATUS = {
 };
 
 const ACTION = { dismiss: 'Gerek yok', remove: 'İçerik kaldırıldı', disable: 'Kişi kapatıldı' };
+const options = (map) => Object.entries(map || {}).map(([value, label]) => ({ value, label }));
 
 export function kmReports() {
     return {
@@ -29,7 +32,7 @@ export function kmReports() {
                 pageSize: 20,
                 sort: { key: 'created_at', order: 'desc' },
                 values: { status: 'open' },
-                source: async (q) => localSource((await api.reports()).items, { search: ['excerpt', 'reporter', 'target', 'note'], facets: ['status', 'type_label', 'reason_label'] })(q),
+                source: serverSource('/admin/reports'),
                 empty: { title: 'Şikâyet yok', text: 'Kişiler bir profili ya da içeriği şikâyet edince burada görünür.', icon: 'shield-check' },
                 columns: [
                     {
@@ -37,7 +40,7 @@ export function kmReports() {
                         cell: (r) => r.excerpt || '(boş)',
                         sub: (r) => [r.reason_label, r.note && `“${r.note}”`, r.others ? `${r.others} şikâyet daha` : ''].filter(Boolean).join(' · '),
                     },
-                    { key: 'type_label', label: 'Tür', filterBy: 'type_label', card: 'spec', hideBelow: 'md' },
+                    { key: 'type_label', label: 'Tür', filterBy: 'type', card: 'spec', hideBelow: 'md' },
                     { key: 'target', label: 'Sahibi', muted: true, card: 'meta', hideBelow: 'lg' },
                     { key: 'reporter', label: 'Şikâyet eden', muted: true, hideBelow: 'xl', card: false },
                     { key: 'status', label: 'Durum', chips: (r) => [{ ...STATUS[r.status], title: ACTION[r.action] || '' }], card: 'spec' },
@@ -46,8 +49,8 @@ export function kmReports() {
                 filters: [
                     { key: 'q', type: 'search', placeholder: 'Metin, kişi ya da açıklama' },
                     { key: 'status', type: 'tabs', label: 'Durum', options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })) },
-                    { key: 'type_label', type: 'select', label: 'Tür' },
-                    { key: 'reason_label', type: 'select', label: 'Neden' },
+                    { key: 'type', type: 'select', label: 'Tür', loadOptions: async () => options((await api.labels()).types) },
+                    { key: 'reason', type: 'select', label: 'Neden', loadOptions: async () => options((await api.labels()).reasons) },
                 ],
                 rowActions: [
                     { key: 'remove', label: 'İçeriği kaldır', icon: 'trash', tone: 'danger', inline: true, when: (r) => r.status === 'open' && r.removable },

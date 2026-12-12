@@ -151,7 +151,7 @@ class CommerceTest extends TestCase
 
         // Panel: liste, durum akışı, yetki.
         $id = (int) DB::table('commerce_orders')->value('id');
-        $this->getJson('/v1/admin/commerce/orders?status=pending', $h)->assertOk()->assertJsonPath('items.0.number', $number)->assertJsonPath('counts.pending', 1);
+        $this->getJson('/v1/admin/commerce/orders?status=pending', $h)->assertOk()->assertJsonPath('items.0.number', $number)->assertJsonPath('facets.status.pending', 1);
         $this->getJson('/v1/admin/commerce/orders', $this->as('editor'))->assertForbidden();
         $this->postJson("/v1/admin/commerce/orders/{$id}/status", ['status' => 'shipped'], $h)->assertStatus(422);
         $this->postJson("/v1/admin/commerce/orders/{$id}/status", ['status' => 'paid'], $h)->assertOk()->assertJsonPath('payment_status', 'paid');

@@ -17,5 +17,5 @@ Route::post('shop/bookings/quote', [BookingsController::class, 'quote'])->middle
 
 // Kodmob 6.0 (K81–K83): sayfa app'te de açılır; yönetime giriş yetkisi aranmaz, her uç kendi yetkisini ister.
 Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:'.BookingModule::VIEW_BOOKINGS])->group(function () {
-    Route::get('admin/commerce/bookings', [BookingsController::class, 'index']);
+    Route::get('admin/commerce/bookings', [BookingsController::class, 'index'])->middleware('paged:50');
 });

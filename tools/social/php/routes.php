@@ -11,8 +11,8 @@ use Kodmob\Social\AdminSocialController;
 use Kodmob\Social\SocialController;
 
 Route::prefix('social')->group(function () {
-    Route::get('posts', [SocialController::class, 'index'])->middleware('throttle:120,1');
-    Route::get('posts/{id}/comments', [SocialController::class, 'comments'])->whereNumber('id')->middleware('throttle:120,1');
+    Route::get('posts', [SocialController::class, 'index'])->middleware(['throttle:120,1', 'cursor']);
+    Route::get('posts/{id}/comments', [SocialController::class, 'comments'])->whereNumber('id')->middleware(['throttle:120,1', 'cursor']);
     Route::middleware(['auth.jwt', 'two_factor', 'activity'])->group(function () {
         Route::post('posts', [SocialController::class, 'store'])->middleware('throttle:20,1')->defaults('activity', false);
         Route::post('images', [SocialController::class, 'upload'])->middleware('throttle:20,1')->defaults('activity', false);
@@ -24,6 +24,6 @@ Route::prefix('social')->group(function () {
 });
 
 Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel', 'cap:km_moderate_social'])->prefix('admin/social')->group(function () {
-    Route::get('posts', [AdminSocialController::class, 'index']);
+    Route::get('posts', [AdminSocialController::class, 'index'])->middleware('paged');
     Route::post('posts/{id}', [AdminSocialController::class, 'update'])->whereNumber('id')->name('social.post_updated');
 });

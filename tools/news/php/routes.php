@@ -10,7 +10,7 @@ use Kodmob\News\Http\NewsAdminController;
 use Kodmob\News\NewsModule;
 
 Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:km_access_panel', 'cap:'.NewsModule::MANAGE])->prefix('admin/news')->group(function () {
-    Route::get('sources', [NewsAdminController::class, 'index']);
+    Route::get('sources', [NewsAdminController::class, 'index'])->middleware('bounded');
     Route::post('sources', [NewsAdminController::class, 'store'])->name('news.source_added');
     Route::put('sources/{id}', [NewsAdminController::class, 'update'])->whereNumber('id')->name('news.source_saved');
     Route::delete('sources/{id}', [NewsAdminController::class, 'destroy'])->whereNumber('id')->name('news.source_deleted');

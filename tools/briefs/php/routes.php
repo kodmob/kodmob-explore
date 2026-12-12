@@ -16,11 +16,11 @@ use Kodmob\Briefs\BriefsModule;
 Route::post('briefs', [BriefsController::class, 'store'])->middleware('throttle:20,1');
 
 Route::middleware(['auth.jwt', 'two_factor', 'activity'])->group(function () {
-    Route::get('briefs', [BriefsController::class, 'index'])->middleware('cap:'.BriefsModule::VIEW);
+    Route::get('briefs', [BriefsController::class, 'index'])->middleware(['cap:'.BriefsModule::VIEW, 'paged']);
     Route::post('briefs/{id}/status', [BriefsController::class, 'status'])->whereNumber('id')->middleware('cap:'.BriefsModule::MANAGE)->name('briefs.status_changed');
 
     Route::prefix('admin')->group(function () {
-        Route::get('briefs', [BriefsAdminController::class, 'briefs'])->middleware('cap:'.BriefsModule::VIEW);
+        Route::get('briefs', [BriefsAdminController::class, 'briefs'])->middleware(['cap:'.BriefsModule::VIEW, 'paged']);
         Route::get('briefs/{id}', [BriefsAdminController::class, 'brief'])->whereNumber('id')->middleware('cap:'.BriefsModule::VIEW);
         Route::post('briefs/{id}/status', [BriefsAdminController::class, 'briefStatus'])->whereNumber('id')->middleware('cap:'.BriefsModule::MANAGE);
         Route::delete('briefs/{id}', [BriefsAdminController::class, 'briefDelete'])->whereNumber('id')->middleware('cap:'.BriefsModule::DELETE);

@@ -71,6 +71,7 @@
           <p class="pn-alert" role="alert" x-show="c.error" x-text="'Gönderim durdu: ' + c.error + ' · E-posta ayarlarını Sistem Ayarları › E-posta\'da deneyin, sonra Devam et.'"></p>
         </section>
       </template>
+      <button type="button" class="btn btn-ghost self-center" x-show="campaignPage < campaignPages" :disabled="loadingMore" @click="loadMore()" data-testid="campaigns-more">Daha fazla</button>
     </div>
   </div>
 

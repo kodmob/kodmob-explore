@@ -4,6 +4,7 @@ namespace Kodmob\Commerce\Http;
 
 use App\Core\Activity\Activity;
 use App\Core\Http\Controller;
+use App\Core\Http\ListQuery;
 use Illuminate\Http\Request;
 use Kodmob\Commerce\CommerceText;
 use Kodmob\Commerce\Coupons;
@@ -22,7 +23,7 @@ final class OrdersController extends Controller
 {
     public function index(Request $request): array
     {
-        return (new Orders)->list((string) $request->query('status', ''), (string) $request->query('q', ''));
+        return (new Orders)->page(ListQuery::fromRequest($request))->toArray();
     }
 
     public function show(int $id): array
@@ -40,9 +41,9 @@ final class OrdersController extends Controller
         return $order;
     }
 
-    public function coupons(): array
+    public function coupons(Request $request): array
     {
-        return ['items' => Coupons::all()];
+        return Coupons::page(ListQuery::fromRequest($request))->toArray();
     }
 
     public function saveCoupon(Request $request, ?int $id = null): array
@@ -56,7 +57,7 @@ final class OrdersController extends Controller
 
     public function deleteCoupon(int $id): array
     {
-        $code = (string) (collect(Coupons::all())->firstWhere('id', $id)['code'] ?? '');
+        $code = Coupons::codeOf($id);
         Coupons::delete($id);
         Activity::subject('coupon', $id, $code);
         Activity::with(['code' => $code]);

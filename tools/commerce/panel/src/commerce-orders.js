@@ -5,7 +5,7 @@
  *
  * `/panel/siparisler/12` (bildirimden) siparişi doğrudan açar.
  */
-import { confirmAction, defineStatus, fmt, http, localSource, relative, status, toast } from 'kodmob';
+import { confirmAction, defineStatus, fmt, http, relative, serverSource, status, toast } from 'kodmob';
 
 /** Siparişin durumları (sunucu php/Orders::FLOW); tablo rozetleri ve sekmeler `status('order', …)`. */
 export const ORDER_STATUS = {
@@ -57,7 +57,7 @@ export function kmOrders(openId = null) {
             return {
                 id: 'orders',
                 syncUrl: true,
-                source: async (q) => localSource((await http.get('/admin/commerce/orders')).items, { search: ['number', 'customer_name', 'customer_email'], facets: ['status', 'payment_method'], sums: ['total'] })(q),
+                source: serverSource('/admin/commerce/orders'),
                 pageSize: 20,
                 sort: { key: 'created_at', order: 'desc' },
                 exportName: 'siparisler',

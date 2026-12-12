@@ -3,7 +3,7 @@
  * pano (sütunlar durumlar; kart sürüklenir ya da menüden taşınır), görev çekmecesi (form, durum, onay, yorumlar).
  * Kapsam: Bana atanan, Açtığım, Tümü (yönetici ise herkesinki). Kaynak; derlenmiş hali panel/tasks.js.
  */
-import { http, toast, confirmAction, fmt, localSource, replaceUrl, href, hasRoute, navigate } from 'kodmob';
+import { http, toast, confirmAction, fmt, serverSource, replaceUrl, href, hasRoute, navigate } from 'kodmob';
 
 export const api = {
     list: (params = {}) => http.get('/admin/tasks', params),
@@ -31,6 +31,9 @@ export const PRIORITY = {
     high: { label: 'Yüksek', tone: 'warning' },
     urgent: { label: 'Acil', tone: 'danger' },
 };
+
+/** Panoda sütun başına en çok bu kadar görev (sunucuda sayfalı; fazlası listede). */
+const BOARD_SIZE = 100;
 
 /** Teslim tarihi kısa: Bugün, Yarın, 19 Kas; geçmişse gecikmiş. */
 export function dueText(due) {
@@ -70,6 +73,7 @@ export function kmTasks(openId = null) {
         view: 'list',
         scope: 'mine',
         items: [],
+        totals: {},
         options: { statuses: [], priorities: [], labels: [], users: [], fields: {}, can: {}, me: 0 },
         loading: true,
         grid: null,
@@ -111,17 +115,26 @@ export function kmTasks(openId = null) {
             window.removeEventListener('km-route', this._onRoute);
         },
 
+        /**
+         * Liste sunucudan sayfa sayfa okur (kmGrid, serverSource); pano her durumu ayrı ister (sütun başına en çok
+         * BOARD_SIZE, başlıkta toplam).
+         */
         async load() {
+            window.dispatchEvent(new CustomEvent('grid-reload', { detail: { id: 'tasks' } }));
+            if (this.view !== 'board') {
+                this.loading = false;
+                return;
+            }
             this.loading = true;
             try {
-                // Ek alanların metni aramaya girsin (ada, parsel, müşteri…): `fields_text`.
-                this.items = ((await api.list({ scope: this.scope })).items || []).map((t) => ({ ...t, fields_text: Object.values(t.data || {}).join(' ') }));
+                const pages = await Promise.all(Object.keys(STATUS).map((status) => api.list({ scope: this.scope, status, per_page: BOARD_SIZE })));
+                this.items = pages.flatMap((page) => page.items || []);
+                this.totals = Object.fromEntries(Object.keys(STATUS).map((status, i) => [status, pages[i].total || 0]));
             } catch (error) {
                 toast.error(error);
             } finally {
                 this.loading = false;
             }
-            window.dispatchEvent(new CustomEvent('grid-reload', { detail: { id: 'tasks' } }));
         },
 
         setScope(scope) {
@@ -131,6 +144,7 @@ export function kmTasks(openId = null) {
 
         setView(view) {
             this.view = view;
+            if (view === 'board') this.load();
             try {
                 localStorage.setItem('km_tasks_view', view);
             } catch {
@@ -189,7 +203,7 @@ export function kmTasks(openId = null) {
                 id: 'tasks',
                 pageSize: 25,
                 sort: { key: 'due_at', order: 'asc' },
-                source: (q) => localSource(this.items, { search: ['title', 'description', 'label', 'assignee', 'fields_text'], facets: ['status', 'label', 'assignee'] })(q),
+                source: serverSource('/admin/tasks', { params: () => ({ scope: this.scope }) }),
                 empty: { title: 'Görev yok', text: 'Yeni görev açın; kişiye atayıp teslim tarihi verin.', icon: 'check-square' },
                 columns: [
                     { key: 'title', label: 'Görev', strong: true, card: 'title', sortable: true, sub: (r) => [r.label, r.description ? r.description.slice(0, 80) : ''].filter(Boolean).join(' · ') },
@@ -204,7 +218,7 @@ export function kmTasks(openId = null) {
                     { key: 'q', type: 'search', placeholder: this.fields.length ? 'Görev, kişi ya da ' + this.fields.slice(0, 2).map((f) => f.label.toLocaleLowerCase('tr')).join(', ') : 'Görev, etiket ya da kişi' },
                     { key: 'status', type: 'tabs', label: 'Durum', options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })) },
                     { key: 'label', type: 'select', label: 'Etiket' },
-                    { key: 'assignee', type: 'select', label: 'Atanan' },
+                    { key: 'assignee', type: 'select', label: 'Atanan', options: [{ value: 'none', label: 'Atanmadı' }, ...this.options.users.map((u) => ({ value: String(u.value), label: u.label }))] },
                 ],
                 rowActions: [
                     { key: 'open', label: 'Aç', primary: true, open: true },
@@ -224,7 +238,7 @@ export function kmTasks(openId = null) {
 
         /** Pano sütunları. */
         get columns() {
-            return Object.entries(STATUS).map(([key, s]) => ({ key, ...s, items: this.items.filter((t) => t.status === key) }));
+            return Object.entries(STATUS).map(([key, s]) => ({ key, ...s, items: this.items.filter((t) => t.status === key), total: this.totals[key] ?? 0 }));
         },
 
         dragStart(task, event) {
@@ -257,6 +271,11 @@ export function kmTasks(openId = null) {
 
         replace(updated) {
             const i = this.items.findIndex((t) => t.id === updated.id);
+            const before = i >= 0 ? this.items[i].status : null;
+            if (before !== updated.status) {
+                if (before) this.totals[before] = Math.max(0, (this.totals[before] || 0) - 1);
+                this.totals[updated.status] = (this.totals[updated.status] || 0) + 1;
+            }
             if (i >= 0) this.items.splice(i, 1, updated);
             else this.items.unshift(updated);
             window.dispatchEvent(new CustomEvent('grid-reload', { detail: { id: 'tasks' } }));
@@ -355,6 +374,7 @@ export function kmTasks(openId = null) {
             if (!(await confirmAction({ title: 'Görev silinsin mi?', message: `"${task.title}" ve yorumları kalıcı olarak silinir.`, confirmText: 'Sil', tone: 'danger' }))) return;
             try {
                 await api.remove(task.id);
+                if (this.items.some((t) => t.id === task.id)) this.totals[task.status] = Math.max(0, (this.totals[task.status] || 0) - 1);
                 this.items = this.items.filter((t) => t.id !== task.id);
                 if (this.task?.id === task.id) this.close();
                 window.dispatchEvent(new CustomEvent('grid-reload', { detail: { id: 'tasks' } }));

@@ -3,6 +3,8 @@
 namespace Kodmob\Commerce;
 
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
 use App\Core\Support\Clock;
 use Illuminate\Support\Facades\DB;
 
@@ -56,9 +58,24 @@ final class Coupons
     }
 
     /** @return list<array<string,mixed>> panel listesi */
-    public static function all(): array
+    /** Panel listesi sayfa sayfa (`paged`): koda ya da nota göre arama, türe göre süzgeç. */
+    public static function page(ListQuery $query): ListResult
     {
-        return DB::table('commerce_coupons')->orderByDesc('id')->get()->map(static fn ($r) => self::row($r))->all();
+        return ListResult::fromQuery(
+            static fn () => DB::table('commerce_coupons'),
+            $query,
+            sorts: ['code' => 'code', 'used' => 'used', 'expires_at' => 'expires_at', 'created' => 'id'],
+            defaultSort: 'code',
+            search: ['code', 'note'],
+            facets: ['type' => 'type'],
+            defaultOrder: 'asc',
+        )->map(static fn ($r) => self::row($r));
+    }
+
+    /** Kuponun kodu (kayıt defteri için); yoksa boş. */
+    public static function codeOf(int $id): string
+    {
+        return (string) DB::table('commerce_coupons')->where('id', $id)->value('code');
     }
 
     /** Panelden ekleme / güncelleme; kayıt döner. */

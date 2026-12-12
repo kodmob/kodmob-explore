@@ -11,11 +11,12 @@ use Kodmob\Tasks\TasksModule;
 
 // Kodmob 6.0 (K81–K83): sayfa app'te de açılır; yönetime giriş yetkisi aranmaz, her uç kendi yetkisini ister.
 Route::middleware(['auth.jwt', 'two_factor', 'activity', 'cap:'.TasksModule::USE])->prefix('admin/tasks')->group(function () {
-    Route::get('/', [TasksController::class, 'index']);
+    Route::get('/', [TasksController::class, 'index'])->middleware('paged:25');
+    Route::get('calendar', [TasksController::class, 'calendar'])->middleware('bounded');
     Route::get('options', [TasksController::class, 'options']);
-    Route::get('map', [TasksController::class, 'map']);
+    Route::get('map', [TasksController::class, 'map'])->middleware('bounded');
     Route::get('summary', [TasksController::class, 'summary']);
-    Route::get('approvals', [TasksController::class, 'approvals']);
+    Route::get('approvals', [TasksController::class, 'approvals'])->middleware('bounded');
     Route::get('{id}', [TasksController::class, 'show'])->whereNumber('id');
     Route::post('/', [TasksController::class, 'store'])->middleware('throttle:60,1')->name('tasks.created');
     Route::put('{id}', [TasksController::class, 'update'])->whereNumber('id')->name('tasks.updated');

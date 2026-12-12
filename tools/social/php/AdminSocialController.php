@@ -5,6 +5,7 @@ namespace Kodmob\Social;
 use App\Core\Activity\Activity;
 use App\Core\Http\Controller;
 use App\Core\Http\Field;
+use App\Core\Http\ListQuery;
 use App\Core\Http\Schema;
 use Illuminate\Http\Request;
 
@@ -16,9 +17,9 @@ use Illuminate\Http\Request;
  */
 final class AdminSocialController extends Controller
 {
-    public function index(): array
+    public function index(Request $request): array
     {
-        return ['items' => Posts::adminList()];
+        return Posts::adminPage(ListQuery::fromRequest($request))->toArray();
     }
 
     public function update(Request $request, int $id): array

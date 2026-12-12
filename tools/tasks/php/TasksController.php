@@ -4,6 +4,8 @@ namespace Kodmob\Tasks;
 
 use App\Core\Activity\Activity;
 use App\Core\Http\Controller;
+use App\Core\Http\ListQuery;
+use App\Core\Support\Clock;
 use App\Modules\Auth\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,7 +39,16 @@ final class TasksController extends Controller
 
     public function index(Request $request): array
     {
-        return ['items' => $this->tasks($request)->list($request->query())];
+        return $this->tasks($request)->page(ListQuery::fromRequest($request, 25))->toArray();
+    }
+
+    /** Takvim: görebildiği görevler teslim aralığında (`from`, `to`; yoksa bu ay), en çok 500. */
+    public function calendar(Request $request): array
+    {
+        $day = static fn (string $key, string $fallback) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query($key, '')) ? (string) $request->query($key) : $fallback;
+        $today = Clock::today();
+
+        return ['items' => $this->tasks($request)->list(['scope' => 'all', 'from' => $day('from', substr($today, 0, 8).'01'), 'to' => $day('to', date('Y-m-t', strtotime($today)))])];
     }
 
     public function options(Request $request): array

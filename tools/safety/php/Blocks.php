@@ -4,6 +4,7 @@ namespace Kodmob\Safety;
 
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\Middleware\Bounded;
 use App\Core\Support\Clock;
 use Illuminate\Support\Facades\DB;
 
@@ -36,7 +37,7 @@ final class Blocks
     /** @return list<array{username:string,name:string,avatar:?string,created_at:string}> engellediklerim, en yeni önce */
     public static function list(int $userId): array
     {
-        $rows = DB::table('safety_blocks')->where('user_id', $userId)->orderByDesc('created_at')->get(['blocked_id', 'created_at']);
+        $rows = DB::table('safety_blocks')->where('user_id', $userId)->orderByDesc('created_at')->limit(Bounded::MAX)->get(['blocked_id', 'created_at']);
         $cards = People::cards($rows->pluck('blocked_id')->map('intval')->all());
 
         return array_values(array_filter($rows->map(static fn ($r) => isset($cards[(int) $r->blocked_id])

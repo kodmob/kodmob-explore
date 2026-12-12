@@ -9,7 +9,7 @@ const TONE = { todo: 'primary', doing: 'info', review: 'warning', done: 'success
 export function kmTaskCalendar() {
     return {
         calendar: {
-            source: async ({ from, to }) => ((await http.get('/admin/tasks', { from, to, scope: 'all' })).items || []).map((t) => ({
+            source: async ({ from, to }) => ((await http.get('/admin/tasks/calendar', { from, to })).items || []).map((t) => ({
                 id: t.id,
                 date: t.due_at,
                 title: t.title,

@@ -238,7 +238,7 @@ class NewsletterTest extends TestCase
         DB::table('newsletter_subscribers')->where('email', 'eski@ornek.test')->update(['updated_at' => Clock::carbon(Clock::now())->subDays(Subscribers::PENDING_DAYS + 1)->format('Y-m-d H:i:s')]);
 
         $list = $this->getJson('/v1/admin/newsletter/subscribers', $h)->assertOk()->json();
-        $this->assertSame(['pending' => 1, 'active' => 1, 'unsubscribed' => 0], $list['counts']);
+        $this->assertEquals(['pending' => 1, 'active' => 1], $list['facets']['status']);
         $this->assertSame(1, (new Subscribers)->purgePending());
         $this->deleteJson('/v1/admin/newsletter/subscribers/'.$added['id'], [], $h)->assertOk();
         $this->assertSame(0, DB::table('newsletter_subscribers')->count());

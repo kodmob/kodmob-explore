@@ -4,6 +4,8 @@ namespace Kodmob\Safety;
 
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
 use App\Core\Http\Translatable;
 use App\Core\Modules;
 use App\Core\Support\Clock;
@@ -94,18 +96,29 @@ final class Reports
     }
 
     /**
-     * Yönetimin listesi (en yeni 500; tablo bellekte süzer).
-     *
-     * @return list<array<string,mixed>>
+     * Panel listesi sayfa sayfa (`paged`): durum, tür ve neden süzgeci ve sayıları; arama şikâyet edilen metinde,
+     * açıklamada, sahibinin ve şikâyet edenin adında.
      */
-    public static function list(): array
+    public static function page(ListQuery $query): ListResult
     {
-        $rows = DB::table('safety_reports')->orderByDesc('id')->limit(500)->get();
+        $page = ListResult::fromQuery(
+            static fn () => DB::table('safety_reports as s')
+                ->leftJoin('users as t', 't.id', '=', 's.target_id')
+                ->leftJoin('users as r', 'r.id', '=', 's.reporter_id')
+                ->select('s.*'),
+            $query,
+            sorts: ['created_at' => 's.id'],
+            defaultSort: 'created_at',
+            search: ['s.excerpt', 's.note', 't.display_name', 't.username', 'r.display_name'],
+            facets: ['status' => 's.status', 'type' => 's.subject_type', 'reason' => 's.reason'],
+            key: 's.id',
+        );
+        $rows = collect($page->items);
         $cards = People::cards([...$rows->pluck('reporter_id')->map('intval')->all(), ...$rows->pluck('target_id')->map('intval')->all()]);
         $open = DB::table('safety_reports')->where('status', 'open')->selectRaw('subject_type, subject_id, count(*) as n')->groupBy('subject_type', 'subject_id')->get()
             ->mapWithKeys(static fn ($r) => [$r->subject_type.':'.$r->subject_id => (int) $r->n])->all();
 
-        return $rows->map(static function ($r) use ($cards, $open) {
+        return $page->map(static function ($r) use ($cards, $open) {
             $target = $r->target_id ? ($cards[(int) $r->target_id] ?? null) : null;
             $reporter = $r->reporter_id ? ($cards[(int) $r->reporter_id] ?? null) : null;
 
@@ -126,7 +139,7 @@ final class Reports
                 'removable' => isset(self::active()[$r->subject_type]['remove']),
                 'created_at' => Clock::atom((string) $r->created_at),
             ];
-        })->all();
+        });
     }
 
     public static function openCount(): int

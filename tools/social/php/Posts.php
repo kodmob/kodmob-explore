@@ -5,6 +5,8 @@ namespace Kodmob\Social;
 use App\Core\Content\MediaPayload;
 use App\Core\Exceptions\DomainException;
 use App\Core\Exceptions\ValidationException;
+use App\Core\Http\ListQuery;
+use App\Core\Http\ListResult;
 use App\Core\Http\Translatable;
 use App\Core\Modules;
 use App\Core\Support\Clock;
@@ -302,12 +304,21 @@ final class Posts
     }
 
     /** @return list<array<string,mixed>> yönetim (İçerik › Gönderiler): en yeni 500, kaldırılanlar da */
-    public static function adminList(): array
+    /** Yönetim listesi sayfa sayfa (`paged`): durum süzgeci ve sayıları, metinde ya da kişinin adında arama. */
+    public static function adminPage(ListQuery $query): ListResult
     {
-        $rows = DB::table('social_feed_posts')->orderByDesc('id')->limit(500)->get();
-        $cards = self::cards($rows->pluck('user_id')->all());
+        $page = ListResult::fromQuery(
+            static fn () => DB::table('social_feed_posts as p')->leftJoin('users as u', 'u.id', '=', 'p.user_id')->select('p.*'),
+            $query,
+            sorts: ['created_at' => 'p.id', 'likes' => 'p.likes', 'comments' => 'p.comments'],
+            defaultSort: 'created_at',
+            search: ['p.body', 'u.display_name', 'u.username'],
+            facets: ['status' => 'p.status'],
+            key: 'p.id',
+        );
+        $cards = self::cards(array_column($page->items, 'user_id'));
 
-        return $rows->map(static fn ($p) => [
+        return $page->map(static fn ($p) => [
             'id' => (int) $p->id,
             'body' => (string) $p->body,
             'images' => count(self::imageIds($p->images)),
@@ -316,7 +327,7 @@ final class Posts
             'comments' => (int) $p->comments,
             'status' => (string) $p->status,
             'created_at' => Clock::atom((string) $p->created_at),
-        ])->values()->all();
+        ]);
     }
 
     /** @return list<int> gönderilerdeki görseller (Medya'da "kullanılıyor") */

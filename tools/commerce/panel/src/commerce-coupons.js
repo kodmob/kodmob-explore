@@ -1,9 +1,9 @@
 /**
- * Mağaza › Kuponlar (/panel/kuponlar; Kodmob paketi `commerce`, sunucu php/Coupons). Tablo (kmGrid, bellek içi) ve
+ * Mağaza › Kuponlar (/panel/kuponlar; Kodmob paketi `commerce`, sunucu php/Coupons). Tablo (kmGrid, sunucuda sayfalı) ve
  * pencerede form: kod, yüzde ya da tutar, alt sınır, kullanım sınırı, tarih aralığı, etkin. Tutarlar formda
  * ondalıklı (149,90), sunucuda kuruş. Kullanım sipariş verilince sayılır.
  */
-import { confirmAction, fmt, fromMinor, http, localSource, toast, toMinor } from 'kodmob';
+import { confirmAction, fmt, fromMinor, http, serverSource, toast, toMinor } from 'kodmob';
 
 const blank = () => ({ id: null, code: '', type: 'percent', value: '', min_total: '', usage_limit: 0, starts_at: '', expires_at: '', active: true, note: '' });
 const local = (date) => (date ? String(date).slice(0, 16).replace(' ', 'T') : '');
@@ -19,7 +19,7 @@ export function kmCoupons() {
         init() {
             this.grid = {
                 id: 'coupons',
-                source: async (q) => localSource((await http.get('/admin/commerce/coupons')).items, { search: ['code', 'note'], facets: ['type'] })(q),
+                source: serverSource('/admin/commerce/coupons'),
                 pageSize: 20,
                 sort: { key: 'code', order: 'asc' },
                 empty: { title: 'Henüz kupon yok', text: '"Yeni kupon" ile ilk indirimi ekleyin.', icon: 'tag' },

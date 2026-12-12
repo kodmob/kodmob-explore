@@ -5,6 +5,7 @@ namespace Kodmob\Safety;
 use App\Core\Activity\Activity;
 use App\Core\Http\Controller;
 use App\Core\Http\Field;
+use App\Core\Http\ListQuery;
 use App\Core\Http\Schema;
 use Illuminate\Http\Request;
 
@@ -16,9 +17,9 @@ use Illuminate\Http\Request;
  */
 final class AdminReportsController extends Controller
 {
-    public function index(): array
+    public function index(Request $request): array
     {
-        return ['items' => Reports::list(), 'open' => Reports::openCount(), 'types' => Reports::types(), 'reasons' => Reports::REASONS];
+        return Reports::page(ListQuery::fromRequest($request))->toArray() + ['open' => Reports::openCount(), 'types' => Reports::types(), 'reasons' => Reports::REASONS];
     }
 
     public function resolve(Request $request, int $id): array
