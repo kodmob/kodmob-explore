@@ -49,7 +49,7 @@ final class NetgsmGateway implements SmsGateway
     {
         $body = [
             'msgheader' => $this->sender,
-            'messages' => array_map(static fn (string $no) => ['msg' => $text, 'no' => $no], array_values($numbers)),
+            'messages' => array_map(static fn (string $no) => ['msg' => $text, 'no' => $no], $numbers),
         ];
         if ($encoding !== '') {
             $body['encoding'] = $encoding;

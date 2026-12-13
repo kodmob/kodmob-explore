@@ -98,7 +98,7 @@ final class DomainsController extends Controller
             $names = preg_split('/[\r\n,;\s]+/', $names) ?: [];
         }
 
-        return (new DomainService)->check(array_values(array_filter(array_map('strval', (array) $names), 'strlen')), (array) ($body['tlds'] ?? ['si']));
+        return (new DomainService)->check(array_values(array_filter(array_map('strval', (array) $names), static fn (string $s): bool => $s !== '')), (array) ($body['tlds'] ?? ['si']));
     }
 
     public function domains(Request $request): mixed

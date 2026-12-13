@@ -36,8 +36,9 @@ KODMOB_LICENSE_SERVER=https://lisans.ornek.com/api
 | `device` | `KODMOB_DEVICE_ID` | masaüstü programının cihaz kimliği (yoksa kurulumun kendi kimliği) |
 | `trial_from` | `KODMOB_LICENSE_TRIAL_FROM` | denemenin başladığı gün (masaüstü kurucusu yazar) |
 
-Canlıda ayar önbelleği (`php artisan config:cache`) kullanıyorsanız `.env` okunmaz. Değerleri projenin
-`config/project.php` dosyasına `license` bölümü olarak yazın:
+`.env` paketin `config/license_lock.php` dosyasında okunur; canlıda kendiliğinden kurulan ayar önbelleğinde de
+geçerlidir (3.2.0; önceki sürümler önbellekte `.env`'i göremiyordu). Ürün adı ve ayrı satılan modüller gibi projeye
+özgü değerler projenin `config/project.php` dosyasında, `license` bölümünde durur (`.env`'in önüne geçer):
 
 ```php
 'license' => [

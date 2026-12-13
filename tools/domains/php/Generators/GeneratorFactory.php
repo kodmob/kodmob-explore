@@ -130,7 +130,7 @@ final class GeneratorFactory
     /** @return list<string> */
     private static function tlds(mixed $value): array
     {
-        $tlds = array_values(array_unique(array_map(static fn ($t) => DomainName::tld((string) $t), array_filter(self::list($value), 'strlen'))));
+        $tlds = array_values(array_unique(array_map(static fn ($t) => DomainName::tld((string) $t), array_filter(self::list($value), static fn ($t): bool => (string) $t !== ''))));
         if (! $tlds) {
             throw ValidationException::field('tlds', 'En az bir uzantı seçin (ör. si).');
         }

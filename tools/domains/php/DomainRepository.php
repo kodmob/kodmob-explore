@@ -10,6 +10,8 @@ use Kodmob\Domains\Check\CheckResult;
  * Domain kontrol sonuçları. Liste (kmGrid) filtreleri: `job_id`, `status`,
  * `length`, `tld`, `q` (ad içinde arama); sekme sayıları için durum, uzunluk ve
  * uzantı facet'leri döner.
+ *
+ * @extends TableRepository<DomainRecord>
  */
 final class DomainRepository extends TableRepository
 {

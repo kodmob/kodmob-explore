@@ -7,6 +7,8 @@ use Kodmob\Briefs\Domain\Brief;
 
 /**
  * @method Brief get(int $id)
+ *
+ * @extends TableRepository<Brief>
  */
 final class BriefRepository extends TableRepository
 {

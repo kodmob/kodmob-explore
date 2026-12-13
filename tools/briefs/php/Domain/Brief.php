@@ -210,7 +210,7 @@ final class Brief extends Entity
             'email' => $this->email,
             'phone' => $this->phone,
             'company' => $this->company,
-            'services' => Text::json(array_values($this->services)),
+            'services' => Text::json($this->services),
             'budget' => $this->budget,
             'timeline' => $this->timeline,
             'message' => $this->message,

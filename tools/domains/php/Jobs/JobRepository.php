@@ -7,6 +7,8 @@ use App\Core\Database\TableRepository;
 /**
  * @method Job get(int $id)
  * @method Job|null find(int $id)
+ *
+ * @extends TableRepository<Job>
  */
 final class JobRepository extends TableRepository
 {
