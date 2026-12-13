@@ -40,7 +40,7 @@ Paket biçimi, güvenlik kuralları ve kontrol listesi: Kodmob'un
 testlerini çalıştırır; doğruladığı sürüm `verified.json`'a girer ("Doğrulanmış" rozeti). Kısaca:
 
 - Anahtar küçük harf, rakam ve tire; klasörün adı anahtarla aynı. Ad alanı kendi adınızla (`KodmobTools\…`).
-- `kodmob` alanı uyumlu çatı sürümü (ör. `">=6.0 <7"`); uyumsuz kurulumda Keşfet "Bu sürümle uyumsuz" der.
+- `kodmob` alanı uyumlu çatı sürümü (ör. `">=1.0 <2"`); uyumsuz kurulumda Keşfet "Bu sürümle uyumsuz" der.
 - Kişisel veri taşıyan tablo yedeğe `personal: true` ile girer; gizli değer `format: 'secret'` ayarla saklanır.
 - Her sürüm yükseltmesinde `version` artar: eski zip katalogdan kalkar.
 

@@ -3,7 +3,7 @@ Araç ekleme ya da sürüm yükseltme. Ayrıntı: https://github.com/kodmob/kodm
 Adding or updating a tool. Details: https://github.com/kodmob/kodmob/blob/main/docs/en/packages.md
 -->
 
-**Paket / Package:** `tools/<anahtar>/` · sürüm / version `x.y.z` · Kodmob `>=6.0 <7`
+**Paket / Package:** `tools/<anahtar>/` · sürüm / version `x.y.z` · Kodmob `>=1.0 <2`
 
 **Ne yapar / What it does:**
 
