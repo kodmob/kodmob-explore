@@ -63,6 +63,21 @@ export function repeatValue({ kind, every, days }) {
 }
 
 /** Tekrarın kısa adı: "Her gün", "3 günde bir", "Pzt, Çar". */
+/** Adresteki planlı iş (`is`, `p_<ayar>`, `saat`): yalnızca kişinin seçebildiği iş ve onun ayarları; saat yoksa 09:00. */
+export function actionFromUrl(params, actions = []) {
+    const action = (actions || []).find((a) => a.key === params.get('is'));
+    if (!action) {
+        return {};
+    }
+    const values = {};
+    for (const field of action.fields || []) {
+        const value = params.get(`p_${field.key}`);
+        values[field.key] = field.type === 'checkbox' ? ['1', 'true', 'evet'].includes(value ?? '') : (value ?? '');
+    }
+
+    return { action: action.key, action_params: values, due_time: params.get('saat') || '09:00' };
+}
+
 export function repeatText(value) {
     const r = parseRepeat(value);
     if (r.kind === 'daily') return 'Her gün';
@@ -143,10 +158,11 @@ export function kmTasks(openId = null) {
             } catch (error) {
                 toast.error(error);
             }
-            // Yeni görev adresten: `?yeni=1&tarih=YYYY-AA-GG&baslik=…&f_<ek alan>=…` (takvim, müşteri kartı gibi sayfalar).
+            // Yeni görev adresten: `?yeni=1&tarih=YYYY-AA-GG&baslik=…&f_<ek alan>=…` (takvim, müşteri kartı gibi sayfalar);
+            // planlı işle: `&is=<işin anahtarı>&p_<ayar>=…` (modülün "Planlı oluştur" düğmesi).
             if (params.get('yeni')) {
                 const data = Object.fromEntries(this.fields.filter((f) => params.get(`f_${f.key}`)).map((f) => [f.key, params.get(`f_${f.key}`)]));
-                this.openNew({ due_at: params.get('tarih') || '', title: params.get('baslik') || '', data });
+                this.openNew({ due_at: params.get('tarih') || '', title: params.get('baslik') || '', data, ...actionFromUrl(params, this.options.actions) });
             }
             this.scope = this.options.can.manage ? 'all' : 'mine';
             await this.load();

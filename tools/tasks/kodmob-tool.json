@@ -2,7 +2,7 @@
     "key": "tasks",
     "label": "Görevler",
     "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; tekrarlayan görevler ve modüllerin planlı işleri (zamanı gelince kendiliğinden yapılır); liste, pano ve takvim görünümleri, Genel bakış kartları.",
-    "version": "3.2.0",
+    "version": "3.2.1",
     "kodmob": ">=1.0 <2",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

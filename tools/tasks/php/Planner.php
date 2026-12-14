@@ -185,13 +185,18 @@ final class Planner
         };
     }
 
-    /** @param  array<string,mixed>  $task */
+    /**
+     * Olmayan iş beş, on dakika sonra yeniden denenir; son durumu kalır (iş kaldığı yerden sürer: üretilmiş video yeniden
+     * üretilmez). Üçüncüde olmaz.
+     *
+     * @param  array<string,mixed>  $task
+     */
     private static function retryOrFail(array $task, string $message): void
     {
         $attempts = (int) $task['run_attempts'] + 1;
         if ($attempts < self::MAX_ATTEMPTS) {
             DB::table('tasks')->where('id', (int) $task['id'])->update([
-                'run_status' => 'planned', 'run_attempts' => $attempts, 'action_state' => null, 'run_message' => mb_substr($message, 0, 500),
+                'run_status' => 'planned', 'run_attempts' => $attempts, 'run_message' => mb_substr($message, 0, 500),
                 'next_run_at' => Clock::moment()->addMinutes(5 * $attempts)->format('Y-m-d H:i:s'), 'updated_at' => Clock::now(),
             ]);
 

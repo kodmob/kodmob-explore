@@ -396,13 +396,13 @@
       "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; tekrarlayan görevler ve modüllerin planlı işleri (zamanı gelince kendiliğinden yapılır); liste, pano ve takvim görünümleri, Genel bakış kartları.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "3.2.0",
+      "version": "3.2.1",
       "kodmob": ">=1.0 <2",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/tasks",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-3.2.0.zip",
-      "sha256": "7220e73ee125c62f7c729884e959d14fa3e05b3c515252cab270c96437debe9a",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-3.2.1.zip",
+      "sha256": "563b7ac8c3eaf27f521b1ac704e941b3f3f8966d8609a8750dee556e8ffc05f9",
       "verified": false
     }
   ]
