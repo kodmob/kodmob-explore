@@ -1,6 +1,6 @@
 {
   "description": "Kodmob çatısıyla her kurulumda gelen modüller ve sayfa blokları, panelin ikon seti (Lucide tabanlı, ISC lisansı); Keşfet sayfası kullanır. Kodmob deposunda tools/kesfet.mjs üretir; elle düzenlemeyin.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "modules": [
     {
       "key": "account",

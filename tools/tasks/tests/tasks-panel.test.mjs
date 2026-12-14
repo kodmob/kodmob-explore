@@ -8,7 +8,7 @@ import * as geo from '../../../../kodmob-frontend/src/domain/geo.js';
 
 globalThis.kodmob = { VERSION: 1, http: {}, toast: {}, geo, href: (name, params) => `/panel/${name}/${params?.id ?? ''}`, hasRoute: () => true };
 
-const { parsePoint, formatPoint } = await import('../panel/src/tasks.js');
+const { parsePoint, formatPoint, parseRepeat, repeatValue, repeatText } = await import('../panel/src/tasks.js');
 
 test('görev konumu: "enlem, boylam" okunur, sınır dışı reddedilir, yazım sunucuyla aynı', () => {
     assert.deepEqual(parsePoint('37.8714, 32.4846'), { lat: 37.8714, lng: 32.4846 });
@@ -18,4 +18,12 @@ test('görev konumu: "enlem, boylam" okunur, sınır dışı reddedilir, yazım 
     assert.equal(parsePoint('37,87 32,48'), null);
     assert.equal(parsePoint(''), null);
     assert.equal(formatPoint(37.871400049, 32.48460001), '37.8714,32.4846');
+});
+
+test('tekrar: sunucunun değeri formun alanlarına ve geri; kısa adı', () => {
+    for (const value of ['', 'daily', 'every:3', 'weekly:1,3,5']) assert.equal(repeatValue(parseRepeat(value)), value);
+    assert.equal(repeatValue({ kind: 'weekly', every: 2, days: [5, 1] }), 'weekly:1,5');
+    assert.equal(repeatValue({ kind: 'weekly', every: 2, days: [] }), '', 'gün seçilmezse tekrar yok');
+    assert.equal(repeatValue({ kind: 'every', every: 400, days: [] }), 'every:90');
+    assert.deepEqual([repeatText('daily'), repeatText('every:3'), repeatText('weekly:1,3')], ['Her gün', '3 günde bir', 'Pzt, Çar']);
 });

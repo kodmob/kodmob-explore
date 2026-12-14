@@ -184,6 +184,13 @@ final class Tasks
                 'completed_at' => $r['completed_at'] ? Clock::local((string) $r['completed_at']) : null,
                 'created_at' => Clock::local((string) $r['created_at']),
                 'updated_at' => Clock::local((string) $r['updated_at']),
+                'repeat' => (string) ($r['recurrence'] ?? ''),
+                'action' => ($r['action'] ?? null) !== null ? [
+                    'key' => (string) $r['action'], 'label' => Planner::label((string) $r['action']),
+                    'params' => (object) (json_decode((string) ($r['action_params'] ?? ''), true) ?: []),
+                    'status' => (string) $r['run_status'], 'message' => (string) $r['run_message'], 'attempts' => (int) $r['run_attempts'],
+                    'next_run_at' => $r['next_run_at'] ? Clock::local((string) $r['next_run_at']) : null,
+                ] : null,
                 'can' => [
                     'edit' => $this->canEdit($r),
                     'status' => $this->canMove($r),
@@ -277,6 +284,7 @@ final class Tasks
             $data = array_filter($data, static fn ($v) => $v !== null && $v !== '');
             $out['data'] = $data ? Text::json($data) : null;
         }
+        $out += Planner::fields($this->user, $input, $errors);
         if ($errors) {
             throw ValidationException::fields($errors);
         }
@@ -331,6 +339,9 @@ final class Tasks
     public function create(array $input): array
     {
         $fields = $this->fields($input, true) + ['assignee_id' => (int) $this->user->id];
+        if (($fields['action'] ?? null) !== null) {
+            $fields['next_run_at'] = $fields['due_at'] ?? throw ValidationException::field('due_at', 'Planlı iş için tarih ve saat seçin.');
+        }
         $now = Clock::now();
         $id = (int) DB::table('tasks')->insertGetId($fields + [
             'status' => 'todo', 'priority' => $fields['priority'] ?? 'normal', 'label' => $fields['label'] ?? '',
@@ -348,7 +359,7 @@ final class Tasks
         if (! $before['can']['edit']) {
             throw new DomainException('km_forbidden', 'Bu görevi yalnızca açan kişi ya da görev yöneticisi düzenleyebilir.', 403);
         }
-        $fields = $this->fields($input, false);
+        $fields = $this->plan($id, $this->fields($input, false));
         if ($fields) {
             DB::table('tasks')->where('id', $id)->update($fields + ['updated_at' => Clock::now()]);
         }
@@ -357,6 +368,37 @@ final class Tasks
         }
 
         return $this->get($id);
+    }
+
+    /**
+     * Düzenlemede planlı iş: iş, ayarları ya da zamanı değiştiyse yeniden planlanır (sonucu sıfırlanır; biten görev
+     * yeniden açılır); değişmediyse önceki sonucu kalır (form her alanı gönderse de iş yeniden çalışmaz). Süren iş değişmez.
+     *
+     * @param  array<string,mixed>  $fields
+     * @return array<string,mixed>
+     */
+    private function plan(int $id, array $fields): array
+    {
+        $row = (array) DB::table('tasks')->where('id', $id)->first();
+        $action = array_key_exists('action', $fields) ? $fields['action'] : $row['action'];
+        if ($action === null) {
+            return $fields;
+        }
+        $due = array_key_exists('due_at', $fields) ? $fields['due_at'] : $row['due_at'];
+        if (! $due) {
+            throw ValidationException::field('due_at', 'Planlı iş için tarih ve saat seçin.');
+        }
+        $changed = $action !== $row['action'] || (string) $due !== (string) $row['due_at']
+            || (array_key_exists('action_params', $fields) && $fields['action_params'] !== $row['action_params']);
+        if (! $changed) {
+            return array_diff_key($fields, array_flip(['run_status', 'run_message', 'action_state', 'run_attempts']));
+        }
+        if ($row['run_status'] === 'running') {
+            throw new DomainException('km_task_running', 'Planlı iş sürüyor; bitince değiştirebilirsiniz.', 409);
+        }
+
+        return ['run_status' => 'planned', 'run_message' => '', 'action_state' => null, 'run_attempts' => 0, 'next_run_at' => $due]
+            + ($row['status'] === 'done' ? ['status' => 'todo', 'completed_at' => null] : []) + $fields;
     }
 
     /**
@@ -386,6 +428,9 @@ final class Tasks
         DB::table('tasks')->where('id', $id)->update([
             'status' => $status, 'updated_at' => Clock::now(), 'completed_at' => $status === 'done' ? Clock::now() : null,
         ]);
+        if ($status === 'done') {
+            Planner::spawnNext($id);
+        }
         if ($status === 'review') {
             $this->notifyApprover($id);
         }
@@ -406,6 +451,9 @@ final class Tasks
         DB::table('tasks')->where('id', $id)->update([
             'status' => $approve ? 'done' : 'doing', 'completed_at' => $approve ? Clock::now() : null, 'updated_at' => Clock::now(),
         ]);
+        if ($approve) {
+            Planner::spawnNext($id);
+        }
         if (($note = trim($note)) !== '') {
             $this->comment($id, ($approve ? 'Onaylandı: ' : 'Geri gönderildi: ').$note);
         }

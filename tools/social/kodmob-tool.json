@@ -1,8 +1,8 @@
 {
     "key": "social",
     "label": "Sosyal",
-    "description": "Kişiler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Yönetimde İçerik › Gönderiler. Engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti.",
-    "version": "3.2.1",
+    "description": "Kişiler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Yönetimde İçerik › Sosyal, app'te Akış kısayolu. Engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti.",
+    "version": "3.3.0",
     "kodmob": ">=1.0 <2",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
@@ -10,7 +10,7 @@
     "namespace": "Kodmob\\Social",
     "module": "SocialModule",
     "kind": "tool",
-    "icon": "chat",
+    "icon": "message",
     "public": {
         "GET v1/social/posts": "Akış: herkese açık okuma (yayındaki gönderiler); oturum jetonu varsa yalnızca \"beğendim\" işareti ve okuyanın adı (social aracı)",
         "POST v1/social/posts": "Paylaşım: oturum, doğrulanmış e-posta ya da telefon; yalnızca kendi görselleri; saatte 10",
@@ -25,14 +25,31 @@
         {
             "key": "social",
             "path": "gonderiler",
-            "label": "Gönderiler",
-            "icon": "chat",
+            "label": "Sosyal",
+            "icon": "message",
             "section": "content",
             "can": "km_moderate_social",
             "guide": "Kişilerin sitedeki Akış sayfasında paylaştıkları; uygunsuz gönderiyi kaldırın (geri alınabilir).",
             "hint": "Akış'taki gönderiler: kaldır, geri al.",
             "script": "panel/social.js",
             "template": "panel/social.html"
+        }
+    ],
+    "app": [
+        {
+            "key": "social-feed",
+            "path": {
+                "tr": "akis",
+                "en": "feed"
+            },
+            "label": {
+                "tr": "Akış",
+                "en": "Feed"
+            },
+            "icon": "message",
+            "order": 20,
+            "script": "app/akis.js",
+            "template": "app/akis.{lang}.html"
         }
     ],
     "site": {

@@ -1,7 +1,9 @@
 /**
  * İş yönetimi › Görevler (/panel/gorevler/:id?; modülün PHP'si php/TasksController, `km_use_tasks`): liste (kmGrid) ve
  * pano (sütunlar durumlar; kart sürüklenir ya da menüden taşınır), görev çekmecesi (form, durum, onay, yorumlar).
- * Kapsam: Bana atanan, Açtığım, Tümü (yönetici ise herkesinki). Kaynak; derlenmiş hali panel/tasks.js.
+ * Kapsam: Bana atanan, Açtığım, Tümü (yönetici ise herkesinki). Planlı iş (3.2, çatı 1.1): görev bir modülün işini
+ * taşır, teslim zamanında kendiliğinden çalışır; tekrarlayan görev bitince sıradaki açılır. Kaynak; derlenmiş hali
+ * panel/tasks.js.
  */
 import { http, toast, confirmAction, fmt, serverSource, replaceUrl, href, hasRoute, navigate } from 'kodmob';
 
@@ -32,6 +34,43 @@ export const PRIORITY = {
     urgent: { label: 'Acil', tone: 'danger' },
 };
 
+/** Planlı işin sonucu (Planner: planned, running, done, failed). */
+export const RUN = {
+    planned: { label: 'Planlı', tone: 'primary' },
+    running: { label: 'Çalışıyor', tone: 'primary' },
+    done: { label: 'Yapıldı', tone: 'success' },
+    failed: { label: 'Olmadı', tone: 'danger' },
+};
+
+export const WEEKDAYS = [
+    { value: 1, label: 'Pzt' }, { value: 2, label: 'Sal' }, { value: 3, label: 'Çar' }, { value: 4, label: 'Per' },
+    { value: 5, label: 'Cum' }, { value: 6, label: 'Cmt' }, { value: 7, label: 'Paz' },
+];
+
+/** Sunucunun tekrar değeri ('' | daily | every:N | weekly:1,3) ↔ formun alanları. */
+export function parseRepeat(value) {
+    const v = String(value || '');
+    if (v.startsWith('every:')) return { kind: 'every', every: Number(v.slice(6)) || 2, days: [] };
+    if (v.startsWith('weekly:')) return { kind: 'weekly', every: 2, days: v.slice(7).split(',').map(Number).filter(Boolean) };
+    return { kind: v === 'daily' ? 'daily' : '', every: 2, days: [] };
+}
+
+export function repeatValue({ kind, every, days }) {
+    if (kind === 'daily') return 'daily';
+    if (kind === 'every') return `every:${Math.min(90, Math.max(2, Number(every) || 2))}`;
+    if (kind === 'weekly' && days.length) return `weekly:${[...days].sort((a, b) => a - b).join(',')}`;
+    return '';
+}
+
+/** Tekrarın kısa adı: "Her gün", "3 günde bir", "Pzt, Çar". */
+export function repeatText(value) {
+    const r = parseRepeat(value);
+    if (r.kind === 'daily') return 'Her gün';
+    if (r.kind === 'every') return `${r.every} günde bir`;
+    if (r.kind === 'weekly') return WEEKDAYS.filter((d) => r.days.includes(d.value)).map((d) => d.label).join(', ');
+    return '';
+}
+
 /** Panoda sütun başına en çok bu kadar görev (sunucuda sayfalı; fazlası listede). */
 const BOARD_SIZE = 100;
 
@@ -61,20 +100,26 @@ export const formatPoint = (lat, lng) => `${Number(lat.toFixed(7))},${Number(lng
 
 const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0].toLocaleUpperCase('tr')).join('');
 
-const EMPTY = () => ({ id: 0, title: '', description: '', assignee_id: '', due_at: '', priority: 'normal', label: '', approval: false, approver_id: '', data: {} });
+const EMPTY = () => ({
+    id: 0, title: '', description: '', assignee_id: '', due_at: '', due_time: '', priority: 'normal', label: '', approval: false, approver_id: '', data: {},
+    action: '', action_params: {}, repeat: parseRepeat(''),
+});
 
 export function kmTasks(openId = null) {
     return {
         STATUS,
         PRIORITY,
+        RUN,
+        WEEKDAYS,
         dueText,
+        repeatText,
         initials,
         fmt,
         view: 'list',
         scope: 'mine',
         items: [],
         totals: {},
-        options: { statuses: [], priorities: [], labels: [], users: [], fields: {}, can: {}, me: 0 },
+        options: { statuses: [], priorities: [], labels: [], users: [], fields: {}, actions: [], can: {}, me: 0 },
         loading: true,
         grid: null,
         task: null,
@@ -164,6 +209,33 @@ export function kmTasks(openId = null) {
             return Object.entries(this.options.fields || {}).map(([key, f]) => ({ key, label: f.label || key, help: f.help || '', type: f.type || 'text' }));
         },
 
+        /** Formda seçili planlı iş (modülü kapandıysa yok). */
+        get action() {
+            return (this.options.actions || []).find((a) => a.key === this.form.action) || null;
+        },
+
+        /** Seçili işin varsayılan ayarları (seçim değişince). */
+        pickAction() {
+            const params = {};
+            for (const f of this.action?.fields || []) params[f.key] = f.type === 'checkbox' ? false : '';
+            this.form.action_params = { ...params, ...(this.task?.action?.key === this.form.action ? this.task.action.params : {}) };
+            if (this.form.action && !this.form.due_time) this.form.due_time = '09:00';
+        },
+
+        /** Planlı işin durumu: ne zaman çalışacak, son denemede ne oldu. */
+        get runText() {
+            const a = this.task?.action;
+            if (!a) return '';
+            if (a.status !== 'planned') return a.message;
+            const when = a.next_run_at ? `${dueText(a.next_run_at)} yapılacak` : '';
+            return a.attempts ? `${when}; ${a.attempts}. deneme olmadı: ${a.message}` : when;
+        },
+
+        toggleDay(day) {
+            const days = this.form.repeat.days;
+            this.form.repeat.days = days.includes(day) ? days.filter((d) => d !== day) : [...days, day];
+        },
+
         /** Harita araçları açık ve kişi kullanabiliyor (konum seçme, haritada gösterme). */
         get mapsOn() {
             return hasRoute?.('maps') && this.$store.session.can('km_use_maps');
@@ -210,7 +282,7 @@ export function kmTasks(openId = null) {
                     { key: 'assignee', label: 'Atanan', muted: true, card: 'meta', cell: (r) => r.assignee || 'Atanmadı', hideBelow: 'md' },
                     { key: 'due_at', label: 'Teslim', sortable: true, card: 'spec', chips: (r) => (r.due_at ? [{ label: dueText(r.due_at), tone: r.overdue ? 'danger' : 'neutral', title: r.overdue ? 'Gecikti' : '' }] : []) },
                     { key: 'priority', label: 'Öncelik', hideBelow: 'lg', chips: (r) => (r.priority !== 'normal' ? [PRIORITY[r.priority]] : []) },
-                    { key: 'status', label: 'Durum', card: 'badge', chips: (r) => [STATUS[r.status] || { label: r.status }] },
+                    { key: 'status', label: 'Durum', card: 'badge', chips: (r) => [STATUS[r.status] || { label: r.status }, ...(r.action ? [{ ...RUN[r.action.status], title: r.action.label }] : [])] },
                     // Projenin ek alanları (config/project.php task_fields): Görünüm'den açılır, CSV'ye girer.
                     ...this.fields.map((f) => ({ key: `f_${f.key}`, label: f.label, hidden: true, hideBelow: 'lg', muted: true, cell: (r) => r.data?.[f.key] || '', exportValue: (r) => r.data?.[f.key] || '' })),
                 ],
@@ -295,8 +367,9 @@ export function kmTasks(openId = null) {
                 this.task = task;
                 this.form = {
                     id: task.id, title: task.title, description: task.description, assignee_id: task.assignee_id ?? '',
-                    due_at: task.due_at ? String(task.due_at).slice(0, 10) : '', priority: task.priority, label: task.label,
-                    approval: task.approval, approver_id: task.approver_id ?? '', data: { ...(task.data || {}) },
+                    due_at: task.due_at ? String(task.due_at).slice(0, 10) : '', due_time: task.due_at ? String(task.due_at).slice(11, 16) : '',
+                    priority: task.priority, label: task.label, approval: task.approval, approver_id: task.approver_id ?? '', data: { ...(task.data || {}) },
+                    action: task.action?.key || '', action_params: { ...(task.action?.params || {}) }, repeat: parseRepeat(task.repeat),
                 };
                 this.errors = {};
                 this.picker = null;
@@ -325,8 +398,16 @@ export function kmTasks(openId = null) {
             this.busy = true;
             this.errors = {};
             this.picker = null;
-            const body = { ...this.form, assignee_id: this.form.assignee_id || null, approver_id: this.form.approver_id || null };
+            const { due_time: time, ...form } = this.form;
+            const body = {
+                ...form, assignee_id: form.assignee_id || null, approver_id: form.approver_id || null, repeat: repeatValue(form.repeat),
+                due_at: form.due_at && time ? `${form.due_at} ${time}` : form.due_at,
+            };
             delete body.id;
+            if (!body.action && !this.task?.action) {
+                delete body.action;
+                delete body.action_params;
+            }
             try {
                 const saved = this.form.id ? await api.update(this.form.id, body) : await api.create(body);
                 toast.success(this.form.id ? 'Görev kaydedildi.' : 'Görev açıldı.');

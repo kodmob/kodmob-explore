@@ -1,6 +1,6 @@
 /**
  * İş yönetimi › Takvim (/panel/takvim): açık ve biten görevlerin teslim tarihleri ay görünümünde (çatının kmCalendar'ı).
- * Göreve tıklayınca Görevler'de açılır; boş güne tıklayınca o güne yeni görev. Kaynak; derlenmiş hali panel/tasks-calendar.js.
+ * Göreve tıklayınca Görevler'de açılır; boş güne tıklayınca o güne yeni görev. Planlı işler de burada (çalışacağı gün). Kaynak; derlenmiş hali panel/tasks-calendar.js.
  */
 import { http, navigate, href } from 'kodmob';
 
@@ -13,7 +13,7 @@ export function kmTaskCalendar() {
                 id: t.id,
                 date: t.due_at,
                 title: t.title,
-                meta: t.assignee || 'Atanmadı',
+                meta: t.action ? `Planlı iş: ${t.action.label}` : t.assignee || 'Atanmadı',
                 tone: t.overdue ? 'danger' : TONE[t.status],
                 done: t.status === 'done',
             })),

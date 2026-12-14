@@ -2,11 +2,18 @@
 
 namespace Kodmob\Tasks\Tests;
 
+use App\Core\Hooks\ProvidesPlannedActions;
+use App\Core\Module;
 use App\Core\ModuleState;
+use App\Core\Planning\PlannedAction;
+use App\Core\Planning\PlannedActions;
+use App\Core\Planning\PlannedResult;
 use App\Core\Security\Roles;
 use App\Core\Storage\Attachments;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Kodmob\Tasks\Planner;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\TestCase;
 
@@ -27,6 +34,7 @@ class TasksTest extends TestCase
 
     protected function tearDown(): void
     {
+        Carbon::setTestNow();
         putenv('KODMOB_MODULES');
         unset($_ENV['KODMOB_MODULES'], $_SERVER['KODMOB_MODULES']);
         parent::tearDown();
@@ -199,5 +207,68 @@ class TasksTest extends TestCase
         $this->getJson('/v1/admin/tasks', $this->as('saha', 'saha'))->assertOk();
         $pages = collect($this->getJson('/v1/extensions')->json('pages'))->where('tool', 'tasks')->where('surface', 'app');
         $this->assertNotEmpty($pages->all());
+    }
+
+    public function test_planned_action_runs_retries_and_repeats(): void
+    {
+        if (! class_exists(PlannedActions::class)) {
+            $this->markTestSkipped('Planlı işler çatı 1.1 ister.');
+        }
+        config(['project.modules' => [PlannerDemoModule::class]]);
+        $h = $this->admin();
+        $this->assertContains('demo.say', array_column($this->getJson('/v1/admin/tasks/options', $h)->json('actions'), 'key'));
+
+        // Tarihsiz planlı iş ve zorunlu alanı boş iş olmaz.
+        Carbon::setTestNow('2026-12-15 08:00:00');
+        $this->postJson('/v1/admin/tasks', ['title' => 'Selam', 'action' => 'demo.say', 'action_params' => ['to' => 'ekip']], $h)->assertStatus(422);
+        $this->postJson('/v1/admin/tasks', ['title' => 'Selam', 'action' => 'demo.say', 'due_at' => '2026-12-15 09:00'], $h)->assertStatus(422);
+
+        $form = ['title' => 'Günaydın', 'action' => 'demo.say', 'action_params' => ['to' => 'ekip'], 'due_at' => '2026-12-15 09:00'];
+        $task = $this->postJson('/v1/admin/tasks', $form + ['repeat' => 'daily'], $h)->assertCreated()->json();
+        $this->assertSame(['demo.say', 'planned', 'daily'], [$task['action']['key'], $task['action']['status'], $task['repeat']]);
+        $this->assertSame(0, Planner::runDue(), 'Vakti gelmeden çalışmaz.');
+
+        Carbon::setTestNow('2026-12-15 09:00:30');
+        $this->assertSame(1, Planner::runDue());
+        $done = $this->getJson('/v1/admin/tasks/'.$task['id'], $h)->json();
+        $this->assertSame(['done', 'done', 'Merhaba ekip', ''], [$done['status'], $done['action']['status'], $done['action']['message'], $done['repeat']]);
+        $this->assertDatabaseHas('task_comments', ['task_id' => $task['id'], 'user_id' => null, 'body' => 'Planlı iş yapıldı: Merhaba ekip']);
+        $next = DB::table('tasks')->where('title', 'Günaydın')->where('id', '>', $task['id'])->first();
+        $this->assertSame(['2026-12-16 09:00:00', 'planned', 'daily', 'todo'], [(string) $next->due_at, $next->run_status, $next->recurrence, $next->status]);
+
+        // Aynı formu yeniden kaydetmek işi yeniden çalıştırmaz; zamanı değişince yeniden planlanır.
+        $this->putJson('/v1/admin/tasks/'.$task['id'], $form, $h)->assertOk()->assertJsonPath('action.status', 'done');
+        $this->putJson('/v1/admin/tasks/'.$task['id'], ['due_at' => '2026-12-15 10:00'] + $form, $h)->assertOk()
+            ->assertJsonPath('action.status', 'planned')->assertJsonPath('status', 'todo');
+        DB::table('tasks')->where('id', $task['id'])->delete();
+
+        // Olmayan iş iki kez yeniden denenir, üçüncüde görev "olmadı" kalır ve açana bildirim gider.
+        $flaky = $this->postJson('/v1/admin/tasks', ['title' => 'Bozuk', 'action' => 'demo.fail', 'due_at' => '2026-12-15 09:00'], $h)->assertCreated()->json('id');
+        foreach (['2026-12-15 09:01:00', '2026-12-15 09:07:00', '2026-12-15 09:18:00'] as $at) {
+            Carbon::setTestNow($at);
+            Planner::runDue();
+        }
+        $failed = $this->getJson('/v1/admin/tasks/'.$flaky, $h)->json();
+        $this->assertSame(['todo', 'failed', 3, 'Bağlantı yok'], [$failed['status'], $failed['action']['status'], $failed['action']['attempts'], $failed['action']['message']]);
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->userId('yonetici'), 'type' => 'task.failed']);
+
+        // Planlı işi olmayan tekrarlayan görev elle bitince sıradaki açılır (hafta içi günleri: Salı → Çarşamba), bir kez.
+        $weekly = $this->postJson('/v1/admin/tasks', ['title' => 'Haftalık rapor', 'due_at' => '2026-12-15 17:00', 'repeat' => 'weekly:3,2'], $h)->json('id');
+        $this->postJson('/v1/admin/tasks/'.$weekly.'/status', ['status' => 'done'], $h)->assertOk();
+        $this->postJson('/v1/admin/tasks/'.$weekly.'/status', ['status' => 'doing'], $h)->assertOk();
+        $this->postJson('/v1/admin/tasks/'.$weekly.'/status', ['status' => 'done'], $h)->assertOk();
+        $this->assertSame(['2026-12-16 17:00:00'], DB::table('tasks')->where('title', 'Haftalık rapor')->where('id', '>', $weekly)->pluck('due_at')->map('strval')->all());
+    }
+}
+
+class PlannerDemoModule extends Module implements ProvidesPlannedActions
+{
+    public function plannedActions(): array
+    {
+        return [
+            new PlannedAction('demo.say', 'Selam ver', static fn (array $p) => PlannedResult::done('Merhaba '.$p['to']),
+                fields: [['key' => 'to', 'label' => 'Kime', 'required' => true]]),
+            new PlannedAction('demo.fail', 'Bozuk iş', static fn () => PlannedResult::failed('Bağlantı yok')),
+        ];
     }
 }

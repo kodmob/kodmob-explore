@@ -361,16 +361,16 @@
     {
       "key": "social",
       "label": "Sosyal",
-      "description": "Kişiler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Yönetimde İçerik › Gönderiler. Engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti.",
+      "description": "Kişiler Akış'ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Yönetimde İçerik › Sosyal, app'te Akış kısayolu. Engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "kodmob": ">=1.0 <2",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/social",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/social-3.2.1.zip",
-      "sha256": "050d2841df7a0bb0afc5987a4cce749e9027f5b45899605f0eb48112c6a431b6",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/social-3.3.0.zip",
+      "sha256": "51b0901669a5c130f4762d8282dfb0dfaa0d064c3818ff45160801cb5e7bfd41",
       "verified": false
     },
     {
@@ -393,16 +393,16 @@
     {
       "key": "tasks",
       "label": "Görevler",
-      "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, Genel bakış kartları.",
+      "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; tekrarlayan görevler ve modüllerin planlı işleri (zamanı gelince kendiliğinden yapılır); liste, pano ve takvim görünümleri, Genel bakış kartları.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "3.1.1",
+      "version": "3.2.0",
       "kodmob": ">=1.0 <2",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/tasks",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-3.1.1.zip",
-      "sha256": "7d1dad46cda79cd28cfae2c72fb06898b751c89511a48ef02a9b660c05a3fd29",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-3.2.0.zip",
+      "sha256": "7220e73ee125c62f7c729884e959d14fa3e05b3c515252cab270c96437debe9a",
       "verified": false
     }
   ]

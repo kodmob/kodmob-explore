@@ -1,8 +1,8 @@
 {
     "key": "tasks",
     "label": "Görevler",
-    "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, Genel bakış kartları.",
-    "version": "3.1.1",
+    "description": "Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; tekrarlayan görevler ve modüllerin planlı işleri (zamanı gelince kendiliğinden yapılır); liste, pano ve takvim görünümleri, Genel bakış kartları.",
+    "version": "3.2.0",
     "kodmob": ">=1.0 <2",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",
@@ -35,7 +35,7 @@
             "section": "work",
             "can": "km_use_tasks",
             "surface": "app",
-            "guide": "Görevlerin teslim tarihleri ay görünümünde; güne tıklayınca o güne görev açılır.",
+            "guide": "Görevlerin teslim tarihleri ve planlı işlerin çalışacağı günler ay görünümünde; güne tıklayınca o güne görev açılır.",
             "hint": "Teslim tarihleri ay görünümünde.",
             "script": "panel/tasks-calendar.js",
             "template": "panel/tasks-calendar.html"

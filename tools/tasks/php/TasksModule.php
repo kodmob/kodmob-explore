@@ -12,10 +12,12 @@ use App\Core\Hooks\ProvidesCapabilities;
 use App\Core\Hooks\ProvidesEvents;
 use App\Core\Hooks\ProvidesSearch;
 use App\Core\Hooks\ProvidesWidgets;
+use App\Core\Hooks\Schedules;
 use App\Core\Module;
 use App\Core\Storage\Attachments;
 use App\Core\Support\Clock;
 use App\Modules\Auth\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -23,8 +25,11 @@ use Illuminate\Support\Facades\Auth;
  * Panelde İş yönetimi › Görevler (liste + pano), Takvim, Onaylar; Genel bakış kartları (aktif görevler, görevlerim,
  * yaklaşan teslimler, onaylar, ilerleme) ve menü rozetleri. Projenin ek alanları `config/project.php` `task_fields`
  * (ör. ['parcel' => ['label' => 'Ada / parsel']]); değerleri görevin `data`'sında. Önerilen etiketler `task_labels`.
+ *
+ * Planlı işler (3.2, çatı 1.1): görev bir modülün planlanabilir işini taşır, vakti gelince dakikalık zamanlanmış görev
+ * çalıştırır (Planner); tekrarlayan görev bitince sıradaki açılır.
  */
-final class TasksModule extends Module implements Boots, ProvidesBackup, ProvidesBadges, ProvidesCapabilities, ProvidesEvents, ProvidesSearch, ProvidesWidgets
+final class TasksModule extends Module implements Boots, ProvidesBackup, ProvidesBadges, ProvidesCapabilities, ProvidesEvents, ProvidesSearch, ProvidesWidgets, Schedules
 {
     /** Kendi görevleri: görür, açar, durumunu değiştirir, yorum yazar. */
     public const USE = 'km_use_tasks';
@@ -72,6 +77,11 @@ final class TasksModule extends Module implements Boots, ProvidesBackup, Provide
             'tasks.commented' => ['Göreve yorum yazıldı', 'neutral', $title],
             'tasks.deleted' => ['Görev silindi', 'warning', $title],
         ];
+    }
+
+    public function schedule(Schedule $schedule): void
+    {
+        $schedule->call(static fn () => Planner::runDue())->name('tasks:planned')->everyMinute()->withoutOverlapping(10);
     }
 
     public function search(): array

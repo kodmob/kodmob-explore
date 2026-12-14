@@ -43,6 +43,8 @@
                 <span class="mt-2 flex flex-wrap items-center gap-1.5">
                   <span class="badge badge-neutral" x-show="t.label" x-text="t.label"></span>
                   <span class="badge" :class="'badge-' + PRIORITY[t.priority].tone" x-show="t.priority === 'high' || t.priority === 'urgent'" x-text="PRIORITY[t.priority].label"></span>
+                  <span class="badge" :class="'badge-' + (RUN[t.action?.status]?.tone || 'neutral')" x-show="t.action" :title="t.action?.label" x-text="RUN[t.action?.status]?.label"></span>
+                  <span class="badge badge-neutral" x-show="t.repeat" :title="'Tekrar: ' + repeatText(t.repeat)"><svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-refresh"/></svg><span x-text="repeatText(t.repeat)"></span></span>
                 </span>
               </button>
               <footer class="mt-3 flex items-center gap-2 text-xs text-muted">
@@ -97,6 +99,14 @@
               <textarea id="task-desc" class="input" rows="4" x-model="form.description"></textarea>
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
+              <div class="field sm:col-span-2">
+                <label class="field-label" for="task-due" x-text="form.action ? 'Çalışacağı gün ve saat' : 'Teslim tarihi'">Teslim tarihi</label>
+                <div class="flex gap-2">
+                  <input id="task-due" type="date" class="input w-40" x-model="form.due_at" :aria-invalid="!!errors.due_at" data-testid="task-due">
+                  <input type="time" class="input w-36" x-model="form.due_time" aria-label="Saat" :disabled="!form.due_at" data-testid="task-time">
+                </div>
+                <p class="field-error" x-show="errors.due_at" x-text="errors.due_at"></p>
+              </div>
               <div class="field">
                 <label class="field-label" for="task-assignee">Atanan</label>
                 <select id="task-assignee" class="input" x-model="form.assignee_id" :aria-invalid="!!errors.assignee_id" :disabled="!options.can.manage && !!form.id">
@@ -104,11 +114,6 @@
                   <template x-for="u in options.users" :key="u.value"><option :value="u.value" x-text="u.label" :selected="String(form.assignee_id) === String(u.value)"></option></template>
                 </select>
                 <p class="field-error" x-show="errors.assignee_id" x-text="errors.assignee_id"></p>
-              </div>
-              <div class="field">
-                <label class="field-label" for="task-due">Teslim tarihi</label>
-                <input id="task-due" type="date" class="input" x-model="form.due_at" :aria-invalid="!!errors.due_at">
-                <p class="field-error" x-show="errors.due_at" x-text="errors.due_at"></p>
               </div>
               <div class="field">
                 <label class="field-label" for="task-priority">Öncelik</label>
@@ -121,6 +126,28 @@
                 <input id="task-label" class="input" x-model="form.label" maxlength="40" list="task-labels" placeholder="İçerik, Tasarım…">
                 <datalist id="task-labels"><template x-for="l in options.labels" :key="l"><option :value="l"></option></template></datalist>
               </div>
+              
+              <div class="field">
+                <label class="field-label" for="task-repeat">Tekrar</label>
+                <select id="task-repeat" class="input" x-model="form.repeat.kind" data-testid="task-repeat">
+                  <option value="">Tekrarlanmaz</option>
+                  <option value="daily">Her gün</option>
+                  <option value="every">Birkaç günde bir</option>
+                  <option value="weekly">Haftanın belli günleri</option>
+                </select>
+                <p class="field-error" x-show="errors.repeat" x-text="errors.repeat"></p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2" x-show="form.repeat.kind" x-cloak>
+              <template x-if="form.repeat.kind === 'every'">
+                <label class="flex items-center gap-2 text-sm text-ink-2"><input type="number" min="2" max="90" class="input w-20" x-model.number="form.repeat.every" aria-label="Kaç günde bir"> günde bir</label>
+              </template>
+              <div class="flex flex-wrap gap-1.5" x-show="form.repeat.kind === 'weekly'" role="group" aria-label="Günler">
+                <template x-for="d in WEEKDAYS" :key="d.value">
+                  <button type="button" class="btn btn-sm" :class="form.repeat.days.includes(d.value) ? 'btn-primary' : 'btn-secondary'" :aria-pressed="form.repeat.days.includes(d.value)" @click="toggleDay(d.value)" x-text="d.label"></button>
+                </template>
+              </div>
+              <p class="field-help">Görev bitince sıradakini aynı saatle açar.</p>
             </div>
             <template x-for="f in fields" :key="f.key">
               <div class="field">
@@ -148,6 +175,51 @@
                 </template>
               </div>
             </template>
+            
+            <template x-if="(options.actions || []).length || task.action">
+              <section class="flex flex-col gap-3 rounded-control border border-line p-3" aria-label="Planlı iş" data-testid="task-action">
+                <div class="field">
+                  <label class="field-label" for="task-action">Planlı iş</label>
+                  <select id="task-action" class="input" x-model="form.action" @change="pickAction()" :disabled="task.action?.status === 'running'" data-testid="task-action-select">
+                    <option value="">Yok: görevi biri yapar</option>
+                    <template x-for="a in options.actions" :key="a.key"><option :value="a.key" x-text="a.label + (a.available ? '' : ' (yalnızca bu bilgisayarda)')" :selected="form.action === a.key"></option></template>
+                  </select>
+                  <p class="field-help" x-text="action?.description || 'Seçilen iş görevin gün ve saatinde kendiliğinden yapılır; sonucu yorumlara yazılır.'"></p>
+                  <p class="field-error" x-show="errors.action" x-text="errors.action"></p>
+                  <p class="text-sm text-warning-ink" x-show="action && !action.available">Bu iş yalnızca bu bilgisayarda çalışan kurulumda (masaüstü uygulaması ya da localhost) yapılır.</p>
+                  <p class="text-sm text-danger" x-show="form.action && !action">Bu işin modülü kapalı: görev zamanı gelince "olmadı" olur.</p>
+                </div>
+                <template x-for="f in action?.fields || []" :key="f.key">
+                  <div>
+                    <template x-if="f.type === 'checkbox'">
+                      <label class="flex items-start gap-3 text-sm"><input type="checkbox" class="mt-0.5 h-4.5 w-4.5 shrink-0 accent-primary" x-model="form.action_params[f.key]"><span><span class="font-medium text-ink" x-text="f.label"></span><span class="block text-muted" x-show="f.help" x-text="f.help"></span></span></label>
+                    </template>
+                    <template x-if="f.type !== 'checkbox'">
+                      <div class="field">
+                        <label class="field-label" :for="'task-p-' + f.key"><span x-text="f.label"></span> <span class="req" x-show="f.required">*</span></label>
+                        <template x-if="f.type === 'textarea'"><textarea :id="'task-p-' + f.key" class="input" rows="3" x-model="form.action_params[f.key]"></textarea></template>
+                        <template x-if="f.type === 'select'">
+                          <select :id="'task-p-' + f.key" class="input" x-model="form.action_params[f.key]">
+                            <option value="">Seçin</option>
+                            <template x-for="o in f.options || []" :key="o.value"><option :value="o.value" x-text="o.label" :selected="String(form.action_params[f.key]) === String(o.value)"></option></template>
+                          </select>
+                        </template>
+                        <template x-if="['text', 'number', 'date'].includes(f.type)"><input :id="'task-p-' + f.key" class="input" :type="f.type" x-model="form.action_params[f.key]" :data-testid="'task-p-' + f.key"></template>
+                        <p class="field-help" x-show="f.help" x-text="f.help"></p>
+                        <p class="field-error" x-show="errors['action_params.' + f.key]" x-text="errors['action_params.' + f.key]"></p>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="task.action">
+                  <p class="flex flex-wrap items-center gap-2 text-sm" data-testid="task-run">
+                    <span class="badge" :class="'badge-' + (RUN[task.action.status]?.tone || 'neutral')" x-text="RUN[task.action.status]?.label"></span>
+                    <span class="text-ink-2" x-text="runText"></span>
+                  </p>
+                </template>
+              </section>
+            </template>
+
             <label class="flex items-start gap-3 text-sm">
               <input type="checkbox" class="mt-0.5 h-4.5 w-4.5 shrink-0 accent-primary" x-model="form.approval">
               <span><span class="font-medium text-ink">Bitince onay iste</span><span class="block text-muted">Tamamlanınca Onaylar'a düşer; onaylanınca biter.</span></span>

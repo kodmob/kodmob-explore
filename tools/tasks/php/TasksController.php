@@ -64,6 +64,8 @@ final class TasksController extends Controller
             'users' => User::query()->where('status', User::ACTIVE)->orderBy('display_name')->get(['id', 'display_name', 'username'])
                 ->map(fn ($u) => ['value' => (int) $u->id, 'label' => $u->display_name ?: $u->username])->all(),
             'fields' => (object) config('project.task_fields', []),
+            // Planlanabilir işler (çatı 1.1; modülü açık ve yetkisi olanlar): görev formunun "Planlı iş" seçicisi.
+            'actions' => Planner::options($request->user()),
             'can' => ['manage' => $tasks->manages(), 'approve' => $tasks->approves()],
             'me' => (int) $request->user()->id,
         ];
