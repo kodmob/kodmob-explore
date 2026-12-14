@@ -70,7 +70,7 @@ export function validate(dir, data) {
             if (!['monthly', 'yearly', 'once'].includes(String(c.period || '').toLowerCase())) errors.push('commercial.period: monthly, yearly ya da once olmalı');
             if (typeof c.purchase_url !== 'string' || !c.purchase_url.trim().startsWith('https://')) errors.push('commercial.purchase_url: https:// ile başlamalı');
             const licensed = c.server !== undefined || c.product !== undefined;
-            if (licensed && (typeof c.server !== 'string' || !c.server.trim().startsWith('https://'))) errors.push('commercial.server: lisans sunucusunun https adresi, ör. "https://lisans.kodmob.com/api"');
+            if (licensed && (typeof c.server !== 'string' || !c.server.trim().startsWith('https://'))) errors.push('commercial.server: lisans sunucusunun https adresi, ör. "https://desk.kodmob.com/api"');
             if (licensed && (typeof c.product !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(c.product))) errors.push('commercial.product: lisans sunucusundaki ürün kodu, ör. "license-lock"');
             if (licensed && data.shell !== true) errors.push('shell: lisanslı ücretli paketin depoda yalnızca vitrini durur ("shell": true; kod lisans sunucusundan iner)');
         }

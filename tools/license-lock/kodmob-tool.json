@@ -2,7 +2,7 @@
     "key": "license-lock",
     "label": "Lisans kilidi",
     "description": "Kodmob ile yaptığınız ürünü lisansla satın: KML1 anahtarı (Ed25519, çevrim dışı doğrulama), deneme süresi, aylık kira ve internetsiz kira dosyası, kullanıcı / proje / araç sınırları. Lisans biterse kayıtlar silinmez: panel salt okunur olur. Modül başına ayrı lisans da verilebilir.",
-    "version": "3.2.0",
+    "version": "3.2.1",
     "kodmob": ">=1.0 <2",
     "author": "Kodmob",
     "license": "Ticari",
@@ -20,7 +20,7 @@
         },
         "period": "once",
         "purchase_url": "https://kodmob.com/kesfet/license-lock/",
-        "server": "https://lisans.kodmob.com/api",
+        "server": "https://desk.kodmob.com/api",
         "product": "license-lock"
     },
     "shell": true
