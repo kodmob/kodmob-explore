@@ -1,752 +1,402 @@
 <!DOCTYPE html>
+<!--
+  Keşfet sayfası (kodmob.github.io/kodmob-explore). Elle yazılır; veri data.json'da (scripts/build-site.mjs üretir),
+  davranış kesfet.js'te (Alpine.js), stil kesfet.css'te (Tailwind CSS: styles/kesfet.css, `npm run site`).
+-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kodmob Keşfet: modüller ve sayfa blokları</title>
-<meta name="description" content="Kodmob'un Araç Pazarı › Keşfet kataloğu: 23 modül (araç paketi), 26 sayfa bloğu. Kurulum, fiyat, uyumlu sürüm.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M12 10l-5 6 5 6M20 10l5 6-5 6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-<style>
-:root { color-scheme: light dark; --bg: #fff; --soft: #f6f7f9; --line: #e3e6eb; --text: #1b1f24; --muted: #5d6673; --brand: #2e63f5; --brand-soft: rgb(46 99 245 / .1); --ok: #13804a; --paid: #a35a00; }
-@media (prefers-color-scheme: dark) { :root { --bg: #15171b; --soft: #1d2025; --line: #2c3037; --text: #e6e8eb; --muted: #9aa3ae; --brand: #6f95ff; --brand-soft: rgb(111 149 255 / .14); --ok: #4cc287; --paid: #f0a54a; } }
-* { box-sizing: border-box; }
-html { scroll-padding-top: 76px; }
-body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
-a { color: var(--brand); text-decoration: none; } a:hover { text-decoration: underline; }
-code { font: 13px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
-.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); }
-.logo svg { width: 28px; height: 28px; }
-.top nav { display: flex; gap: 14px; margin-left: auto; font-size: 14px; flex-wrap: wrap; }
-.top nav a { color: var(--muted); } .top nav a:hover { color: var(--text); }
-.hero { padding: 44px 0 20px; }
-.hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; }
-.hero p { margin: 0 0 8px; max-width: 760px; color: var(--muted); font-size: 16px; }
-.hero .en { font-size: 14px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 24px 0 8px; }
-.tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
-.tile b { display: block; font-size: 26px; } .tile span { color: var(--muted); font-size: 13px; }
-.bar { position: sticky; top: 60px; z-index: 4; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
-.bar .wrap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.bar input { flex: 1 1 260px; padding: 10px 14px; font: inherit; color: var(--text); background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
-.bar input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
-.bar nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.bar nav a { padding: 7px 12px; border-radius: 999px; font-size: 14px; color: var(--text); background: var(--soft); border: 1px solid var(--line); }
-.bar nav a:hover { text-decoration: none; border-color: var(--brand); }
-section { padding: 30px 0 10px; }
-section > .wrap > h2 { margin: 0 0 6px; font-size: 24px; }
-.lead { margin: 0 0 18px; color: var(--muted); max-width: 820px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
-.card { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); }
-.card:target { outline: 2px solid var(--brand); }
-.card header { display: flex; gap: 12px; align-items: center; }
-.card h3 { margin: 0; font-size: 17px; }
-.mono { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; font-weight: 700; color: #fff; background: hsl(var(--h) 62% 48%); }
-.meta { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--brand); background: var(--brand-soft); }
-.badge.soft { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
-.badge.free, .badge.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
-.badge.paid { color: var(--paid); background: color-mix(in srgb, var(--paid) 16%, transparent); }
-.desc { margin: 0; }
-.adds { margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--muted); }
-.adds li { padding: 3px 0; border-top: 1px dashed var(--line); } .adds b { color: var(--text); font-weight: 600; margin-right: 4px; }
-.req { margin: 0; font-size: 13.5px; color: var(--muted); }
-.card footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
-.cmd { padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
-.links { color: var(--muted); }
-h3.group { margin: 22px 0 10px; font-size: 16px; } h3.group span { color: var(--muted); font-weight: 500; }
-.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--soft); }
-tr:last-child td { border-bottom: 0; }
-td.name { font-weight: 600; white-space: nowrap; } td.name small { display: block; font-weight: 400; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
-details { margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; background: var(--soft); }
-details summary { cursor: pointer; font-weight: 600; }
-.empty { display: none; padding: 18px; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
-.foot { margin-top: 40px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
-[hidden] { display: none !important; }
-@media (max-width: 640px) {
-  .logo { white-space: nowrap; }
-  .top nav { flex-wrap: nowrap; gap: 12px; font-size: 13px; white-space: nowrap; }
-  .top nav .opt { display: none; }
-  .bar { position: static; }
-  html { scroll-padding-top: 70px; }
-  .grid { grid-template-columns: 1fr; }
-  td.name { white-space: normal; }
-}
-</style>
+<meta name="description" content="Kodmob projesine eklenecek modüller (araç paketleri) ve sayfa blokları. Yönetim panelinde Araç Pazarı › Keşfet'ten kurulur.">
+<meta property="og:title" content="Kodmob Keşfet: modüller ve sayfa blokları">
+<meta property="og:description" content="Rezervasyondan mesajlaşmaya, Kodmob projesine eklenecek modüller ve sayfa blokları.">
+<meta name="theme-color" content="#F7F9FD">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/GoogleSansFlex-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kesfet.css">
+<script defer src="kesfet.js"></script>
+<script defer src="alpine.min.js"></script>
 </head>
-<body>
-<div class="top"><div class="wrap">
-  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M12 10l-5 6 5 6M20 10l5 6-5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Kodmob Keşfet</a>
-  <nav><a href="https://kodmob.github.io/kodmob/">Belgeler</a><a class="opt" href="https://kodmob.github.io/kodmob/arac-paketi">Paket yazmak</a><a href="https://github.com/kodmob/kodmob-explore">GitHub</a></nav>
-</div></div>
+<body class="min-h-screen bg-page font-sans text-ink antialiased" x-data="kesfet">
 
-<div class="hero"><div class="wrap">
-  <h1>Modüller ve sayfa blokları</h1>
-  <p>Kodmob panelindeki <b>Araç Pazarı › Keşfet</b>'in kataloğu. Modüller (araç paketleri) projeye panelden ya da geliştirme bilgisayarında <code>php artisan kodmob:add &lt;anahtar&gt;</code> ile kurulur; getirdikleri sayfa blokları Sayfa düzenleyicide görünür. Çatıyla gelen modüller ve bloklar her kurulumda hazırdır.</p>
-  <p class="en"><b>In English:</b> the catalog behind <i>Tools › Discover</i> in the Kodmob panel: optional modules (tool packages) and the page blocks they add, plus the modules and blocks every installation ships with.</p>
-  <div class="tiles">
-    <div class="tile"><b>23</b><span>modül Keşfet'te (Kodmob 1.x)</span></div>
-    <div class="tile"><b>10</b><span>sayfa bloğu paketlerle gelir</span></div>
-    <div class="tile"><b>21</b><span>modül çatıyla gelir</span></div>
-    <div class="tile"><b>16</b><span>sayfa bloğu çatıyla gelir</span></div>
+<a href="#katalog" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:shadow-pop">Kataloğa geç</a>
+
+<header class="sticky top-0 z-30 border-b border-line/80 bg-page/85 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-[76rem] items-center gap-6 px-5 sm:px-8">
+    <a href="./" class="flex items-center gap-2.5 rounded-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+      <img src="favicon.svg" alt="" width="32" height="32" class="size-8">
+      <span class="text-[17px] font-semibold tracking-[-0.01em]">Kodmob Keşfet</span>
+    </a>
+    <nav class="ml-auto flex items-center gap-1 text-[14.5px] font-medium text-ink-2" aria-label="Bağlantılar">
+      <a href="https://kodmob.github.io/kodmob/" class="rounded-control px-3 py-2 hover:bg-subtle hover:text-ink">Belgeler</a>
+      <a href="https://kodmob.github.io/kodmob/arac-paketi" class="hidden rounded-control px-3 py-2 hover:bg-subtle hover:text-ink sm:block">Paket yazmak</a>
+      <a href="https://github.com/kodmob/kodmob-explore" class="grid size-10 place-items-center rounded-control hover:bg-subtle hover:text-ink" aria-label="Keşfet'in GitHub deposu">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('github')"></svg>
+      </a>
+    </nav>
   </div>
-</div></div>
+</header>
 
-<div class="bar"><div class="wrap">
-  <input type="search" id="q" placeholder="Ara: mağaza, rezervasyon, giriş, blok…" aria-label="Modül ve blok ara" autocomplete="off">
-  <nav><a href="#moduller">Modüller</a><a href="#bloklar">Sayfa blokları</a><a href="#cati">Çatıyla gelenler</a></nav>
-</div></div>
-
-<section id="moduller"><div class="wrap">
-  <h2>Modüller</h2>
-  <p class="lead">Kodmob 1.0.0 ile uyumlu araç paketleri. Her kart paketin projeye ne eklediğini (içerik türü, yönetim, app ve site sayfaları, bloklar) ve kurulum komutunu gösterir. Panelde: Sistem › Araç Pazarı › Keşfet.</p>
-  <div class="grid">
-<article class="card" id="paket-apple-login" data-search="apple-login apple ile giriş giriş ve kayıt sayfasında &quot;apple ile devam et&quot; (sign in with apple); kişi hesabım › giriş yöntemleri&#39;nden apple hesabını bağlar ya da kaldırır. sistem ayarları › üyelik&#39;te services ıd, team ıd, key ıd ve özel anahtar girilince görünür (https gerekir). kodmob">
-  <header>
-    <span class="mono" style="--h:182">A</span>
-    <div><h3>Apple ile giriş</h3><p class="meta"><code>apple-login</code> · 1.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Giriş ve kayıt sayfasında &quot;Apple ile devam et&quot; (Sign in with Apple); kişi Hesabım › Giriş yöntemleri&#39;nden Apple hesabını bağlar ya da kaldırır. Sistem Ayarları › Üyelik&#39;te Services ID, Team ID, Key ID ve özel anahtar girilince görünür (https gerekir).</p>
-  
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add apple-login</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/apple-login">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/apple-login-1.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-collab" data-search="collab birlikte çalışma aynı ekranı açan personel birbirini görür: üst barda kim burada, düzenleyicide kimin hangi alanda olduğu. yalnızken sunucuya neredeyse istek gitmez; aralıklar sistem ayarları&#39;nda. kodmob">
-  <header>
-    <span class="mono" style="--h:21">B</span>
-    <div><h3>Birlikte çalışma</h3><p class="meta"><code>collab</code> · 3.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Aynı ekranı açan personel birbirini görür: üst barda kim burada, düzenleyicide kimin hangi alanda olduğu. Yalnızken sunucuya neredeyse istek gitmez; aralıklar Sistem Ayarları&#39;nda.</p>
-  
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add collab</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/collab">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/collab-3.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-newsletter" data-search="newsletter bülten e-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı. kodmob bülten bülten bülten aboneliği">
-  <header>
-    <span class="mono" style="--h:81">B</span>
-    <div><h3>Bülten</h3><p class="meta"><code>newsletter</code> · 3.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">E-posta bülteni: sitede abonelik bloğu (çift onaylı), aboneler, bülten yazma ve saatlik sınırla gönderim; her e-postada abonelikten çıkma bağlantısı.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Bülten</li><li><b>Site sayfası</b> Bülten</li><li><b>Sayfa bloğu</b> Bülten aboneliği</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add newsletter</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/newsletter">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/newsletter-3.1.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-domains" data-search="domains domain arama alan adı uygunluğu: anlık kontrol (en çok 100 ad) ve arka planda taramalar (kısa adlar, kalıp, jenerik kelime, liste); dns ön elemesi ve kayıt kuruluşunun rdap servisi, anahtarsız. jarvis açıksa araçları sohbete de eklenir. kodmob domain arama">
-  <header>
-    <span class="mono" style="--h:207">D</span>
-    <div><h3>Domain arama</h3><p class="meta"><code>domains</code> · 2.1.2 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Alan adı uygunluğu: anlık kontrol (en çok 100 ad) ve arka planda taramalar (kısa adlar, kalıp, jenerik kelime, liste); DNS ön elemesi ve kayıt kuruluşunun RDAP servisi, anahtarsız. Jarvis açıksa araçları sohbete de eklenir.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Domain arama</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add domains</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/domains">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/domains-2.1.2.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-safety" data-search="safety engelleme ve şikâyet kişi istemediği kişiyi engeller, uygunsuz içeriği ya da profili şikâyet eder; site yönetimi gelenler › şikâyetler&#39;den karar verir (gerek yok, içeriği kaldır, kişiyi kapat). mesajlar ve sosyal gibi araçlar engeli ve şikâyeti buradan kullanır. kodmob şikâyetler engellediklerim">
-  <header>
-    <span class="mono" style="--h:202">E</span>
-    <div><h3>Engelleme ve şikâyet</h3><p class="meta"><code>safety</code> · 1.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Kişi istemediği kişiyi engeller, uygunsuz içeriği ya da profili şikâyet eder; site yönetimi Gelenler › Şikâyetler&#39;den karar verir (gerek yok, içeriği kaldır, kişiyi kapat). Mesajlar ve Sosyal gibi araçlar engeli ve şikâyeti buradan kullanır.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Şikâyetler</li><li><b>App sayfası</b> Engellediklerim</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add safety</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/safety">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/safety-1.1.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-google-login" data-search="google-login google ile giriş giriş ve kayıt sayfasında &quot;google ile devam et&quot;; kişi hesabım › giriş yöntemleri&#39;nden google hesabını bağlar ya da kaldırır. sistem ayarları › üyelik&#39;te google istemci kimliği ve sırrı girilince görünür. kodmob">
-  <header>
-    <span class="mono" style="--h:229">G</span>
-    <div><h3>Google ile giriş</h3><p class="meta"><code>google-login</code> · 1.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Giriş ve kayıt sayfasında &quot;Google ile devam et&quot;; kişi Hesabım › Giriş yöntemleri&#39;nden Google hesabını bağlar ya da kaldırır. Sistem Ayarları › Üyelik&#39;te Google istemci kimliği ve sırrı girilince görünür.</p>
-  
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add google-login</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/google-login">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/google-login-1.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-tasks" data-search="tasks görevler ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, genel bakış kartları. kodmob görevler (app’te de),takvim (app’te de),onaylar (app’te de)">
-  <header>
-    <span class="mono" style="--h:190">G</span>
-    <div><h3>Görevler</h3><p class="meta"><code>tasks</code> · 3.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Ekibin işleri: görev atama, teslim tarihi, öncelik, etiket, yorum ve onay; liste, pano ve takvim görünümleri, Genel bakış kartları.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Görevler (app’te de), Takvim (app’te de), Onaylar (app’te de)</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add tasks</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/tasks">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/tasks-3.1.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-news" data-search="news haber kaynakları başka sitelerin haberlerini bloga çeker: rss / atom ya da rss&#39;i olmayan siteler için sayfadan okuma (seçicilerle). zamanlanmış çekim, kopya denetimi, kategori kara listesi, kapak görseli, kaynak bağlantısı; kaynak başına tam metin ya da özet. kodmob haber kaynakları">
-  <header>
-    <span class="mono" style="--h:355">H</span>
-    <div><h3>Haber kaynakları</h3><p class="meta"><code>news</code> · 3.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Başka sitelerin haberlerini bloga çeker: RSS / Atom ya da RSS&#39;i olmayan siteler için sayfadan okuma (seçicilerle). Zamanlanmış çekim, kopya denetimi, kategori kara listesi, kapak görseli, kaynak bağlantısı; kaynak başına tam metin ya da özet.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Haber kaynakları</li></ul>
-  <p class="req">Gerekir: <a href="#paket-blog">blog</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add news</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/news">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/news-3.1.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-maps" data-search="maps harita harita altlığı (harita, uydu) ve harita araçları: ölçüm dosyası aç (ncn, csv, kml, gpx, geojson), koordinat dönüştür (turef/ıtrf96 tm, utm, ed50), uzunluk ve alan ölç. kodmob harita araçları">
-  <header>
-    <span class="mono" style="--h:343">H</span>
-    <div><h3>Harita</h3><p class="meta"><code>maps</code> · 3.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Harita altlığı (harita, uydu) ve Harita araçları: ölçüm dosyası aç (NCN, CSV, KML, GPX, GeoJSON), koordinat dönüştür (TUREF/ITRF96 TM, UTM, ED50), uzunluk ve alan ölç.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Harita araçları</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add maps</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/maps">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/maps-3.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-orgs" data-search="orgs kurumlar kişiler kurumlara (oda, hastane, okul, ekip) sahip, yönetici ya da üye olarak bağlanır; davet e-postayla ya da telefonla. kişi app&#39;te kurumlarım&#39;dan katılır, kurumunu yönetir; site yönetimi gelenler › kurumlar&#39;dan bütün kurumları görür. araçlar kurumun kaydını kendi tablolarında tutar. kodmob kurumlar kurumlarım">
-  <header>
-    <span class="mono" style="--h:23">K</span>
-    <div><h3>Kurumlar</h3><p class="meta"><code>orgs</code> · 1.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Kişiler kurumlara (oda, hastane, okul, ekip) sahip, yönetici ya da üye olarak bağlanır; davet e-postayla ya da telefonla. Kişi app&#39;te Kurumlarım&#39;dan katılır, kurumunu yönetir; site yönetimi Gelenler › Kurumlar&#39;dan bütün kurumları görür. Araçlar kurumun kaydını kendi tablolarında tutar.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Kurumlar</li><li><b>App sayfası</b> Kurumlarım</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add orgs</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/orgs">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/orgs-1.1.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-license-lock" data-search="license-lock lisans kilidi kodmob ile yaptığınız ürünü lisansla satın: kml1 anahtarı (ed25519, çevrim dışı doğrulama), deneme süresi, aylık kira ve internetsiz kira dosyası, kullanıcı / proje / araç sınırları. lisans biterse kayıtlar silinmez: panel salt okunur olur. modül başına ayrı lisans da verilebilir. kodmob">
-  <header>
-    <span class="mono" style="--h:159">L</span>
-    <div><h3>Lisans kilidi</h3><p class="meta"><code>license-lock</code> · 3.2.0 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge paid" title="₺1.000 · $20 · €20, tek sefer">Ücretli</span></p>
-  <p class="desc">Kodmob ile yaptığınız ürünü lisansla satın: KML1 anahtarı (Ed25519, çevrim dışı doğrulama), deneme süresi, aylık kira ve internetsiz kira dosyası, kullanıcı / proje / araç sınırları. Lisans biterse kayıtlar silinmez: panel salt okunur olur. Modül başına ayrı lisans da verilebilir.</p>
-  
-  
-  <p class="req">Fiyat: ₺1.000 · $20 · €20, tek sefer</p>
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add license-lock --license=KML1…</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/license-lock">Kaynak</a> · <a href="https://kodmob.com/kesfet/license-lock/">Satın al</a> · Ticari</span>
-  </footer>
-</article>
-<article class="card" id="paket-commerce" data-search="commerce mağaza ürünler, sepet, ödeme adımı, siparişler ve kuponlar; havale ve kapıda ödeme. online ödeme (stripe, paytr) ve rezervasyon ona takılan paketler. kodmob ürünler siparişler (app’te de),kuponlar siparişlerim mağaza,sepet,ödeme,siparişiniz öne çıkan ürünler">
-  <header>
-    <span class="mono" style="--h:123">M</span>
-    <div><h3>Mağaza</h3><p class="meta"><code>commerce</code> · 2.2.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Ürünler, sepet, ödeme adımı, siparişler ve kuponlar; havale ve kapıda ödeme. Online ödeme (Stripe, PayTR) ve Rezervasyon ona takılan paketler.</p>
-  <ul class="adds"><li><b>İçerik türü</b> Ürünler</li><li><b>Yönetim sayfası</b> Siparişler (app’te de), Kuponlar</li><li><b>App sayfası</b> Siparişlerim</li><li><b>Site sayfası</b> Mağaza, Sepet, Ödeme, Siparişiniz</li><li><b>Sayfa bloğu</b> Öne çıkan ürünler</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add commerce</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/commerce">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/commerce-2.2.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-merhaba" data-search="merhaba merhaba (örnek araç) araç paketi örneği: panelde bir sayfa, yetkisi ve bir uç. kendi aracınızı yazarken başlangıç olarak bakın. kodmob">
-  <header>
-    <span class="mono" style="--h:330">M</span>
-    <div><h3>Merhaba (örnek araç)</h3><p class="meta"><code>merhaba</code> · 0.3.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Araç paketi örneği: panelde bir sayfa, yetkisi ve bir uç. Kendi aracınızı yazarken başlangıç olarak bakın.</p>
-  
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add merhaba</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/merhaba">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/merhaba-0.3.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-messages" data-search="messages mesajlar kişiler birbirine mesaj yazar: app&#39;te mesajlar; okundu, sohbeti silme. engelleme ve şikâyet paketi kuruluysa engel ve mesaj şikâyeti (yönetimde gelenler › şikâyetler). kodmob mesajlar">
-  <header>
-    <span class="mono" style="--h:196">M</span>
-    <div><h3>Mesajlar</h3><p class="meta"><code>messages</code> · 3.2.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Kişiler birbirine mesaj yazar: app&#39;te Mesajlar; okundu, sohbeti silme. Engelleme ve şikâyet paketi kuruluysa engel ve mesaj şikâyeti (yönetimde Gelenler › Şikâyetler).</p>
-  <ul class="adds"><li><b>App sayfası</b> Mesajlar</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add messages</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/messages">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/messages-3.2.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-netgsm" data-search="netgsm netgsm sms netgsm ile sms gönderimi (rest v2): abone numarası, apı şifresi, onaylı gönderici başlığı, iys filtresi. kodmob&#39;un sms aracına sağlayıcı olarak takılır; çatıdaki netgsm&#39;in yerine bu paketin sürümü kullanılır. kodmob">
-  <header>
-    <span class="mono" style="--h:204">N</span>
-    <div><h3>NetGSM SMS</h3><p class="meta"><code>netgsm</code> · 3.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">NetGSM ile SMS gönderimi (REST v2): abone numarası, API şifresi, onaylı gönderici başlığı, İYS filtresi. Kodmob&#39;un SMS aracına sağlayıcı olarak takılır; çatıdaki NetGSM&#39;in yerine bu paketin sürümü kullanılır.</p>
-  
-  <p class="req">Gerekir: <a href="#paket-sms">sms</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add netgsm</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/netgsm">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/netgsm-3.0.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-hotels" data-search="hotels oteller otel, pansiyon ve villa rezervasyonu: giriş – çıkış, oda sayısı, oda tipi × pansiyon fiyatları, oda tipi başına adet; rezervasyon&#39;un sepeti ve ödemesiyle. kodmob oteller oteller">
-  <header>
-    <span class="mono" style="--h:175">O</span>
-    <div><h3>Oteller</h3><p class="meta"><code>hotels</code> · 2.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Otel, pansiyon ve villa rezervasyonu: giriş – çıkış, oda sayısı, oda tipi × pansiyon fiyatları, oda tipi başına adet; Rezervasyon&#39;un sepeti ve ödemesiyle.</p>
-  <ul class="adds"><li><b>İçerik türü</b> Oteller</li><li><b>Site sayfası</b> Oteller</li></ul>
-  <p class="req">Gerekir: <a href="#paket-booking">Rezervasyon</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add hotels</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/hotels">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/hotels-2.0.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-paytr" data-search="paytr paytr kartla online ödeme (taksit isteğe bağlı): paytr&#39;nin güvenli ödeme sayfası ve hash denetimli bildirim. paytr sahibinin ticari markasıdır; kodmob onunla bağlantılı değildir. kodmob">
-  <header>
-    <span class="mono" style="--h:350">P</span>
-    <div><h3>PayTR</h3><p class="meta"><code>paytr</code> · 3.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Kartla online ödeme (taksit isteğe bağlı): PayTR&#39;nin güvenli ödeme sayfası ve hash denetimli bildirim. PayTR sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.</p>
-  
-  <p class="req">Gerekir: <a href="#paket-commerce">Mağaza</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add paytr</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/paytr">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/paytr-3.0.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-booking" data-search="booking rezervasyon tur ve etkinlik rezervasyonu: tarih, yetişkin / çocuk / bebek, günlük kapasite, grup / sezon / erken rezervasyon fiyatı; mağaza&#39;nın sepeti ve ödemesiyle. kodmob turlar rezervasyonlar (app’te de) turlar ve etkinlikler bilgiler,dahil olanlar,olanaklar,öne çıkan turlar,öne çıkanlar,program,sık sorulanlar">
-  <header>
-    <span class="mono" style="--h:265">R</span>
-    <div><h3>Rezervasyon</h3><p class="meta"><code>booking</code> · 2.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Tur ve etkinlik rezervasyonu: tarih, yetişkin / çocuk / bebek, günlük kapasite, grup / sezon / erken rezervasyon fiyatı; Mağaza&#39;nın sepeti ve ödemesiyle.</p>
-  <ul class="adds"><li><b>İçerik türü</b> Turlar</li><li><b>Yönetim sayfası</b> Rezervasyonlar (app’te de)</li><li><b>Site sayfası</b> Turlar ve etkinlikler</li><li><b>Sayfa bloğu</b> Bilgiler, Dahil olanlar, Olanaklar, Öne çıkan turlar, Öne çıkanlar, Program, Sık sorulanlar</li></ul>
-  <p class="req">Gerekir: <a href="#paket-commerce">Mağaza</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add booking</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/booking">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/booking-2.1.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-sms-login" data-search="sms-login sms ile giriş giriş sayfasında &quot;telefonla gir&quot;: numaraya gelen 6 haneli kodla giriş; kayıt açıksa telefonla hesap açılır (ad ve onay; e-posta ve şifre sonra hesabım&#39;dan). sms aracına ve ayarlı bir sağlayıcıya bağlı. kodmob">
-  <header>
-    <span class="mono" style="--h:261">S</span>
-    <div><h3>SMS ile giriş</h3><p class="meta"><code>sms-login</code> · 1.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Giriş sayfasında &quot;Telefonla gir&quot;: numaraya gelen 6 haneli kodla giriş; kayıt açıksa telefonla hesap açılır (ad ve onay; e-posta ve şifre sonra Hesabım&#39;dan). SMS aracına ve ayarlı bir sağlayıcıya bağlı.</p>
-  
-  <p class="req">Gerekir: <a href="#paket-sms">sms</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add sms-login</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/sms-login">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/sms-login-1.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-social" data-search="social sosyal kişiler akış&#39;ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. yönetimde içerik › gönderiler. engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti. kodmob gönderiler akış">
-  <header>
-    <span class="mono" style="--h:5">S</span>
-    <div><h3>Sosyal</h3><p class="meta"><code>social</code> · 3.2.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Kişiler Akış&#39;ta paylaşır (metin + görsel), beğenir, yorum yapar; takip yok. Yönetimde İçerik › Gönderiler. Engelleme ve şikâyet paketi kuruluysa engel ve gönderi / yorum şikâyeti.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Gönderiler</li><li><b>Site sayfası</b> Akış</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add social</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/social">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/social-3.2.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-stripe" data-search="stripe stripe kartla online ödeme: stripe&#39;ın ödeme sayfası ve imzalı bildirim. stripe sahibinin ticari markasıdır; kodmob onunla bağlantılı değildir. kodmob">
-  <header>
-    <span class="mono" style="--h:93">S</span>
-    <div><h3>Stripe</h3><p class="meta"><code>stripe</code> · 3.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Kartla online ödeme: Stripe&#39;ın ödeme sayfası ve imzalı bildirim. Stripe sahibinin ticari markasıdır; Kodmob onunla bağlantılı değildir.</p>
-  
-  <p class="req">Gerekir: <a href="#paket-commerce">Mağaza</a></p>
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add stripe</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/stripe">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/stripe-3.0.1.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-briefs" data-search="briefs talepler siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları. kodmob talepler (app’te de)">
-  <header>
-    <span class="mono" style="--h:65">T</span>
-    <div><h3>Talepler</h3><p class="meta"><code>briefs</code> · 3.1.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Siteden gelen talep ve iletişim formları, bildirim ve yanıt e-postaları.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Talepler (app’te de)</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add briefs</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/briefs">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/briefs-3.1.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-<article class="card" id="paket-estimate" data-search="estimate teklif hesaplayıcı sitede proje fiyatı hesaplayıcı: ziyaretçi proje türünü, tasarım düzeyini ve özellikleri seçer, yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. fiyatlar ve süreler panelden (try ve eur). kodmob teklif hesaplayıcı teklif hesapla teklif hesaplayıcı">
-  <header>
-    <span class="mono" style="--h:80">T</span>
-    <div><h3>Teklif hesaplayıcı</h3><p class="meta"><code>estimate</code> · 2.0.1 · Kodmob <code>&gt;=1.0 &lt;2</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Sitede proje fiyatı hesaplayıcı: ziyaretçi proje türünü, tasarım düzeyini ve özellikleri seçer, yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. Fiyatlar ve süreler panelden (TRY ve EUR).</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Teklif hesaplayıcı</li><li><b>Site sayfası</b> Teklif hesapla</li><li><b>Sayfa bloğu</b> Teklif hesaplayıcı</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add estimate</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/estimate">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/estimate-2.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
-  </div>
-  <p class="empty">Bu aramayla modül yok.</p>
-  <details data-group>
-    <summary>Eski çatı sürümleri için (2)</summary>
-    <p class="lead">Bu paketlerin Keşfet'teki sürümü Kodmob 1.0.0 ile uyumlu değil; 1.x projesinde kurulmaz.</p>
-    <div class="grid">
-<article class="card" id="paket-nobet" data-search="nobet nöbet eczacı odası nöbet sistemi: bölgeler, gruplar, eczaneler, özel günler; kurallarla adil nöbet döngüsü, takvim ve elle değiştirme; eczacıya hesabım&#39;da nöbetlerim (mazeret, takas), oda yöneticisine oda yönetimi. hakkı cengiz nöbet nöbetçi eczaneler">
-  <header>
-    <span class="mono" style="--h:56">N</span>
-    <div><h3>Nöbet</h3><p class="meta"><code>nobet</code> · 0.4.0 · Kodmob <code>&gt;=4.7 &lt;5</code></p></div>
-  </header>
-  <p class="badges"><span class="badge soft">Topluluk</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Eczacı odası nöbet sistemi: bölgeler, gruplar, eczaneler, özel günler; kurallarla adil nöbet döngüsü, takvim ve elle değiştirme; eczacıya Hesabım&#39;da Nöbetlerim (mazeret, takas), oda yöneticisine Oda yönetimi.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Nöbet</li><li><b>Site sayfası</b> Nöbetçi Eczaneler</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add nobet</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/nobet">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/nobet-0.4.0.zip">Zip</a> · MIT</span>
-  </footer>
-</article>
-<article class="card" id="paket-members" data-search="members site üyeliği ziyaretçi üye olur, e-postasını doğrular, girer; hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. google ile giriş isteğe bağlı. panelde gelenler › üyeler ve kurumlar. kodmob üyeler,şikâyetler,kurumlar hesabım">
-  <header>
-    <span class="mono" style="--h:297">S</span>
-    <div><h3>Site üyeliği</h3><p class="meta"><code>members</code> · 2.0.1 · Kodmob <code>&gt;=5.0 &lt;6</code></p></div>
-  </header>
-  <p class="badges"><span class="badge">Kodmob</span><span class="badge free">Ücretsiz</span></p>
-  <p class="desc">Ziyaretçi üye olur, e-postasını doğrular, girer; Hesabım üye panelidir (menü ve sayfalar araçlardan, yalnızca üyenin açabildikleri). Kurumlar (sahip, yönetici, üye; e-postayla davet) isteğe bağlı. Google ile giriş isteğe bağlı. Panelde Gelenler › Üyeler ve Kurumlar.</p>
-  <ul class="adds"><li><b>Yönetim sayfası</b> Üyeler, Şikâyetler, Kurumlar</li><li><b>Site sayfası</b> Hesabım</li></ul>
-  
-  
-  <footer>
-    <code class="cmd" title="Kurulum (geliştirme bilgisayarında)">php artisan kodmob:add members</code>
-    <span class="links"><a href="https://github.com/kodmob/kodmob-explore/tree/main/tools/members">Kaynak</a> · <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/members-2.0.1.zip">Zip</a> · AGPL-3.0-only</span>
-  </footer>
-</article>
+<!-- giriş: başlık, arama ve paketlerin ikonlarından bir raf -->
+<section class="mx-auto max-w-[76rem] px-5 pb-12 pt-14 sm:px-8 lg:pb-16 lg:pt-20">
+  <div class="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_408px]">
+    <div>
+      <h1 class="display max-w-[15ch] text-[clamp(2.4rem,5.4vw,4.25rem)] font-[640] leading-[1.02] text-ink">Projene ne eklemek istersin?</h1>
+      <p class="mt-6 max-w-[54ch] text-[17.5px] leading-[1.65] text-ink-2">Rezervasyondan mesajlaşmaya, Kodmob'un modülleri ve sayfa blokları. Yönetim panelinde <span class="whitespace-nowrap">Araç Pazarı › Keşfet</span>'ten tek tıkla kurulur.</p>
+      <label class="mt-9 flex h-14 max-w-xl items-center gap-3 rounded-[16px] border border-line-strong bg-surface pl-4 pr-2 shadow-card transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
+        <svg class="icon text-muted" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('search')"></svg>
+        <span class="sr-only">Katalogda ara</span>
+        <input type="search" x-model.debounce.150ms="q" @keydown.enter="$refs.results.scrollIntoView({ block: 'start' })" placeholder="Ara: ödeme, harita, giriş, blog…" autocomplete="off" spellcheck="false" class="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden">
+        <button type="button" x-show="q" x-cloak @click="q = ''" class="grid size-10 place-items-center rounded-control text-muted hover:bg-subtle hover:text-ink" aria-label="Aramayı temizle">
+          <svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('x')"></svg>
+        </button>
+      </label>
+      <p class="mt-4 text-[14px] text-muted" lang="en">Modules and page blocks for Kodmob, installed from Tool Market › Discover in the admin panel.</p>
     </div>
-  </details>
-</div></section>
 
-<section id="bloklar"><div class="wrap">
-  <h2>Sayfa blokları</h2>
-  <p class="lead">Sayfa düzenleyicide sayfaya eklenen bölümler. Paketin blokları paket kurulunca gelir; içerik türü isteyen blok, o türün kaydı yoksa görünmez.</p>
-<h3 class="group">Bölüm <span>1</span></h3>
-<div class="table"><table>
-<thead><tr><th>Blok</th><th>Ne yapar</th><th>Getiren</th><th>İçerik türü gerekir</th></tr></thead>
-<tbody>
-<tr data-search="newsletter bülten aboneliği e-posta bültenine abone olma kutusu: e-posta, onay kutusu, düğme. abone onay e-postasındaki bağlantıyla listeye girer. bülten bölüm">
-  <td class="name">Bülten aboneliği<small>newsletter</small></td>
-  <td>E-posta bültenine abone olma kutusu: e-posta, onay kutusu, düğme. Abone onay e-postasındaki bağlantıyla listeye girer.</td>
-  <td><a href="#paket-newsletter">Bülten</a></td>
-  <td>—</td>
-</tr>
-</tbody></table></div>
-<h3 class="group">Mağaza <span>2</span></h3>
-<div class="table"><table>
-<thead><tr><th>Blok</th><th>Ne yapar</th><th>Getiren</th><th>İçerik türü gerekir</th></tr></thead>
-<tbody>
-<tr data-search="tours öne çıkan turlar rezervasyondaki turlar kartlarla: görsel, süre ve başlayan fiyat. tur yoksa bölüm görünmez. rezervasyon mağaza">
-  <td class="name">Öne çıkan turlar<small>tours</small></td>
-  <td>Rezervasyondaki turlar kartlarla: görsel, süre ve başlayan fiyat. Tur yoksa bölüm görünmez.</td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td><code>tours</code></td>
-</tr>
-<tr data-search="products öne çıkan ürünler mağazadaki ürünler kartlarla: görsel, fiyat, indirimli fiyat. ürün yoksa bölüm görünmez. mağaza mağaza">
-  <td class="name">Öne çıkan ürünler<small>products</small></td>
-  <td>Mağazadaki ürünler kartlarla: görsel, fiyat, indirimli fiyat. Ürün yoksa bölüm görünmez.</td>
-  <td><a href="#paket-commerce">Mağaza</a></td>
-  <td><code>products</code></td>
-</tr>
-</tbody></table></div>
-<h3 class="group">Kayıt sayfası <span>7</span></h3>
-<div class="table"><table>
-<thead><tr><th>Blok</th><th>Ne yapar</th><th>Getiren</th><th>İçerik türü gerekir</th></tr></thead>
-<tbody>
-<tr data-search="entry-facts bilgiler kaydın kısa bilgileri: konum, giriş / çıkış saati, süre, rehberlik dilleri, buluşma noktası (doluysa). rezervasyon kayıt sayfası">
-  <td class="name">Bilgiler<small>entry-facts</small></td>
-  <td>Kaydın kısa bilgileri: konum, giriş / çıkış saati, süre, rehberlik dilleri, buluşma noktası (doluysa). <span class="badge soft">Kayıt sayfasında</span></td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td>—</td>
-</tr>
-<tr data-search="entry-includes dahil olanlar fiyata dahil olanlar ve olmayanlar, yan yana. rezervasyon kayıt sayfası">
-  <td class="name">Dahil olanlar<small>entry-includes</small></td>
-  <td>Fiyata dahil olanlar ve olmayanlar, yan yana. <span class="badge soft">Kayıt sayfasında</span></td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td>—</td>
-</tr>
-<tr data-search="entry-amenities olanaklar kaydın olanakları (otel: wi-fi, havuz, otopark…). rezervasyon kayıt sayfası">
-  <td class="name">Olanaklar<small>entry-amenities</small></td>
-  <td>Kaydın olanakları (otel: Wi-Fi, havuz, otopark…). <span class="badge soft">Kayıt sayfasında</span></td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td>—</td>
-</tr>
-<tr data-search="entry-highlights öne çıkanlar kaydın öne çıkan maddeleri (ikonlu liste). rezervasyon kayıt sayfası">
-  <td class="name">Öne çıkanlar<small>entry-highlights</small></td>
-  <td>Kaydın öne çıkan maddeleri (ikonlu liste). <span class="badge soft">Kayıt sayfasında</span></td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td>—</td>
-</tr>
-<tr data-search="entry-itinerary program gün gün ya da saat saat program; adımlar açılır kapanır. rezervasyon kayıt sayfası">
-  <td class="name">Program<small>entry-itinerary</small></td>
-  <td>Gün gün ya da saat saat program; adımlar açılır kapanır. <span class="badge soft">Kayıt sayfasında</span></td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td>—</td>
-</tr>
-<tr data-search="entry-faq sık sorulanlar kaydın soruları ve yanıtları; açılır kapanır. rezervasyon kayıt sayfası">
-  <td class="name">Sık sorulanlar<small>entry-faq</small></td>
-  <td>Kaydın soruları ve yanıtları; açılır kapanır. <span class="badge soft">Kayıt sayfasında</span></td>
-  <td><a href="#paket-booking">Rezervasyon</a></td>
-  <td>—</td>
-</tr>
-<tr data-search="estimate teklif hesaplayıcı ziyaretçi proje türünü, tasarımı ve özellikleri seçer; yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. fiyatlar panel › teklif hesaplayıcı&#39;da. teklif hesaplayıcı kayıt sayfası">
-  <td class="name">Teklif hesaplayıcı<small>estimate</small></td>
-  <td>Ziyaretçi proje türünü, tasarımı ve özellikleri seçer; yaklaşık fiyat aralığını ve süreyi görür, sonucu iletişim formuna taşır. Fiyatlar Panel › Teklif hesaplayıcı&#39;da.</td>
-  <td><a href="#paket-estimate">Teklif hesaplayıcı</a></td>
-  <td>—</td>
-</tr>
-</tbody></table></div>
-  <p class="empty">Bu aramayla blok yok.</p>
-</div></section>
+    <div class="hidden lg:block" aria-label="Öne çıkan modüller">
+      <div class="grid grid-cols-5 gap-3.5 pb-8">
+        <template x-for="i in (ready ? 0 : 15)" :key="'s' + i"><span class="skeleton block aspect-square rounded-[20px]" :class="(i - 1) % 5 % 2 ? 'translate-y-8' : ''"></span></template>
+        <template x-for="(p, i) in shelf" :key="p.key">
+          <button type="button" @click="show(p.key)" :title="p.label" :aria-label="p.label"
+            class="grid aspect-square place-items-center rounded-[20px] ring-1 ring-black/[0.04] transition duration-200 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
+            :class="[tint(p.key), i % 5 % 2 ? 'translate-y-8 hover:translate-y-7' : '']">
+            <svg class="icon size-7" viewBox="0 0 24 24" aria-hidden="true" x-html="icon(p.icon)"></svg>
+          </button>
+        </template>
+      </div>
+    </div>
+  </div>
+</section>
 
-<section id="cati"><div class="wrap">
-  <h2>Çatıyla gelenler</h2>
-  <p class="lead">Kodmob 1.0.0 her kurulumda bunlarla gelir; ayrıca kurulmaz. İsteğe bağlı olanlar Araç Pazarı'ndan proje başına açılıp kapanır.</p>
-  <h3 class="group">Modüller <span>21</span></h3>
-  <div class="table"><table>
-  <thead><tr><th>Modül</th><th>Ne yapar</th><th>Tür</th></tr></thead>
-  <tbody>
-<tr data-search="blog blog yazılar, kategoriler, rss; çevirileri ve seo&#39;su. temel yapı"><td class="name">Blog<small>blog</small></td><td>Yazılar, kategoriler, RSS; çevirileri ve SEO&#39;su.</td><td><span class="badge">Temel yapı</span></td></tr>
-<tr data-search="sites çok proje aynı kurulumdan başka projeler (alt siteler) ve site sihirbazı; yalnızca ana projede yönetilir. isteğe bağlı araç"><td class="name">Çok proje<small>sites</small></td><td>Aynı kurulumdan başka projeler (alt siteler) ve Site Sihirbazı; yalnızca ana projede yönetilir.</td><td><span class="badge">İsteğe bağlı araç</span></td></tr>
-<tr data-search="jarvis jarvis yapay zekâ asistanı: sohbet ve açık modüllerin araçları. isteğe bağlı araç"><td class="name">Jarvis<small>jarvis</small></td><td>Yapay zekâ asistanı: sohbet ve açık modüllerin araçları.</td><td><span class="badge">İsteğe bağlı araç</span></td></tr>
-<tr data-search="sms sms netgsm ile sms: ayarlar, deneme, kullanıcılara sms. isteğe bağlı araç"><td class="name">SMS<small>sms</small></td><td>NetGSM ile SMS: ayarlar, deneme, kullanıcılara SMS.</td><td><span class="badge">İsteğe bağlı araç</span></td></tr>
-<tr data-search="notifications bildirimler paneldeki zil ve anlık bildirim: modüller bildirimi yetkisi olanlara bırakır (ör. yeni talep). çekirdek"><td class="name">Bildirimler<small>notifications</small></td><td>Paneldeki zil ve anlık bildirim: modüller bildirimi yetkisi olanlara bırakır (ör. yeni talep).</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="live canlı şerit bir şey değişince açık panel sekmeleri haberdar olur. çekirdek"><td class="name">Canlı şerit<small>live</small></td><td>Bir şey değişince açık panel sekmeleri haberdar olur.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="i18n çoklu dil sitenin dilleri, içerik çevirisi, sayfa üretiminin okuduğu dil yapılandırması. çekirdek"><td class="name">Çoklu dil<small>i18n</small></td><td>Sitenin dilleri, içerik çevirisi, sayfa üretiminin okuduğu dil yapılandırması.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="files dosyalar kayıtlara dosya eki: izinli türler, boyut sınırı, yedekteki kayıt listesi. çekirdek"><td class="name">Dosyalar<small>files</small></td><td>Kayıtlara dosya eki: izinli türler, boyut sınırı, yedekteki kayıt listesi.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="announcements duyurular yönetimde yazılan duyuru app&#39;te giriş yapmış herkese açılır pencereyle çıkar; okundu kişi başına. çekirdek"><td class="name">Duyurular<small>announcements</small></td><td>Yönetimde yazılan duyuru app&#39;te giriş yapmış herkese açılır pencereyle çıkar; okundu kişi başına.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="security güvenlik oturum süreleri, giriş kilidi, ıp engeli, saldırı süzgeci, güvenlik başlıkları ve olay kaydı. çekirdek"><td class="name">Güvenlik<small>security</small></td><td>Oturum süreleri, giriş kilidi, IP engeli, saldırı süzgeci, güvenlik başlıkları ve olay kaydı.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="content içerik ve yedek içerik türlerinin ortak uçları, sayfa verisi ve metinleri, tam yedek, otomatik yedek ve aktarım. çekirdek"><td class="name">İçerik ve yedek<small>content</small></td><td>İçerik türlerinin ortak uçları, sayfa verisi ve metinleri, tam yedek, otomatik yedek ve aktarım.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="history işlem geçmişi kim neyi ne zaman değiştirdi; herkes yetkisinin elverdiği kadarını görür. çekirdek"><td class="name">İşlem geçmişi<small>history</small></td><td>Kim neyi ne zaman değiştirdi; herkes yetkisinin elverdiği kadarını görür.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="users kullanıcılar ve roller çok kullanıcılı yönetim: kullanıcılar, roller ve yetkiler; kullanıcılara e-posta ve sms. çekirdek"><td class="name">Kullanıcılar ve roller<small>users</small></td><td>Çok kullanıcılı yönetim: kullanıcılar, roller ve yetkiler; kullanıcılara e-posta ve SMS.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="media medya görsel yükleme, ara boyutlar (srcset), çok dilli alt metin. çekirdek"><td class="name">Medya<small>media</small></td><td>Görsel yükleme, ara boyutlar (srcset), çok dilli alt metin.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="auth oturum panele giriş, oturum, şifre yenileme, iki adımlı doğrulama, geçiş anahtarı, projeler arası geçiş. çekirdek"><td class="name">Oturum<small>auth</small></td><td>Panele giriş, oturum, şifre yenileme, iki adımlı doğrulama, geçiş anahtarı, projeler arası geçiş.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="seo seo seo sayfası ve ayarları: yönlendirmeler, 404 izleme, site haritası, yapay zekâ botları. çekirdek"><td class="name">SEO<small>seo</small></td><td>SEO sayfası ve ayarları: yönlendirmeler, 404 izleme, site haritası, yapay zekâ botları.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="records silinenler tablolarda genel &quot;sil&quot; ve silinenler: silinen kaydı görme ve geri alma. çekirdek"><td class="name">Silinenler<small>records</small></td><td>Tablolarda genel &quot;Sil&quot; ve Silinenler: silinen kaydı görme ve geri alma.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="system sistem sistem ayarları, araç pazarı, e-posta sunucusu, arka plan işleri, sistem sağlığı, panel dili ve panel araması. çekirdek"><td class="name">Sistem<small>system</small></td><td>Sistem Ayarları, Araç Pazarı, e-posta sunucusu, arka plan işleri, Sistem Sağlığı, panel dili ve panel araması.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="site site iletişim bilgileri, whatsapp, çalışma saatleri, sosyal medya, yasal belgeler; site sayfalarının üretimi ve sayfa düzenleyici. çekirdek"><td class="name">Site<small>site</small></td><td>İletişim bilgileri, WhatsApp, çalışma saatleri, sosyal medya, yasal belgeler; site sayfalarının üretimi ve Sayfa düzenleyici.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="remote uzaktan yönetim yapay zekâyla uzaktan yönetim (kodmob remote, mcp): yetenekler, doğrulama orakılları, sağlık kartı. çekirdek"><td class="name">Uzaktan yönetim<small>remote</small></td><td>Yapay zekâyla uzaktan yönetim (Kodmob Remote, MCP): yetenekler, doğrulama orakılları, sağlık kartı.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-<tr data-search="account üyelik herkesin girişi: giriş yöntemleri, girişten sonraki adımlar (iki adımlı doğrulama, e-posta doğrulama, onay), kayıt ve hesap. çekirdek"><td class="name">Üyelik<small>account</small></td><td>Herkesin girişi: giriş yöntemleri, girişten sonraki adımlar (iki adımlı doğrulama, e-posta doğrulama, onay), kayıt ve hesap.</td><td><span class="badge soft">Çekirdek</span></td></tr>
-  </tbody></table></div>
-<h3 class="group">Bölüm <span>9</span></h3>
-<div class="table"><table>
-<thead><tr><th>Blok</th><th>Ne yapar</th><th>Getiren</th><th>İçerik türü gerekir</th></tr></thead>
-<tbody>
-<tr data-search="cta çağrı bandı lacivert bantta iki satırlık çağrı ve düğme: iletişime, teklife, kayda yönlendirin. kodmob bölüm">
-  <td class="name">Çağrı bandı<small>cta</small></td>
-  <td>Lacivert bantta iki satırlık çağrı ve düğme: iletişime, teklife, kayda yönlendirin.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="badges güven rozetleri ikonlu kısa güvenceler yan yana: güvenli ödeme, ücretsiz iptal, 7/24 destek. kodmob bölüm">
-  <td class="name">Güven rozetleri<small>badges</small></td>
-  <td>İkonlu kısa güvenceler yan yana: güvenli ödeme, ücretsiz iptal, 7/24 destek.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="contact iletişim solda başlık ve doğrudan iletişim kartı (e-posta, telefon, adres: proje ayarları › iletişim; boş olan görünmez), sağda iletişim formu (talepler açıksa). kodmob bölüm">
-  <td class="name">İletişim<small>contact</small></td>
-  <td>Solda başlık ve doğrudan iletişim kartı (e-posta, telefon, adres: Proje Ayarları › İletişim; boş olan görünmez), sağda iletişim formu (Talepler açıksa).</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="hero karşılama sayfanın başındaki büyük başlık: üst etiket, vurgulu başlık, kısa açıklama ve iki düğme. kodmob bölüm">
-  <td class="name">Karşılama<small>hero</small></td>
-  <td>Sayfanın başındaki büyük başlık: üst etiket, vurgulu başlık, kısa açıklama ve iki düğme.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="logos logo şeridi çalıştığınız markalar, iş ortakları ya da basında çıkanlar: logo yoksa ad yazılır. kodmob bölüm">
-  <td class="name">Logo şeridi<small>logos</small></td>
-  <td>Çalıştığınız markalar, iş ortakları ya da basında çıkanlar: logo yoksa ad yazılır.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="testimonials müşteri yorumları müşterilerinizin kısa yorumları, adları ve unvanlarıyla kartlarda. kodmob bölüm">
-  <td class="name">Müşteri yorumları<small>testimonials</small></td>
-  <td>Müşterilerinizin kısa yorumları, adları ve unvanlarıyla kartlarda.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="features özellik kartları başlık ve ikonlu kartlar: hizmetler, öne çıkanlar, neden biz. kodmob bölüm">
-  <td class="name">Özellik kartları<small>features</small></td>
-  <td>Başlık ve ikonlu kartlar: hizmetler, öne çıkanlar, neden biz.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="stats rakamlar büyük rakamlar ve kısa açıklamaları; görünür olunca sayarak artar. deneyim, müşteri, proje sayısı. kodmob bölüm">
-  <td class="name">Rakamlar<small>stats</small></td>
-  <td>Büyük rakamlar ve kısa açıklamaları; görünür olunca sayarak artar. Deneyim, müşteri, proje sayısı.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="steps süreç adımları solda başlık, sağda numaralı adımlar: nasıl çalıştığınızı anlatın. kodmob bölüm">
-  <td class="name">Süreç adımları<small>steps</small></td>
-  <td>Solda başlık, sağda numaralı adımlar: nasıl çalıştığınızı anlatın.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-</tbody></table></div>
-<h3 class="group">İçerik <span>5</span></h3>
-<div class="table"><table>
-<thead><tr><th>Blok</th><th>Ne yapar</th><th>Getiren</th><th>İçerik türü gerekir</th></tr></thead>
-<tbody>
-<tr data-search="post-list blog listesi bu dildeki bütün yazılar kartlarla; birden çok kategori varsa kategori hapları, yazı yoksa boş liste yazısı. blog sayfasının bölümü. kodmob içerik">
-  <td class="name">Blog listesi<small>post-list</small></td>
-  <td>Bu dildeki bütün yazılar kartlarla; birden çok kategori varsa kategori hapları, yazı yoksa boş liste yazısı. Blog sayfasının bölümü.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td><code>posts</code></td>
-</tr>
-<tr data-search="split görsel ve metin bir yanda görsel, öbür yanda başlık, metin ve düğme: hakkımızda, hizmet tanıtımı, kampanya. kodmob içerik">
-  <td class="name">Görsel ve metin<small>split</small></td>
-  <td>Bir yanda görsel, öbür yanda başlık, metin ve düğme: hakkımızda, hizmet tanıtımı, kampanya.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="text metin başlık ve biçimli metin (paragraf, liste, bağlantı, alıntı): duyuru, hakkımızda, açıklama. kodmob içerik">
-  <td class="name">Metin<small>text</small></td>
-  <td>Başlık ve biçimli metin (paragraf, liste, bağlantı, alıntı): duyuru, hakkımızda, açıklama.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="faq sık sorulanlar açılır kapanır sorular ve yanıtlar; ziyaretçinin aklındakini sayfada yanıtlayın. kodmob içerik">
-  <td class="name">Sık sorulanlar<small>faq</small></td>
-  <td>Açılır kapanır sorular ve yanıtlar; ziyaretçinin aklındakini sayfada yanıtlayın.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="posts son yazılar blogun son yazıları kartlarla; yazı yoksa bölüm görünmez. kodmob içerik">
-  <td class="name">Son yazılar<small>posts</small></td>
-  <td>Blogun son yazıları kartlarla; yazı yoksa bölüm görünmez.</td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td><code>posts</code></td>
-</tr>
-</tbody></table></div>
-<h3 class="group">Animasyon <span>2</span></h3>
-<div class="table"><table>
-<thead><tr><th>Blok</th><th>Ne yapar</th><th>Getiren</th><th>İçerik türü gerekir</th></tr></thead>
-<tbody>
-<tr data-search="letters harf animasyonlu başlık iki satırlık büyük başlık; harfler sırayla eğilip yerine oturur (kalın üst satır, ince alt satır). iletişim çağrısı ya da bölüm girişi için. kodmob animasyon">
-  <td class="name">Harf animasyonlu başlık<small>letters</small></td>
-  <td>İki satırlık büyük başlık; harfler sırayla eğilip yerine oturur (kalın üst satır, ince alt satır). İletişim çağrısı ya da bölüm girişi için. <span class="badge soft">Araç Pazarı › Sayfa blokları’ndan eklenir</span></td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-<tr data-search="marquee kayan etiketler ters yönlerde sonsuz kayan üç satır etiket: büyük kontur yazılar, rozetli etiketler ve küçük alt etiketler. üstüne gelince durur; bağlantı verilebilir. kodmob animasyon">
-  <td class="name">Kayan etiketler<small>marquee</small></td>
-  <td>Ters yönlerde sonsuz kayan üç satır etiket: büyük kontur yazılar, rozetli etiketler ve küçük alt etiketler. Üstüne gelince durur; bağlantı verilebilir. <span class="badge soft">Araç Pazarı › Sayfa blokları’ndan eklenir</span></td>
-  <td><span class="badge soft">Kodmob</span></td>
-  <td>—</td>
-</tr>
-</tbody></table></div>
-  <p class="empty">Bu aramayla sonuç yok.</p>
-</div></section>
+<main id="katalog" class="mx-auto max-w-[76rem] px-5 pb-24 sm:px-8">
+  <!-- sekmeler -->
+  <div x-ref="results" class="flex scroll-mt-20 items-end justify-between gap-4 border-b border-line">
+    <div role="tablist" aria-label="Katalog" class="-mb-px flex gap-6 overflow-x-auto sm:gap-7">
+      <template x-for="t in tabs" :key="t.key">
+        <button type="button" role="tab" :aria-selected="tab === t.key" @click="tab = t.key"
+          class="flex items-center gap-2 whitespace-nowrap border-b-2 pb-3.5 pt-1 text-[15.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          :class="tab === t.key ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'">
+          <span class="sm:hidden" x-text="t.short"></span><span class="hidden sm:inline" x-text="t.label"></span>
+          <span class="rounded-full px-2 py-0.5 text-[12px] tabular-nums" :class="tab === t.key ? 'bg-brand-soft text-brand-ink' : 'bg-subtle text-muted'" x-text="ready ? tabCount(t.key) : '–'"></span>
+        </button>
+      </template>
+    </div>
+  </div>
 
-<div class="foot"><div class="wrap">
-  Bu sayfa <a href="https://github.com/kodmob/kodmob-explore">kodmob-explore</a> deposundan üretilir (<code>scripts/build-site.mjs</code>); makinelerin okuduğu katalog: <a href="https://raw.githubusercontent.com/kodmob/kodmob-explore/main/catalog.json">catalog.json</a>.
-  Paket eklemek için deponun README'si ve <a href="https://kodmob.github.io/kodmob/arac-paketi">araç paketi belgesi</a>. Depo MIT; her paket kendi lisansıyla.
-</div></div>
+  <button type="button" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen" class="mt-5 inline-flex items-center gap-2 rounded-control border border-line bg-surface px-3.5 py-2 text-[14px] font-medium text-ink-2 hover:text-ink lg:hidden">
+    <svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('sliders')"></svg>
+    <span x-text="filtersOpen ? 'Süzgeçleri gizle' : 'Süz'"></span><span x-show="filterCount" x-text="'(' + filterCount + ')'"></span>
+  </button>
 
-<script>
-const q = document.getElementById('q');
-const norm = (s) => s.toLocaleLowerCase('tr').trim();
-function filter() {
-    const terms = norm(q.value).split(/\s+/).filter(Boolean);
-    for (const el of document.querySelectorAll('[data-search]')) el.hidden = terms.length > 0 && !terms.every((t) => el.dataset.search.includes(t));
-    for (const tbody of document.querySelectorAll('tbody')) {
-        const wrap = tbody.closest('.table');
-        const shown = [...tbody.rows].some((r) => !r.hidden);
-        wrap.hidden = !shown;
-        if (wrap.previousElementSibling?.matches('h3.group')) wrap.previousElementSibling.hidden = !shown;
-    }
-    for (const group of document.querySelectorAll('details[data-group]')) {
-        const shown = [...group.querySelectorAll('.card')].some((c) => !c.hidden);
-        group.hidden = !shown;
-        if (terms.length && shown) group.open = true;
-    }
-    for (const sec of document.querySelectorAll('section')) {
-        const any = [...sec.querySelectorAll('[data-search]')].some((el) => !el.hidden);
-        sec.querySelector('.empty').style.display = any ? 'none' : 'block';
-    }
-    history.replaceState(null, '', q.value ? '#ara=' + encodeURIComponent(q.value) : location.pathname);
-}
-q.addEventListener('input', filter);
-const start = location.hash.match(/^#ara=(.*)$/);
-if (start) { q.value = decodeURIComponent(start[1]); filter(); }
-</script>
+  <div class="mt-5 grid gap-8 lg:mt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+    <!-- süzgeçler -->
+    <aside :class="filtersOpen ? 'block' : 'hidden lg:block'" class="text-[14.5px]" aria-label="Süzgeçler">
+      <div class="space-y-7 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-24 lg:border-0 lg:bg-transparent lg:p-0">
+        <template x-if="tab === 'moduller'">
+          <div class="space-y-7">
+            <fieldset>
+              <legend class="mb-2 text-[13px] font-semibold text-ink">Yayımcı</legend>
+              <template x-for="[value, label] in [['all', 'Tümü'], ['kodmob', 'Kodmob'], ['topluluk', 'Topluluk']]" :key="value">
+                <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-ink-2 hover:text-ink"><input type="radio" name="yayimci" :value="value" x-model="publisher" class="size-4 accent-brand"><span x-text="label"></span></label>
+              </template>
+            </fieldset>
+            <fieldset>
+              <legend class="mb-2 text-[13px] font-semibold text-ink">Fiyat</legend>
+              <template x-for="[value, label] in [['all', 'Tümü'], ['free', 'Ücretsiz'], ['paid', 'Ücretli']]" :key="value">
+                <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-ink-2 hover:text-ink"><input type="radio" name="fiyat" :value="value" x-model="pricing" class="size-4 accent-brand"><span x-text="label"></span></label>
+              </template>
+            </fieldset>
+            <fieldset>
+              <legend class="mb-2 text-[13px] font-semibold text-ink">Projeye ekledikleri</legend>
+              <template x-for="[value, label] in [['types', 'İçerik türü'], ['panel', 'Yönetim sayfası'], ['app', 'App sayfası'], ['site', 'Site sayfası'], ['blocks', 'Sayfa bloğu']]" :key="value">
+                <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-ink-2 hover:text-ink"><input type="checkbox" :value="value" x-model="adds" class="size-4 rounded accent-brand"><span x-text="label"></span></label>
+              </template>
+            </fieldset>
+            <label x-show="oldCount" class="flex cursor-pointer items-start gap-2.5 border-t border-line pt-5 text-ink-2 hover:text-ink">
+              <input type="checkbox" x-model="showOld" class="mt-0.5 size-4 rounded accent-brand">
+              <span>Eski sürümler için olanlar (<span x-text="oldCount"></span>)<span class="mt-0.5 block text-[13px] text-muted">Kodmob <span x-text="data.version"></span> ile çalışmaz.</span></span>
+            </label>
+          </div>
+        </template>
+        <template x-if="tab === 'bloklar'">
+          <div class="space-y-7">
+            <fieldset>
+              <legend class="mb-2 text-[13px] font-semibold text-ink">Nereden gelir</legend>
+              <template x-for="[value, label] in [['all', 'Tümü'], ['core', 'Kodmob’la gelen'], ['package', 'Paketle gelen']]" :key="value">
+                <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-ink-2 hover:text-ink"><input type="radio" name="kaynak" :value="value" x-model="source" class="size-4 accent-brand"><span x-text="label"></span></label>
+              </template>
+            </fieldset>
+            <fieldset>
+              <legend class="mb-2 text-[13px] font-semibold text-ink">Blok türü</legend>
+              <template x-for="[value, label] in Object.entries(data.categories)" :key="value">
+                <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-ink-2 hover:text-ink"><input type="checkbox" :value="value" x-model="categories" class="size-4 rounded accent-brand"><span x-text="label"></span></label>
+              </template>
+            </fieldset>
+          </div>
+        </template>
+        <template x-if="tab === 'cati'">
+          <div class="space-y-5">
+            <fieldset>
+              <legend class="mb-2 text-[13px] font-semibold text-ink">Modül türü</legend>
+              <template x-for="[value, label] in Object.entries(data.kinds)" :key="value">
+                <label class="flex cursor-pointer items-center gap-2.5 py-1.5 text-ink-2 hover:text-ink"><input type="checkbox" :value="value" x-model="kinds" class="size-4 rounded accent-brand"><span x-text="label"></span></label>
+              </template>
+            </fieldset>
+            <p class="border-t border-line pt-5 text-[13.5px] leading-[1.6] text-muted">Her Kodmob kurulumunda gelir. İsteğe bağlı araçlar Araç Pazarı'ndan proje başına açılıp kapanır.</p>
+          </div>
+        </template>
+        <button type="button" x-show="filterCount" @click="clearFilters()" class="text-[14px] font-medium text-brand hover:underline">Süzgeçleri kaldır</button>
+      </div>
+    </aside>
+
+    <!-- sonuçlar -->
+    <div class="min-w-0">
+      <p x-show="ready && q.trim()" x-cloak class="mb-5 text-[14.5px] text-ink-2">
+        “<span class="font-medium text-ink" x-text="q.trim()"></span>” için <span x-text="list.length"></span> sonuç
+        <button type="button" @click="q = ''" class="ml-2 font-medium text-brand hover:underline">Aramayı temizle</button>
+      </p>
+
+      <!-- yükleniyor -->
+      <div x-show="!ready && !failed" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        <template x-for="i in 6" :key="i"><div class="skeleton h-64 rounded-card"></div></template>
+      </div>
+      <div x-show="failed" x-cloak class="rounded-card border border-line bg-surface px-6 py-12 text-center">
+        <p class="text-[17px] font-semibold">Katalog yüklenemedi</p>
+        <p class="mt-1 text-[14.5px] text-ink-2">Sayfayı yenileyin. Sürerse kataloğun kendisi GitHub'da: <a class="font-medium text-brand hover:underline" href="https://github.com/kodmob/kodmob-explore/blob/main/catalog.json">catalog.json</a>.</p>
+      </div>
+
+      <!-- modüller -->
+      <div x-show="ready && tab === 'moduller' && list.length" x-cloak class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <template x-for="p in tab === 'moduller' ? paged : []" :key="p.key">
+          <article class="group relative flex flex-col rounded-card border border-line bg-surface p-6 transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-card">
+            <div class="flex items-start justify-between gap-4">
+              <span class="grid size-12 place-items-center rounded-tile" :class="tint(p.key)">
+                <svg class="icon size-6" viewBox="0 0 24 24" aria-hidden="true" x-html="icon(p.icon)"></svg>
+              </span>
+              <span class="rounded-full px-2.5 py-1 text-[12.5px] font-medium tabular-nums" :class="p.price ? 'bg-paid-soft text-paid' : 'bg-free-soft text-free'" x-text="p.price ? p.price.main : 'Ücretsiz'"></span>
+            </div>
+            <h3 class="mt-5 text-[18px] font-semibold leading-snug tracking-[-0.01em]">
+              <button type="button" @click="show(p.key)" class="text-left after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand" x-text="p.label"></button>
+            </h3>
+            <p class="mt-1 flex flex-wrap items-center gap-x-3 text-[13px] text-muted">
+              <span class="inline-flex items-center gap-1">
+                <span x-text="p.author"></span>
+                <svg x-show="p.official" class="icon size-3.5 text-brand" viewBox="0 0 24 24" aria-label="Kodmob'un paketi" x-html="icon('check')"></svg>
+              </span>
+              <span x-text="'Sürüm ' + p.version"></span>
+              <span x-show="!p.compatible" class="font-medium text-paid">Eski sürüm için</span>
+            </p>
+            <p class="mt-3 line-clamp-3 text-[14.5px] leading-[1.6] text-ink-2" x-text="p.description"></p>
+            <ul x-show="p.adds.length" class="mt-4 flex flex-wrap gap-1.5">
+              <template x-for="s in summary(p)" :key="s"><li class="rounded-lg bg-subtle px-2 py-1 text-[12.5px] text-ink-2" x-text="s"></li></template>
+            </ul>
+            <div class="mt-auto pt-5">
+              <div class="flex items-center justify-between gap-3 border-t border-line pt-4 text-[13px]">
+                <span class="truncate text-muted" x-text="p.requires.length ? 'Gerekir: ' + p.requires.map((r) => r.label).join(', ') : 'Tek başına çalışır'"></span>
+                <span class="flex-none font-medium text-brand group-hover:underline">Ayrıntılar</span>
+              </div>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <!-- sayfa blokları -->
+      <div x-show="ready && tab === 'bloklar' && list.length" x-cloak class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <template x-for="b in tab === 'bloklar' ? paged : []" :key="b.key + (b.package ? b.package.key : '')">
+          <article class="flex flex-col rounded-card border border-line bg-surface p-5">
+            <div class="flex items-center gap-3.5">
+              <span class="grid size-11 flex-none place-items-center rounded-tile bg-subtle text-ink-2">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" x-html="icon(blockIcon(b))"></svg>
+              </span>
+              <div class="min-w-0">
+                <h3 class="truncate text-[16px] font-semibold tracking-[-0.01em]" x-text="b.label"></h3>
+                <p class="text-[13px] text-muted" x-text="b.categoryLabel"></p>
+              </div>
+            </div>
+            <p class="mt-3.5 text-[14px] leading-[1.6] text-ink-2" x-text="b.description"></p>
+            <ul class="mt-3 flex flex-wrap gap-1.5 text-[12.5px]" x-show="b.entry || !b.library || b.needs.length">
+              <li x-show="b.entry" class="rounded-lg bg-brand-soft px-2 py-1 text-brand-ink">Kayıt sayfasında</li>
+              <li x-show="!b.library" class="rounded-lg bg-subtle px-2 py-1 text-ink-2">Araç Pazarı › Sayfa blokları’ndan eklenir</li>
+              <template x-for="n in b.needs" :key="n"><li class="rounded-lg bg-subtle px-2 py-1 text-ink-2" x-text="typeLabel(n) + ' gerekir'"></li></template>
+            </ul>
+            <div class="mt-auto pt-4">
+              <div class="flex items-center border-t border-line pt-3.5 text-[13px]">
+                <button type="button" x-show="b.package" @click="show(b.package.key)" class="inline-flex items-center gap-2 font-medium text-brand hover:underline">
+                  <span class="grid size-5 place-items-center rounded-md" :class="b.package && tint(b.package.key)"><svg class="icon size-3.5" viewBox="0 0 24 24" aria-hidden="true" x-html="b.package && icon(packageIcon(b.package.key))"></svg></span>
+                  <span x-text="b.package && b.package.label + ' paketiyle gelir'"></span>
+                </button>
+                <span x-show="!b.package" class="inline-flex items-center gap-2 text-muted">
+                  <img src="favicon.svg" alt="" width="20" height="20" class="size-5">Kodmob’la gelir
+                </span>
+              </div>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <!-- çatıda hazır -->
+      <div x-show="ready && tab === 'cati' && list.length" x-cloak class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <template x-for="m in tab === 'cati' ? paged : []" :key="m.key">
+          <article class="rounded-card border border-line bg-surface p-5">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-[16px] font-semibold tracking-[-0.01em]" x-text="m.label"></h3>
+              <span class="flex-none rounded-full px-2.5 py-0.5 text-[12px]" :class="m.kind === 'tool' ? 'bg-brand-soft text-brand-ink' : 'bg-subtle text-ink-2'" x-text="m.kindLabel"></span>
+            </div>
+            <p class="mt-2 text-[14px] leading-[1.6] text-ink-2" x-text="m.description"></p>
+          </article>
+        </template>
+      </div>
+
+      <!-- boş sonuç -->
+      <div x-show="ready && !list.length" x-cloak class="rounded-card border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
+        <p class="text-[17px] font-semibold">Bu aramaya uyan sonuç yok</p>
+        <p class="mt-1 text-[14.5px] text-ink-2">Başka bir sözcük deneyin ya da süzgeçleri kaldırın. Diğer sekmelerde sonuç olabilir.</p>
+        <button type="button" @click="clearAll()" class="mt-6 inline-flex h-11 items-center rounded-control bg-brand px-5 text-[14.5px] font-medium text-white shadow-btn hover:bg-brand-hover">Aramayı ve süzgeçleri temizle</button>
+      </div>
+
+      <!-- sayfalama -->
+      <nav x-show="ready && list.length" x-cloak aria-label="Sayfalar" class="mt-10 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-[14px] text-muted" x-text="pages > 1 ? list.length + ' sonuçtan ' + range + ' arası' : list.length + ' sonuç'"></p>
+        <div x-show="pages > 1" class="flex items-center gap-1.5">
+          <button type="button" @click="go(page - 1)" :disabled="page === 1" class="inline-flex h-10 items-center gap-1 rounded-control border border-line bg-surface pl-2 pr-3 text-[14px] font-medium text-ink-2 hover:border-line-strong hover:text-ink disabled:pointer-events-none disabled:opacity-40">
+            <svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('chevron-left')"></svg><span class="hidden sm:inline">Önceki</span><span class="sr-only sm:hidden">Önceki sayfa</span>
+          </button>
+          <template x-for="(n, i) in pageNumbers" :key="i + '-' + n">
+            <span>
+              <span x-show="n === '…'" class="grid size-10 place-items-center text-muted">…</span>
+              <button type="button" x-show="n !== '…'" @click="go(n)" :aria-current="n === page ? 'page' : null" :aria-label="n + '. sayfa'"
+                class="grid size-10 place-items-center rounded-control text-[14px] font-medium tabular-nums transition-colors"
+                :class="n === page ? 'bg-brand text-white shadow-btn' : 'border border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink'" x-text="n"></button>
+            </span>
+          </template>
+          <button type="button" @click="go(page + 1)" :disabled="page === pages" class="inline-flex h-10 items-center gap-1 rounded-control border border-line bg-surface pl-3 pr-2 text-[14px] font-medium text-ink-2 hover:border-line-strong hover:text-ink disabled:pointer-events-none disabled:opacity-40">
+            <span class="hidden sm:inline">Sonraki</span><span class="sr-only sm:hidden">Sonraki sayfa</span><svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('chevron-right')"></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="border-t border-line bg-surface">
+  <div class="mx-auto grid max-w-[76rem] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr]">
+    <div>
+      <h2 class="text-[20px] font-semibold tracking-[-0.01em]">Kendi paketini Keşfet'e ekle</h2>
+      <p class="mt-2 max-w-[54ch] text-[15px] leading-[1.65] text-ink-2">Araç paketi bir klasördür: tanım dosyası, modül sınıfı, isteğe bağlı sayfalar ve bloklar. Bu depoya çekme isteğiyle gelir; denetimden geçince katalogda görünür ve her Kodmob kurulumu bulur.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="https://kodmob.github.io/kodmob/arac-paketi" class="inline-flex h-11 items-center rounded-control bg-brand px-5 text-[14.5px] font-medium text-white shadow-btn hover:bg-brand-hover">Paket yazmayı öğren</a>
+        <a href="https://github.com/kodmob/kodmob-explore" class="inline-flex h-11 items-center gap-2 rounded-control border border-line-strong bg-surface px-5 text-[14.5px] font-medium text-ink hover:bg-subtle">
+          <svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('github')"></svg>Depoyu aç
+        </a>
+      </div>
+    </div>
+    <div class="space-y-3 text-[13.5px] leading-[1.6] text-muted md:pt-1">
+      <p>Kodmob kurulumları kataloğu <a class="font-medium text-ink-2 underline decoration-line-strong underline-offset-2 hover:text-brand" href="https://github.com/kodmob/kodmob-explore/blob/main/catalog.json">catalog.json</a>'dan okur; paketin özeti kurulurken denetlenir.</p>
+      <p>Katalog ve bu sayfa MIT lisanslı; her paketin lisansı kendi ayrıntısında.</p>
+      <p>Yazı tipi Google Sans Flex (<a class="underline decoration-line-strong underline-offset-2 hover:text-brand" href="fonts/OFL.txt">SIL OFL 1.1</a>), ikonlar Lucide (ISC), Alpine.js (MIT).</p>
+    </div>
+  </div>
+</footer>
+
+<!-- paketin ayrıntısı -->
+<div x-show="open" x-cloak class="fixed inset-0 z-50" role="dialog" aria-modal="true" :aria-label="current && current.label" @keydown.escape.window="open && close()">
+  <div x-show="open" x-transition.opacity.duration.200ms class="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" @click="close()"></div>
+  <aside x-show="open"
+    x-transition:enter="transition duration-300 ease-out motion-reduce:transition-none" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+    x-transition:leave="transition duration-200 ease-in motion-reduce:transition-none" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
+    class="absolute inset-y-0 right-0 flex w-full max-w-[560px] flex-col bg-surface shadow-pop">
+    <template x-if="current">
+      <div class="flex min-h-0 flex-1 flex-col">
+        <div class="flex items-center justify-between gap-4 border-b border-line px-6 py-3.5 sm:px-8">
+          <code class="font-mono text-[13px] text-muted" x-text="current.key"></code>
+          <button type="button" x-ref="close" @click="close()" class="grid size-10 place-items-center rounded-control text-ink-2 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-brand" aria-label="Kapat">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('x')"></svg>
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto px-6 pb-12 pt-8 sm:px-8">
+          <div class="flex items-start gap-4">
+            <span class="grid size-16 flex-none place-items-center rounded-[18px]" :class="tint(current.key)">
+              <svg class="icon size-8" viewBox="0 0 24 24" aria-hidden="true" x-html="icon(current.icon)"></svg>
+            </span>
+            <div class="min-w-0 pt-0.5">
+              <h2 class="display text-[30px] font-[640] leading-[1.1] text-ink" x-text="current.label"></h2>
+              <p class="mt-1.5 flex flex-wrap gap-x-3 text-[14px] text-muted">
+                <span x-text="current.author"></span><span x-text="'Sürüm ' + current.version"></span><span x-text="current.license + ' lisansı'"></span>
+              </p>
+            </div>
+          </div>
+          <p class="mt-6 text-[15.5px] leading-[1.7] text-ink-2" x-text="current.description"></p>
+
+          <div class="mt-7 rounded-card border border-line bg-page p-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p class="text-[24px] font-semibold tracking-[-0.02em] tabular-nums" x-text="current.price ? current.price.main : 'Ücretsiz'"></p>
+              <p class="text-[13.5px] text-muted" x-text="current.price ? [current.price.period, current.price.others.length ? 'ya da ' + current.price.others.join(', ') : ''].filter(Boolean).join(', ') : 'Kaynak kodu açık'"></p>
+            </div>
+            <a x-show="current.purchase" :href="current.purchase" class="mt-4 flex h-11 items-center justify-center rounded-control bg-brand text-[14.5px] font-medium text-white shadow-btn hover:bg-brand-hover">Satın al</a>
+            <p class="mt-4 text-[14.5px] leading-[1.6] text-ink-2">Yönetim panelinde <span class="font-medium text-ink">Araç Pazarı › Keşfet</span>'te bu modülü bulup <span class="font-medium text-ink">Kur</span>'a basın<span x-show="current.price">; lisans anahtarı satın alınca gelir</span>. Ya da geliştirme bilgisayarında:</p>
+            <div class="mt-2.5 flex items-center gap-1 rounded-control border border-line bg-surface pl-3.5">
+              <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2.5 font-mono text-[13px] text-ink" x-text="current.install"></code>
+              <button type="button" @click="copy(current.install, current.key)" class="m-1 grid size-9 flex-none place-items-center rounded-lg text-muted hover:bg-subtle hover:text-ink" :aria-label="copied === current.key ? 'Kopyalandı' : 'Komutu kopyala'">
+                <svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" :class="copied === current.key && 'text-free'" x-html="icon(copied === current.key ? 'check' : 'copy')"></svg>
+              </button>
+            </div>
+            <p x-show="!current.compatible" class="mt-3 rounded-lg bg-paid-soft px-3 py-2 text-[13.5px] text-paid">Bu sürüm Kodmob <span x-text="data.version"></span> ile çalışmaz; Kodmob <code class="font-mono" x-text="current.range"></code> ister.</p>
+          </div>
+
+          <section x-show="current.adds.length" class="mt-9">
+            <h3 class="text-[16px] font-semibold">Projene ekledikleri</h3>
+            <dl class="mt-3 divide-y divide-line rounded-card border border-line">
+              <template x-for="a in current.adds" :key="a.kind">
+                <div class="grid gap-1 px-4 py-3.5 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4">
+                  <dt class="text-[13.5px] text-muted" x-text="a.label"></dt>
+                  <dd class="text-[14.5px] leading-[1.55] text-ink" x-text="a.items.join(', ')"></dd>
+                </div>
+              </template>
+            </dl>
+          </section>
+
+          <section x-show="current.requires.length || current.requiredBy.length" class="mt-9 space-y-4">
+            <div x-show="current.requires.length">
+              <h3 class="text-[16px] font-semibold">Önce kurulması gerekenler</h3>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <template x-for="r in current.requires" :key="r.key">
+                  <button type="button" @click="r.core || show(r.key)" :disabled="!!r.core" class="inline-flex items-center gap-2 rounded-control border border-line bg-surface py-1.5 pl-1.5 pr-3 text-[14px] font-medium text-ink enabled:hover:border-line-strong disabled:cursor-default">
+                    <span class="grid size-7 place-items-center rounded-lg" :class="r.core ? 'bg-subtle text-ink-2' : tint(r.key)"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true" x-html="icon(r.core ? 'layers' : packageIcon(r.key))"></svg></span><span x-text="r.label"></span><span x-show="r.core" class="font-normal text-muted">Kodmob’la gelir</span>
+                  </button>
+                </template>
+              </div>
+            </div>
+            <div x-show="current.requiredBy.length">
+              <h3 class="text-[16px] font-semibold">Bunu kullanan paketler</h3>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <template x-for="r in current.requiredBy" :key="r.key">
+                  <button type="button" @click="show(r.key)" class="inline-flex items-center gap-2 rounded-control border border-line bg-surface py-1.5 pl-1.5 pr-3 text-[14px] font-medium text-ink hover:border-line-strong">
+                    <span class="grid size-7 place-items-center rounded-lg" :class="tint(r.key)"><svg class="icon size-4" viewBox="0 0 24 24" aria-hidden="true" x-html="icon(packageIcon(r.key))"></svg></span><span x-text="r.label"></span>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </section>
+
+          <section class="mt-9">
+            <h3 class="text-[16px] font-semibold">Uyumluluk ve kaynak</h3>
+            <p class="mt-2 text-[14.5px] leading-[1.6] text-ink-2">Kodmob <code class="rounded bg-subtle px-1.5 py-0.5 font-mono text-[13px] text-ink" x-text="current.range"></code> ile çalışır<span x-show="current.compatible">; bugünkü sürüm <span x-text="data.version"></span> bu aralıkta</span>.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <a :href="current.repository" class="inline-flex h-10 items-center gap-2 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-subtle">
+                <svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('github')"></svg><span x-text="current.download ? 'Kaynak kodu' : 'Vitrin dosyaları'"></span>
+              </a>
+              <a x-show="current.download" :href="current.download" class="inline-flex h-10 items-center gap-2 rounded-control border border-line-strong px-4 text-[14px] font-medium text-ink hover:bg-subtle">
+                <svg class="icon size-[18px]" viewBox="0 0 24 24" aria-hidden="true" x-html="icon('download')"></svg>Zip indir
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </template>
+  </aside>
+</div>
+
 </body>
 </html>

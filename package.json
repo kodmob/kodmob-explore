@@ -1,0 +1,15 @@
+{
+  "name": "kodmob-explore-site",
+  "private": true,
+  "type": "module",
+  "description": "Keşfet'in sayfası (kodmob.github.io/kodmob-explore): Tailwind CSS ve Alpine.js. Katalog betikleri bağımlılıksız (Node 22).",
+  "scripts": {
+    "site": "tailwindcss -i styles/kesfet.css -o site/kesfet.css --minify && node -e \"require('node:fs').copyFileSync('node_modules/alpinejs/dist/cdn.min.js', 'site/alpine.min.js')\"",
+    "catalog": "node scripts/build-catalog.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "alpinejs": "^3.15.3",
+    "tailwindcss": "^4.1.18"
+  }
+}

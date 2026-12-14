@@ -1,0 +1,75 @@
+/*
+ * Keşfet sayfasının stili (Tailwind CSS 4). Derleme: `npm run site` → site/kesfet.css (depoya girer).
+ * Renkler ve yazı tipi Kodmob'un sitesi ve paneliyle aynı (kodmob-frontend/src/styles/tokens.css): açık mavi-beyaz
+ * zemin, lacivert-siyah başlıklar, canlı mavi vurgu, Google Sans Flex (SIL OFL 1.1, site/fonts/OFL.txt).
+ */
+@import "tailwindcss" source(none);
+@source "../site/index.html";
+@source "../site/kesfet.js";
+
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("fonts/GoogleSansFlex-Variable.woff2") format("woff2-variations");
+  font-weight: 1 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  --color-page: #F7F9FD;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F2F5FC;
+  --color-line: #E3E8F2;
+  --color-line-strong: #CBD5E6;
+  --color-ink: #0B1633;
+  --color-ink-2: #4A5775;
+  --color-muted: #64708C;
+  --color-brand: #1F5EFF;
+  --color-brand-hover: #1449D6;
+  --color-brand-soft: #EDF3FF;
+  --color-brand-ink: #1238A8;
+  --color-free: #166534;
+  --color-free-soft: #ECFDF3;
+  --color-paid: #92400E;
+  --color-paid-soft: #FFF6E5;
+  --color-navy: #0A1633;
+
+  --radius-card: 20px;
+  --radius-tile: 14px;
+  --radius-control: 12px;
+
+  --shadow-card: 0 1px 2px rgb(11 22 51 / 0.04), 0 12px 32px -20px rgb(11 22 51 / 0.22);
+  --shadow-pop: 0 24px 60px -16px rgb(11 22 51 / 0.28), 0 2px 6px rgb(11 22 51 / 0.06);
+  --shadow-btn: 0 10px 20px -10px rgb(31 94 255 / 0.65);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { font-feature-settings: "ss01" on; }
+  [x-cloak] { display: none !important; }
+  ::selection { background: #CFE0FF; }
+}
+
+@layer components {
+  /* İkon döşemesi: paket anahtarından seçilen ton (hep aynı paket aynı renk). */
+  .tint-0 { background: #EAF1FF; color: #1F5EFF; }
+  .tint-1 { background: #EFEDFF; color: #5443D6; }
+  .tint-2 { background: #E3F6F4; color: #0B7F78; }
+  .tint-3 { background: #E8F6EC; color: #1C7F45; }
+  .tint-4 { background: #FFF2DE; color: #A85706; }
+  .tint-5 { background: #FDEBF0; color: #B92D55; }
+  .tint-6 { background: #E5F3FB; color: #0A6F9C; }
+
+  .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Başlık: Google Sans Flex'in geniş ve yuvarlak ekseni yalnızca büyük başlıkta. */
+  .display { font-variation-settings: "wdth" 112, "ROND" 60; letter-spacing: -0.035em; }
+
+  .skeleton { background: linear-gradient(90deg, var(--color-subtle) 0%, #E9EEF8 50%, var(--color-subtle) 100%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+}
+
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }

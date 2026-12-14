@@ -4,7 +4,7 @@
  *   node scripts/build-catalog.mjs           tanımları denetler, zip'leri ve kataloğu yazar
  *   node scripts/build-catalog.mjs --check   yalnızca denetler (çekme isteğinde CI); bir şey yazmaz
  *
- * Keşfet'in sayfası da (site/index.html, GitHub Pages; scripts/build-site.mjs) aynı adımda üretilir.
+ * Keşfet'in sayfasının verisi de (site/data.json, GitHub Pages; scripts/build-site.mjs) aynı adımda üretilir.
  *
  * Kurallar Kodmob'un ToolManifest'iyle aynı (kodmob-core/app/Core/Extensions/ToolManifest.php): anahtar, ad, açıklama,
  * yazar, lisans, x.y.z sürüm, uyumlu çatı (">=3.0 <4"), ad alanı, modül sınıfı (php/<Modül>.php), klasör adı = anahtar.
@@ -201,7 +201,7 @@ function main() {
     }
     if (failed) process.exit(1);
     const site = buildSite(ROOT, tools);
-    if (CHECK) return console.log(`Denetim tamam: ${tools.length} araç; sayfa ${site.length} bayt.`);
+    if (CHECK) return console.log(`Denetim tamam: ${tools.length} araç; sayfanın verisi ${site.length} bayt.`);
     // Eski sürümlerin zip'leri kalkar (katalogda olmayanlar).
     const keep = new Set(tools.map((t) => path.basename(t.download)));
     for (const file of fs.existsSync(DIST) ? fs.readdirSync(DIST) : []) if (file.endsWith('.zip') && !keep.has(file)) fs.unlinkSync(path.join(DIST, file));
@@ -212,8 +212,8 @@ function main() {
     };
     fs.writeFileSync(path.join(ROOT, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
     fs.mkdirSync(path.join(ROOT, 'site'), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, 'site', 'index.html'), site);
-    console.log(`catalog.json: ${tools.length} araç; site/index.html (Keşfet sayfası).`);
+    fs.writeFileSync(path.join(ROOT, 'site', 'data.json'), site);
+    console.log(`catalog.json: ${tools.length} araç; site/data.json (Keşfet sayfasının verisi).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
