@@ -3,7 +3,11 @@
 [Kodmob](https://github.com/kodmob/kodmob) panelindeki **Araç Pazarı › Keşfet**'in topluluk araçları kataloğu. Bu depoya
 eklenen her araç paketi, Kodmob kurulumlarının Keşfet sayfasında kendiliğinden listelenir.
 
-> **In English:** the community tool catalog for Kodmob's panel (*Tools › Discover*). Add your tool under
+**Modüllerin ve sayfa bloklarının listesi:** [kodmob.github.io/kodmob-explore](https://kodmob.github.io/kodmob-explore/)
+(her paketin ne eklediği, kurulum komutu, fiyatı; çatıyla gelen modüller ve bloklar).
+
+> **In English:** the community tool catalog for Kodmob's panel (*Tools › Discover*); browse modules and page blocks at
+> [kodmob.github.io/kodmob-explore](https://kodmob.github.io/kodmob-explore/). Add your tool under
 > `tools/<key>/` with a pull request; CI validates it, builds `dist/<key>-<version>.zip` and updates `catalog.json`,
 > which every Kodmob installation reads. Install with `php artisan kodmob:add <key>` (the zip's sha256 is verified).
 
@@ -13,12 +17,14 @@ eklenen her araç paketi, Kodmob kurulumlarının Keşfet sayfasında kendiliği
 tools/<anahtar>/          araç paketi (kodmob-tool.json, php/, panel/, tests/, README.md, LICENSE)
 dist/<anahtar>-<sürüm>.zip  CI'nin ürettiği paket (elle eklenmez)
 catalog.json              CI'nin ürettiği katalog: ad, açıklama, sürüm, uyumlu çatı, indirme adresi, sha256
+site/index.html           CI'nin ürettiği Keşfet sayfası (GitHub Pages): modüller ve sayfa blokları
+core.json                 çatıyla gelen modüller ve bloklar (Kodmob deposundaki tools/kesfet.mjs yazar; sayfa listeler)
 verified.json             incelenmiş sürümler ("anahtar@sürüm"; Keşfet'te "Doğrulanmış" rozeti)
 ```
 
 1. Araç `tools/<anahtar>/` klasörüne eklenir (ya da sürümü yükseltilir), çekme isteği açılır.
 2. CI paketi denetler (`node scripts/build-catalog.mjs --check`): tanım alanları, sürüm, uyumlu çatı, modül sınıfı.
-3. Birleştirilince CI zip'i ve `catalog.json`'u üretip depoya yazar.
+3. Birleştirilince CI zip'i, `catalog.json`'u ve sayfayı üretip depoya yazar; sayfa GitHub Pages'e çıkar.
 4. Kodmob kurulumları kataloğu birkaç saatte bir okur (Araç Pazarı › Keşfet › **Yenile** hemen okur). Kurulum
    geliştirme bilgisayarında: `php artisan kodmob:add <anahtar>`, sonra derleme ve yayın.
 

@@ -65,7 +65,7 @@ final class Wordlists
     /** @return list<string> */
     public static function words(string $key): array
     {
-        return isset(self::SETS[$key]) ? array_values(array_unique(preg_split('/\s+/', trim(self::SETS[$key]['words'])))) : [];
+        return isset(self::SETS[$key]) ? array_values(array_unique(preg_split('/\s+/', trim(self::SETS[$key]['words'])) ?: [])) : [];
     }
 
     public static function title(string $key): string

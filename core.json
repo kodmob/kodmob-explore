@@ -1,0 +1,240 @@
+{
+  "description": "Kodmob çatısıyla her kurulumda gelen modüller ve sayfa blokları (Keşfet sayfası listeler). Kodmob deposunda tools/kesfet.mjs üretir; elle düzenlemeyin.",
+  "version": "1.0.0",
+  "modules": [
+    {
+      "key": "account",
+      "label": "Üyelik",
+      "description": "Herkesin girişi: giriş yöntemleri, girişten sonraki adımlar (iki adımlı doğrulama, e-posta doğrulama, onay), kayıt ve hesap.",
+      "kind": "core"
+    },
+    {
+      "key": "announcements",
+      "label": "Duyurular",
+      "description": "Yönetimde yazılan duyuru app'te giriş yapmış herkese açılır pencereyle çıkar; okundu kişi başına.",
+      "kind": "core"
+    },
+    {
+      "key": "auth",
+      "label": "Oturum",
+      "description": "Panele giriş, oturum, şifre yenileme, iki adımlı doğrulama, geçiş anahtarı, projeler arası geçiş.",
+      "kind": "core"
+    },
+    {
+      "key": "blog",
+      "label": "Blog",
+      "description": "Yazılar, kategoriler, RSS; çevirileri ve SEO'su.",
+      "kind": "base"
+    },
+    {
+      "key": "content",
+      "label": "İçerik ve yedek",
+      "description": "İçerik türlerinin ortak uçları, sayfa verisi ve metinleri, tam yedek, otomatik yedek ve aktarım.",
+      "kind": "core"
+    },
+    {
+      "key": "files",
+      "label": "Dosyalar",
+      "description": "Kayıtlara dosya eki: izinli türler, boyut sınırı, yedekteki kayıt listesi.",
+      "kind": "core"
+    },
+    {
+      "key": "history",
+      "label": "İşlem geçmişi",
+      "description": "Kim neyi ne zaman değiştirdi; herkes yetkisinin elverdiği kadarını görür.",
+      "kind": "core"
+    },
+    {
+      "key": "i18n",
+      "label": "Çoklu dil",
+      "description": "Sitenin dilleri, içerik çevirisi, sayfa üretiminin okuduğu dil yapılandırması.",
+      "kind": "core"
+    },
+    {
+      "key": "jarvis",
+      "label": "Jarvis",
+      "description": "Yapay zekâ asistanı: sohbet ve açık modüllerin araçları.",
+      "kind": "tool"
+    },
+    {
+      "key": "live",
+      "label": "Canlı şerit",
+      "description": "Bir şey değişince açık panel sekmeleri haberdar olur.",
+      "kind": "core"
+    },
+    {
+      "key": "media",
+      "label": "Medya",
+      "description": "Görsel yükleme, ara boyutlar (srcset), çok dilli alt metin.",
+      "kind": "core"
+    },
+    {
+      "key": "notifications",
+      "label": "Bildirimler",
+      "description": "Paneldeki zil ve anlık bildirim: modüller bildirimi yetkisi olanlara bırakır (ör. yeni talep).",
+      "kind": "core"
+    },
+    {
+      "key": "records",
+      "label": "Silinenler",
+      "description": "Tablolarda genel \"Sil\" ve Silinenler: silinen kaydı görme ve geri alma.",
+      "kind": "core"
+    },
+    {
+      "key": "remote",
+      "label": "Uzaktan yönetim",
+      "description": "Yapay zekâyla uzaktan yönetim (Kodmob Remote, MCP): yetenekler, doğrulama orakılları, sağlık kartı.",
+      "kind": "core"
+    },
+    {
+      "key": "security",
+      "label": "Güvenlik",
+      "description": "Oturum süreleri, giriş kilidi, IP engeli, saldırı süzgeci, güvenlik başlıkları ve olay kaydı.",
+      "kind": "core"
+    },
+    {
+      "key": "seo",
+      "label": "SEO",
+      "description": "SEO sayfası ve ayarları: yönlendirmeler, 404 izleme, site haritası, yapay zekâ botları.",
+      "kind": "core"
+    },
+    {
+      "key": "site",
+      "label": "Site",
+      "description": "İletişim bilgileri, WhatsApp, çalışma saatleri, sosyal medya, yasal belgeler; site sayfalarının üretimi ve Sayfa düzenleyici.",
+      "kind": "core"
+    },
+    {
+      "key": "sites",
+      "label": "Çok proje",
+      "description": "Aynı kurulumdan başka projeler (alt siteler) ve Site Sihirbazı; yalnızca ana projede yönetilir.",
+      "kind": "tool"
+    },
+    {
+      "key": "sms",
+      "label": "SMS",
+      "description": "NetGSM ile SMS: ayarlar, deneme, kullanıcılara SMS.",
+      "kind": "tool"
+    },
+    {
+      "key": "system",
+      "label": "Sistem",
+      "description": "Sistem Ayarları, Araç Pazarı, e-posta sunucusu, arka plan işleri, Sistem Sağlığı, panel dili ve panel araması.",
+      "kind": "core"
+    },
+    {
+      "key": "users",
+      "label": "Kullanıcılar ve roller",
+      "description": "Çok kullanıcılı yönetim: kullanıcılar, roller ve yetkiler; kullanıcılara e-posta ve SMS.",
+      "kind": "core"
+    }
+  ],
+  "blocks": [
+    {
+      "key": "badges",
+      "label": "Güven rozetleri",
+      "description": "İkonlu kısa güvenceler yan yana: güvenli ödeme, ücretsiz iptal, 7/24 destek.",
+      "category": "section"
+    },
+    {
+      "key": "contact",
+      "label": "İletişim",
+      "description": "Solda başlık ve doğrudan iletişim kartı (e-posta, telefon, adres: Proje Ayarları › İletişim; boş olan görünmez), sağda iletişim formu (Talepler açıksa).",
+      "category": "section"
+    },
+    {
+      "key": "cta",
+      "label": "Çağrı bandı",
+      "description": "Lacivert bantta iki satırlık çağrı ve düğme: iletişime, teklife, kayda yönlendirin.",
+      "category": "section"
+    },
+    {
+      "key": "faq",
+      "label": "Sık sorulanlar",
+      "description": "Açılır kapanır sorular ve yanıtlar; ziyaretçinin aklındakini sayfada yanıtlayın.",
+      "category": "content"
+    },
+    {
+      "key": "features",
+      "label": "Özellik kartları",
+      "description": "Başlık ve ikonlu kartlar: hizmetler, öne çıkanlar, neden biz.",
+      "category": "section"
+    },
+    {
+      "key": "hero",
+      "label": "Karşılama",
+      "description": "Sayfanın başındaki büyük başlık: üst etiket, vurgulu başlık, kısa açıklama ve iki düğme.",
+      "category": "section"
+    },
+    {
+      "key": "letters",
+      "label": "Harf animasyonlu başlık",
+      "description": "İki satırlık büyük başlık; harfler sırayla eğilip yerine oturur (kalın üst satır, ince alt satır). İletişim çağrısı ya da bölüm girişi için.",
+      "category": "animation",
+      "library": false
+    },
+    {
+      "key": "logos",
+      "label": "Logo şeridi",
+      "description": "Çalıştığınız markalar, iş ortakları ya da basında çıkanlar: logo yoksa ad yazılır.",
+      "category": "section"
+    },
+    {
+      "key": "marquee",
+      "label": "Kayan etiketler",
+      "description": "Ters yönlerde sonsuz kayan üç satır etiket: büyük kontur yazılar, rozetli etiketler ve küçük alt etiketler. Üstüne gelince durur; bağlantı verilebilir.",
+      "category": "animation",
+      "library": false
+    },
+    {
+      "key": "post-list",
+      "label": "Blog listesi",
+      "description": "Bu dildeki bütün yazılar kartlarla; birden çok kategori varsa kategori hapları, yazı yoksa boş liste yazısı. Blog sayfasının bölümü.",
+      "category": "content",
+      "module": "blog",
+      "needs": [
+        "posts"
+      ]
+    },
+    {
+      "key": "posts",
+      "label": "Son yazılar",
+      "description": "Blogun son yazıları kartlarla; yazı yoksa bölüm görünmez.",
+      "category": "content",
+      "module": "blog",
+      "needs": [
+        "posts"
+      ]
+    },
+    {
+      "key": "split",
+      "label": "Görsel ve metin",
+      "description": "Bir yanda görsel, öbür yanda başlık, metin ve düğme: hakkımızda, hizmet tanıtımı, kampanya.",
+      "category": "content"
+    },
+    {
+      "key": "stats",
+      "label": "Rakamlar",
+      "description": "Büyük rakamlar ve kısa açıklamaları; görünür olunca sayarak artar. Deneyim, müşteri, proje sayısı.",
+      "category": "section"
+    },
+    {
+      "key": "steps",
+      "label": "Süreç adımları",
+      "description": "Solda başlık, sağda numaralı adımlar: nasıl çalıştığınızı anlatın.",
+      "category": "section"
+    },
+    {
+      "key": "testimonials",
+      "label": "Müşteri yorumları",
+      "description": "Müşterilerinizin kısa yorumları, adları ve unvanlarıyla kartlarda.",
+      "category": "section"
+    },
+    {
+      "key": "text",
+      "label": "Metin",
+      "description": "Başlık ve biçimli metin (paragraf, liste, bağlantı, alıntı): duyuru, hakkımızda, açıklama.",
+      "category": "content"
+    }
+  ]
+}

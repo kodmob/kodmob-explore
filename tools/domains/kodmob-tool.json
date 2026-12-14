@@ -2,7 +2,7 @@
     "key": "domains",
     "label": "Domain arama",
     "description": "Alan adı uygunluğu: anlık kontrol (en çok 100 ad) ve arka planda taramalar (kısa adlar, kalıp, jenerik kelime, liste); DNS ön elemesi ve kayıt kuruluşunun RDAP servisi, anahtarsız. Jarvis açıksa araçları sohbete de eklenir.",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "kodmob": ">=1.0 <2",
     "author": "Kodmob",
     "license": "AGPL-3.0-only",

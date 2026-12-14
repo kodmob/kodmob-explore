@@ -1,11 +1,13 @@
-# Keşfet kataloğu: tools/ altına araç eklenince ya da değişince paketleri denetler, dist/ zip'lerini ve catalog.json'u
-# üretip depoya yazar. Çekme isteğinde yalnızca denetler (yazmaz). Kodmob kurulumları catalog.json'u okur.
+# Keşfet kataloğu: tools/ altına araç eklenince ya da değişince paketleri denetler, dist/ zip'lerini, catalog.json'u ve
+# Keşfet'in sayfasını (site/index.html) üretip depoya yazar; sayfa GitHub Pages'e çıkar (kodmob.github.io/kodmob-explore,
+# depo ayarı: Settings › Pages › Source: GitHub Actions). Çekme isteğinde yalnızca denetler (yazmaz, yayımlamaz).
+# Kodmob kurulumları catalog.json'u okur.
 name: Katalog
 
 on:
   push:
     branches: [main]
-    paths: ['tools/**', 'verified.json', 'scripts/**', '.github/workflows/catalog.yml']
+    paths: ['tools/**', 'verified.json', 'core.json', 'scripts/**', '.github/workflows/catalog.yml']
   pull_request:
   workflow_dispatch:
 
@@ -30,10 +32,36 @@ jobs:
       - name: Değiştiyse yaz
         if: github.event_name != 'pull_request'
         run: |
-          git add catalog.json dist
+          git add catalog.json dist site
           if git diff --cached --quiet; then
             echo "Katalog aynı."
             exit 0
           fi
           git -c user.name="kodmob-katalog" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Katalog güncellendi [skip ci]"
           git push
+
+  # Keşfet'in sayfası: katalog işinin yazdığı son hali (main) Pages'e.
+  pages:
+    needs: catalog
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

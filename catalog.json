@@ -85,13 +85,13 @@
       "description": "Alan adı uygunluğu: anlık kontrol (en çok 100 ad) ve arka planda taramalar (kısa adlar, kalıp, jenerik kelime, liste); DNS ön elemesi ve kayıt kuruluşunun RDAP servisi, anahtarsız. Jarvis açıksa araçları sohbete de eklenir.",
       "author": "Kodmob",
       "license": "AGPL-3.0-only",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "kodmob": ">=1.0 <2",
       "requires": [],
       "homepage": "https://kodmob.com",
       "repository": "https://github.com/kodmob/kodmob-explore/tree/main/tools/domains",
-      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/domains-2.1.1.zip",
-      "sha256": "95e6f5fc2e7bcbc013c392c08049b0a9b28bf40e1438d49b7b61d4f7594604ff",
+      "download": "https://raw.githubusercontent.com/kodmob/kodmob-explore/main/dist/domains-2.1.2.zip",
+      "sha256": "05902daa4bd65b32ff882976fb9007c46ae1d808056d72136d17f77227024dfc",
       "verified": false
     },
     {

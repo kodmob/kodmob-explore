@@ -4,6 +4,8 @@
  *   node scripts/build-catalog.mjs           tanımları denetler, zip'leri ve kataloğu yazar
  *   node scripts/build-catalog.mjs --check   yalnızca denetler (çekme isteğinde CI); bir şey yazmaz
  *
+ * Keşfet'in sayfası da (site/index.html, GitHub Pages; scripts/build-site.mjs) aynı adımda üretilir.
+ *
  * Kurallar Kodmob'un ToolManifest'iyle aynı (kodmob-core/app/Core/Extensions/ToolManifest.php): anahtar, ad, açıklama,
  * yazar, lisans, x.y.z sürüm, uyumlu çatı (">=3.0 <4"), ad alanı, modül sınıfı (php/<Modül>.php), klasör adı = anahtar.
  * Zip belirlenimci (sabit tarih, sıralı dosyalar): içerik değişmedikçe özeti (sha256) değişmez. Bağımlılık yok (Node 22).
@@ -18,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { buildSite } from './build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = path.join(ROOT, 'tools');
@@ -197,7 +200,8 @@ function main() {
         console.log(`✓ ${data.key} ${data.version} (${archive.length} bayt)`);
     }
     if (failed) process.exit(1);
-    if (CHECK) return console.log(`Denetim tamam: ${tools.length} araç.`);
+    const site = buildSite(ROOT, tools);
+    if (CHECK) return console.log(`Denetim tamam: ${tools.length} araç; sayfa ${site.length} bayt.`);
     // Eski sürümlerin zip'leri kalkar (katalogda olmayanlar).
     const keep = new Set(tools.map((t) => path.basename(t.download)));
     for (const file of fs.existsSync(DIST) ? fs.readdirSync(DIST) : []) if (file.endsWith('.zip') && !keep.has(file)) fs.unlinkSync(path.join(DIST, file));
@@ -207,7 +211,9 @@ function main() {
         tools,
     };
     fs.writeFileSync(path.join(ROOT, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
-    console.log(`catalog.json: ${tools.length} araç.`);
+    fs.mkdirSync(path.join(ROOT, 'site'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'site', 'index.html'), site);
+    console.log(`catalog.json: ${tools.length} araç; site/index.html (Keşfet sayfası).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
